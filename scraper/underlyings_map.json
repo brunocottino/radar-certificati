@@ -3237,6 +3237,19 @@
   "type": "EQUITY",
   "yahooName": "Chevron Corporation"
  },
+ "chipotle mexican grill": {
+  "checkedAt": "2026-11-30",
+  "exchange": "NYQ",
+  "industry": "Restaurants",
+  "isin": null,
+  "manual": null,
+  "name": "Chipotle Mexican Grill Inc.",
+  "score": 1.0,
+  "sector": "Consumer Cyclical",
+  "ticker": "CMG",
+  "type": "EQUITY",
+  "yahooName": "Chipotle Mexican Grill, Inc."
+ },
  "chocoladefabriken lindt spruengli": {
   "checkedAt": "2026-10-15",
   "exchange": "MUN",
@@ -6955,6 +6968,19 @@
   "ticker": "HOLN.SW",
   "type": "EQUITY",
   "yahooName": "Holcim AG"
+ },
+ "home depot": {
+  "checkedAt": "2026-11-30",
+  "exchange": "NYQ",
+  "industry": "Home Improvement Retail",
+  "isin": null,
+  "manual": null,
+  "name": "Home Depot Inc.",
+  "score": 1.0,
+  "sector": "Consumer Cyclical",
+  "ticker": "HD",
+  "type": "EQUITY",
+  "yahooName": "The Home Depot, Inc."
  },
  "honeywell international": {
   "checkedAt": "2026-10-15",
@@ -18960,6 +18986,19 @@
   "ticker": "STAN.L",
   "type": "EQUITY",
   "yahooName": "Standard Chartered PLC"
+ },
+ "starbucks": {
+  "checkedAt": "2026-11-30",
+  "exchange": "NMS",
+  "industry": "Restaurants",
+  "isin": null,
+  "manual": null,
+  "name": "Starbucks Corp.",
+  "score": 1.0,
+  "sector": "Consumer Cyclical",
+  "ticker": "SBUX",
+  "type": "EQUITY",
+  "yahooName": "Starbucks Corporation"
  },
  "stellantis": {
   "checkedAt": "2026-10-09",
