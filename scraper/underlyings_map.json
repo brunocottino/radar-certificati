@@ -1063,6 +1063,19 @@
   "type": "EQUITY",
   "yahooName": "Anthem Biosciences Limited"
  },
+ "anthropic": {
+  "checkedAt": "2026-12-03",
+  "exchange": "NMS",
+  "industry": "Software—Application",
+  "isin": "US03703U1079",
+  "manual": null,
+  "name": "Anthropic",
+  "score": 0.818,
+  "sector": "Technology",
+  "ticker": "ANT",
+  "type": "EQUITY",
+  "yahooName": "Anthropic, PBC"
+ },
  "anthropic pbc": {
   "checkedAt": "2026-11-17",
   "exchange": "NAS",
@@ -7402,6 +7415,19 @@
   "ticker": "IBM",
   "type": "EQUITY",
   "yahooName": "International Business Machines Corporation"
+ },
+ "international consolidated airlines": {
+  "checkedAt": "2026-12-03",
+  "exchange": "DUS",
+  "industry": "Airlines",
+  "isin": null,
+  "manual": null,
+  "name": "International Consolidated Airlines Group SA",
+  "score": 1.0,
+  "sector": "Industrials",
+  "ticker": "INR.DU",
+  "type": "EQUITY",
+  "yahooName": "International Consolidated Airlines Group SA"
  },
  "international flavors fragra": {
   "checkedAt": "2026-10-15",
@@ -13824,6 +13850,17 @@
   "isin": null,
   "manual": null,
   "name": "iTraxx Europe Series 44 Version 1 Credit Index",
+  "score": null,
+  "ticker": null,
+  "type": null,
+  "yahooName": null
+ },
+ "itraxx europe series 46 version 1 sen itraxx europe crossover series 46 version 1 sen": {
+  "checkedAt": "2026-12-03",
+  "exchange": null,
+  "isin": null,
+  "manual": null,
+  "name": "ITRAXX EUROPE SERIES 46 VERSION 1 SEN, ITRAXX EUROPE CROSSOVER SERIES 46 VERSION 1 SEN",
   "score": null,
   "ticker": null,
   "type": null,
