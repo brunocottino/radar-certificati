@@ -462,6 +462,19 @@
   "type": "EQUITY",
   "yahooName": "Aegon Ltd."
  },
+ "aegon assicurazioni generali unipol assicurazioni unitedhealth": {
+  "checkedAt": "2026-12-03",
+  "exchange": "NYQ",
+  "industry": "Insurance—Diversified",
+  "isin": null,
+  "manual": null,
+  "name": "Aegon, Assicurazioni Generali, Unipol Assicurazioni, UnitedHealth",
+  "score": 0.8,
+  "sector": "Financial Services",
+  "ticker": "AEG",
+  "type": "EQUITY",
+  "yahooName": "Aegon Ltd."
+ },
  "aegon swiss re unipol assicurazioni unitedhealth": {
   "checkedAt": "2026-11-18",
   "exchange": "NYQ",
@@ -731,7 +744,7 @@
   "yahooName": "Altria Group, Inc."
  },
  "aluminium copper zinc": {
-  "checkedAt": "2026-11-09",
+  "checkedAt": "2026-12-03",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -5016,7 +5029,7 @@
   "yahooName": null
  },
  "euribor 3 mesi": {
-  "checkedAt": "2026-11-25",
+  "checkedAt": "2026-12-03",
   "exchange": null,
   "isin": "EU0009652783",
   "manual": null,
@@ -5302,7 +5315,7 @@
   "yahooName": null
  },
  "euro istoxx 50 utilities tilted nr decrement 5": {
-  "checkedAt": "2026-11-25",
+  "checkedAt": "2026-12-03",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -6220,7 +6233,7 @@
   "yahooName": "Ford Motor Company"
  },
  "ford renault stellantis": {
-  "checkedAt": "2026-11-09",
+  "checkedAt": "2026-12-03",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -15727,7 +15740,7 @@
   "yahooName": null
  },
  "msci world ex usa with minimum economic exposure to usa top 50 select 3 5 decrement idx eur net return": {
-  "checkedAt": "2026-11-25",
+  "checkedAt": "2026-12-03",
   "exchange": null,
   "isin": null,
   "manual": null,
