@@ -611,6 +611,19 @@
   "type": "EQUITY",
   "yahooName": "Airbus SE"
  },
+ "akamai technologies": {
+  "checkedAt": "2026-12-07",
+  "exchange": "NMS",
+  "industry": "Software—Infrastructure",
+  "isin": null,
+  "manual": null,
+  "name": "Akamai Technologies Inc",
+  "score": 1.0,
+  "sector": "Technology",
+  "ticker": "AKAM",
+  "type": "EQUITY",
+  "yahooName": "Akamai Technologies, Inc."
+ },
  "albemarle": {
   "checkedAt": "2026-10-09",
   "exchange": "NYQ",
@@ -6383,6 +6396,19 @@
   "type": null,
   "yahooName": null
  },
+ "ftse china a50 index": {
+  "checkedAt": "2026-12-07",
+  "exchange": "FGI",
+  "industry": null,
+  "isin": null,
+  "manual": null,
+  "name": "FTSE China A50 Index",
+  "score": 1.0,
+  "sector": null,
+  "ticker": "XIN9.FGI",
+  "type": "INDEX",
+  "yahooName": "FTSE China A50 Index"
+ },
  "ftse italia mid cap index": {
   "checkedAt": "2026-10-09",
   "exchange": "MIL",
@@ -7480,6 +7506,19 @@
   "manual": null,
   "name": "Intesa Sanpaolo S.p.A.",
   "score": 1.0,
+  "ticker": "ISP.MI",
+  "type": "EQUITY",
+  "yahooName": "Intesa Sanpaolo S.p.A."
+ },
+ "intesa sanpaolo unicredit": {
+  "checkedAt": "2026-12-07",
+  "exchange": "MIL",
+  "industry": "Banks—Regional",
+  "isin": null,
+  "manual": null,
+  "name": "INTESA SANPAOLO, UNICREDIT",
+  "score": 0.8,
+  "sector": "Financial Services",
   "ticker": "ISP.MI",
   "type": "EQUITY",
   "yahooName": "Intesa Sanpaolo S.p.A."
@@ -15754,6 +15793,17 @@
   "type": null,
   "yahooName": null
  },
+ "msci global ai infrastructure select 20 decrement 5": {
+  "checkedAt": "2026-12-07",
+  "exchange": null,
+  "isin": null,
+  "manual": null,
+  "name": "MSCI Global AI Infrastructure Select 20 Decrement 5%",
+  "score": null,
+  "ticker": null,
+  "type": null,
+  "yahooName": null
+ },
  "msci global select esg multiple factor 4 decrement index": {
   "checkedAt": "2026-12-04",
   "exchange": null,
@@ -18834,6 +18884,17 @@
   "isin": null,
   "manual": null,
   "name": "Solactive Subordinated Bond Select Index",
+  "score": null,
+  "ticker": null,
+  "type": null,
+  "yahooName": null
+ },
+ "solactive transatlantic equity select 5 decrement index": {
+  "checkedAt": "2026-12-07",
+  "exchange": null,
+  "isin": null,
+  "manual": null,
+  "name": "Solactive Transatlantic Equity Select 5% Decrement Index",
   "score": null,
   "ticker": null,
   "type": null,

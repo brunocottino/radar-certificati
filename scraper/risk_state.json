@@ -672,6 +672,8 @@
   "AI|SNPS": 0.3774,
   "AI|SYM": 0.3158,
   "AI|TSLA": 0.2873,
+  "AKAM|NET": 0.3528,
+  "AKAM|PANW": 0.3739,
   "ALAB|CRWV": 0.5751,
   "ALAB|INTC": 0.6066,
   "ALAB|MU": 0.6011,
@@ -5643,6 +5645,36 @@
   "^SXNE|^SXOP": 0.8084
  },
  "date": "2026-12-07",
+ "tried": [
+  "AKAM",
+  "ANT",
+  "CED5.PA",
+  "CH0028765730.SG",
+  "DE000A0V7550.SG",
+  "DE000A0V7576.SG",
+  "DE000SL0L060.SG",
+  "DE000SL0L1D2.SG",
+  "DE000SL0MY18.SG",
+  "DE000SL0MY26.SG",
+  "DE000SL0NP34.SG",
+  "DE000SL0PQT8.SG",
+  "DE000SL0QF17.SG",
+  "DE000SLA3UK4.SG",
+  "ESE4P.AS",
+  "FPIR.MU",
+  "HK0000218211.SG",
+  "IT0005648149.SG",
+  "ITMC.MI",
+  "JYJ5.MU",
+  "MED5.PA",
+  "RK14.F",
+  "UET5.DU",
+  "WBD",
+  "XIN9.FGI",
+  "XMHW.MU",
+  "^SPMARC5P",
+  "^XNDXJPY"
+ ],
  "underlyings": {
   "000300.SS": {
    "lastClose": 3994.109619140625,
@@ -6275,6 +6307,15 @@
    "vol1y": 0.3063,
    "vol3m": 0.2866,
    "volUsed": 0.3063
+  },
+  "AKAM": {
+   "lastClose": 107.56999969482422,
+   "lastDate": "2026-12-07",
+   "observations": 251,
+   "updatedAt": "2026-12-07T15:42:25+00:00",
+   "vol1y": 0.633,
+   "vol3m": 0.6541,
+   "volUsed": 0.6541
   },
   "ALAB": {
    "lastClose": 201.42999267578125,
