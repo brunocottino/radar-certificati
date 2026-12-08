@@ -5646,6 +5646,38 @@
   "^SXNE|^SXOP": 0.8087
  },
  "date": "2026-12-08",
+ "tried": [
+  "ANT",
+  "CED5.PA",
+  "CH0028765730.SG",
+  "DE000A0V7550.SG",
+  "DE000A0V7576.SG",
+  "DE000SL0L060.SG",
+  "DE000SL0L1D2.SG",
+  "DE000SL0MY18.SG",
+  "DE000SL0MY26.SG",
+  "DE000SL0NP34.SG",
+  "DE000SL0PQT8.SG",
+  "DE000SL0QDA4.SG",
+  "DE000SL0QF17.SG",
+  "DE000SLA3UK4.SG",
+  "ESE4P.AS",
+  "FPIR.MU",
+  "HK0000218211.SG",
+  "INW.MI",
+  "IT0005648149.SG",
+  "ITMC.MI",
+  "JYJ5.MU",
+  "MED5.PA",
+  "RK14.F",
+  "ROKU",
+  "UET5.DU",
+  "WBD",
+  "XIN9.FGI",
+  "XMHW.MU",
+  "^SPMARC5P",
+  "^XNDXJPY"
+ ],
  "underlyings": {
   "000300.SS": {
    "lastClose": 3994.109619140625,
@@ -8808,6 +8840,15 @@
    "vol1y": 0.5415,
    "vol3m": 0.4842,
    "volUsed": 0.5415
+  },
+  "INW.MI": {
+   "lastClose": 7.610000133514404,
+   "lastDate": "2026-12-08",
+   "observations": 254,
+   "updatedAt": "2026-12-08T15:47:54+00:00",
+   "vol1y": 0.3375,
+   "vol3m": 0.2429,
+   "volUsed": 0.3375
   },
   "IONQ": {
    "lastClose": 31.209999084472656,

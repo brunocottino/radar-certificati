@@ -7365,6 +7365,19 @@
   "type": "EQUITY",
   "yahooName": "Infineon Technologies AG"
  },
+ "infrastrutture wireless italiane": {
+  "checkedAt": "2026-12-08",
+  "exchange": "MIL",
+  "industry": "Real Estate Services",
+  "isin": "IT0005090300",
+  "manual": null,
+  "name": "INFRASTRUTTURE WIRELESS ITALIANE",
+  "score": 0.914,
+  "sector": "Real Estate",
+  "ticker": "INW.MI",
+  "type": "EQUITY",
+  "yahooName": "Infrastrutture Wireless Italiane S.p.A."
+ },
  "ing": {
   "checkedAt": "2026-10-09",
   "exchange": "AMS",
@@ -17007,6 +17020,19 @@
   "type": "EQUITY",
   "yahooName": "Phillips 66"
  },
+ "phillips van heusen": {
+  "checkedAt": "2026-12-08",
+  "exchange": "NYQ",
+  "industry": "Apparel Manufacturing",
+  "isin": "US6936561009",
+  "manual": null,
+  "name": "Phillips-Van Heusen",
+  "score": 0.182,
+  "sector": "Consumer Cyclical",
+  "ticker": "PVH",
+  "type": "EQUITY",
+  "yahooName": "PVH Corp."
+ },
  "pimco global investors income fund": {
   "checkedAt": "2026-12-08",
   "exchange": null,
@@ -18824,6 +18850,19 @@
   "ticker": "DE000SLA0252.SG",
   "type": "INDEX",
   "yahooName": "Solactive European Deep Value Select 50 Index"
+ },
+ "solactive european high yield bond funds iii 4 rc index": {
+  "checkedAt": "2026-12-08",
+  "exchange": "STU",
+  "industry": null,
+  "isin": "DE000SL0QDA4",
+  "manual": null,
+  "name": "Solactive European High Yield Bond Funds III 4% RC Index",
+  "score": 0.0,
+  "sector": null,
+  "ticker": "DE000SL0QDA4.SG",
+  "type": "INDEX",
+  "yahooName": null
  },
  "solactive eurozone equity select 5 decrement index": {
   "checkedAt": "2026-12-04",
