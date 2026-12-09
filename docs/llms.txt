@@ -1,6 +1,6 @@
 # Radar Certificati
 
-> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14914 certificati di 36 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
+> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14914 certificati di 35 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
 
 Dati aggiornati al 09/12/2026. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
 
@@ -13,8 +13,8 @@ Dati aggiornati al 09/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN} (es. https://radarcertificati.com/certificato/CH0587328193)
 
 ## Liste
-- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2770 certificati
-- [Certificati difensivi con cedola](https://radarcertificati.com/certificati/difensivi): 1619 certificati
+- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2769 certificati
+- [Certificati difensivi con cedola](https://radarcertificati.com/certificati/difensivi): 1617 certificati
 - [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3215 certificati
 - [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3938 certificati
 - [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 472 certificati
@@ -26,20 +26,20 @@ Dati aggiornati al 09/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 
 ## Per tipologia
 - [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3493 certificati
-- [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1139 certificati
+- [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1478 certificati
 - [Certificati Express e Autocallable](https://radarcertificati.com/certificati/express-autocallable): 7461 certificati
 - [Certificati Credit Linked](https://radarcertificati.com/certificati/credit-linked): 2165 certificati
 - [Certificati a capitale protetto](https://radarcertificati.com/certificati/capitale-protetto): 2654 certificati
 - [Certificati Bonus Cap](https://radarcertificati.com/certificati/bonus-cap): 700 certificati
-- [Certificati Reverse Convertible](https://radarcertificati.com/certificati/reverse-convertible): 863 certificati
+- [Certificati Reverse Convertible](https://radarcertificati.com/certificati/reverse-convertible): 864 certificati
 - [Certificati Discount](https://radarcertificati.com/certificati/discount): 320 certificati
-- [Certificati Twin Win](https://radarcertificati.com/certificati/twin-win): 64 certificati
+- [Certificati Twin Win](https://radarcertificati.com/certificati/twin-win): 67 certificati
 - [Certificati Airbag](https://radarcertificati.com/certificati/airbag): 115 certificati
 - [Certificati Digital](https://radarcertificati.com/certificati/digital): 355 certificati
 - [Certificati a leva (Turbo, Mini Future)](https://radarcertificati.com/certificati/leva): 18 certificati
 - [Certificati Maxi Cash Collect](https://radarcertificati.com/certificati/maxi-cash-collect): 161 certificati
 - [Certificati Low Barrier](https://radarcertificati.com/certificati/low-barrier): 128 certificati
-- [Certificati Fixed Cash Collect (cedola incondizionata)](https://radarcertificati.com/certificati/fixed-cash-collect): 142 certificati
+- [Certificati Fixed Cash Collect (cedola incondizionata)](https://radarcertificati.com/certificati/fixed-cash-collect): 130 certificati
 - [Certificati Top Bonus](https://radarcertificati.com/certificati/top-bonus): 161 certificati
 - [Certificati Step Down](https://radarcertificati.com/certificati/step-down): 54 certificati
 - [Certificati Recovery](https://radarcertificati.com/certificati/recovery): 78 certificati
@@ -73,11 +73,10 @@ Dati aggiornati al 09/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Certificati J.P. Morgan](https://radarcertificati.com/certificati/emittente-j-p-morgan): 33 certificati
 - [Certificati Dynamic Certificates And Notes Plc](https://radarcertificati.com/certificati/emittente-dynamic-certificates-and-notes-plc): 20 certificati
 - [Certificati Banca Cesare Ponti](https://radarcertificati.com/certificati/emittente-banca-cesare-ponti): 7 certificati
-- [Certificati codice BE](https://radarcertificati.com/certificati/emittente-codice-be): 7 certificati
 - [Certificati Defensive Certificates Plc](https://radarcertificati.com/certificati/emittente-defensive-certificates-plc): 6 certificati
 - [Certificati Exane](https://radarcertificati.com/certificati/emittente-exane): 5 certificati
 - [Certificati Iccrea Banca](https://radarcertificati.com/certificati/emittente-iccrea-banca): 5 certificati
-- [Certificati Infinity Etn Public Limited Company](https://radarcertificati.com/certificati/emittente-infinity-etn-public-limited-company): 3 certificati
+- [Certificati Infinity Etn Public Limited Company](https://radarcertificati.com/certificati/emittente-infinity-etn-public-limited-company): 5 certificati
 
 ## Sottostanti più seguiti
 - [Certificati su Stellantis](https://radarcertificati.com/certificati/su-stellantis): 1308 certificati

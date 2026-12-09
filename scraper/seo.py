@@ -467,7 +467,7 @@ def main():
             by_iss[c["issuer"]].append(c)
     hubs = {"issuers": {}, "families": [], "tickers": {}, "sectors": {}}
     for name, cs in sorted(by_iss.items(), key=lambda x: -len(x[1])):
-        if len(cs) < MIN_UND:
+        if len(cs) < MIN_UND or name.startswith(("Emittente n.d.", "codice ")):
             continue
         slug = "emittente-" + slugify(name)
         groups["issuers"].append(hub(slug, f"Certificati {name}", f"emessi da {name}", cs, crumb=name))

@@ -185,6 +185,42 @@ def load(p, default):
         return default
 
 
+# tipologie scritte in codice dalle fonti (Citi, Iccrea…): nome leggibile in italiano
+TYPE_IT = {
+    "AUTO_CALLABLE_COUPON_BARRIER": "Phoenix Autocallable", "ISSUER_CALLABLE_COUPON_BARRIER": "Phoenix richiamabile dall'emittente",
+    "AUTO_CALLABLE_GUARANTEED_COUPON": "Autocallable a cedola fissa", "AUTO_CALLABLE_TWIN_WIN": "Twin Win Autocallable",
+    "AUTO_CALLABLE_SNOWBALLING": "Autocallable con effetto memoria", "ISSUER_CALLABLE_CATAPULT": "Catapult richiamabile dall'emittente",
+    "ISSUER_CALLABLE_FIXED_COUPON": "Cedola fissa richiamabile dall'emittente", "BULLET_COUPON_BARRIER": "Cedola con barriera (senza richiamo)",
+    "BULLET_DUAL_DIRECTIONAL_NOTE": "Dual Directional", "PRINCIPAL_PROTECTED_NOTE": "Capitale protetto",
+    "CLN_SINGLE_NAME": "Credit Linked (singolo emittente)", "FI_AUTOCALL": "Autocallable su tassi", "FI_FIXED_RATE": "Tasso fisso",
+    "FI_FIXED_TO_FLOAT": "Da fisso a variabile", "FI_FIXED_TO_COLLARED_FLOAT": "Da fisso a variabile con minimo e massimo",
+    "FI_INFLATION_LINKED": "Legato all'inflazione", "FLOAT_RATE": "Tasso variabile", "RANGE_ACCRUAL": "Range Accrual",
+    "ELKS_REV_CON": "Reverse Convertible", "DIGITAL": "Digitale", "UPTURN_BUFFER_BARRIER": "Upturn con barriera",
+    "COUPON LOCKER": "Coupon Locker", "ICCREA EQPT": "Equity Protection",
+}
+# sigle Euronext non riconosciute: niente "codice XX" sul sito
+ISSUER_CODE = {"codice INF": "Infinity Etn Public Limited Company"}
+
+
+def tidy(c):
+    for k in ("type", "typeMarket"):
+        if c.get(k) in TYPE_IT:
+            c[k] = TYPE_IT[c[k]]
+    iss = c.get("issuer") or ""
+    if iss.startswith("codice "):
+        c["issuer"] = ISSUER_CODE.get(iss) or f"Emittente n.d. (sigla {iss[7:]})"
+    # distanza dalla barriera positiva ma prezzo crollato (sotto il 30% del nominale): un sottostante crollato
+    # manca dal calcolo del peggiore (es. Varta, Wolfspeed). Meglio nessuna distanza che una distanza rassicurante e falsa
+    px, n, d, b = c.get("bid") or c.get("ask"), c.get("nominal"), c.get("distBarrier"), c.get("barrierPct")
+    if isinstance(px, (int, float)) and isinstance(n, (int, float)) and n > 0 and isinstance(d, (int, float)) \
+            and d > 0 and (b or 0) <= 100 and not (n >= 500 and 40 <= px <= 150):
+        if px / n < 0.3:
+            for k in ("distBarrier", "probBarrierHold", "worstName", "worstVol"):
+                c[k] = None
+            c["distSuspect"] = d
+    return c
+
+
 def main():
     meta = json.loads(DATA.read_text())
     certs = sorted(meta["certs"], key=lambda c: c["isin"])
@@ -197,6 +233,7 @@ def main():
     print(f"[api] scartate {n0 - len(certs)} righe che non sono certificati")
     m = load(MAP, {})
     for c in certs:
+        tidy(c)
         c["category"] = category(c)
         if c.get("market"):
             c["market"] = MARKET_FIX.get(c["market"].strip().lower(), c["market"])

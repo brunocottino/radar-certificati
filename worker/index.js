@@ -8,6 +8,7 @@ const MOVED = {
   "/certificati/su-eurostoxx50": "/certificati/su-euro-stoxx-50",
   "/certificati/su-dominion-ressources-inc-va": "/certificati/su-dominion-resources",
   "/certificati/su-stoxxeu-600-auto-parts": "/certificati/su-stoxx-europe-600-automobiles-parts",
+  "/certificati/emittente-codice-be": "/certificati/",
 };
 const FREQ = { "1m": "mensile", "2m": "bimestrale", "3m": "trimestrale", "6m": "semestrale", "12m": "annuale" };
 

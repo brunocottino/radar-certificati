@@ -1146,9 +1146,12 @@ function enrich(c){
   const nominal=+c.nominal||((ask||bid||0)>400?1000:100);
   r.nominal=nominal;r.ask=ask;r.bid=bid;
   r.pricePct=ask?ask/nominal*100:null;
-  if(ask&&nominal>=500&&ask<250)r.pricePct=ask; // quotato in % del nominale (es. 98,50 su nominale 1.000)
+  // quotato in % del nominale (es. 98,50 su nominale 1.000). Non i certificati crollati quotati in euro
+  // (es. 211 € su 1.000 con il sottostante molto sotto barriera): prima risultavano al 211% del nominale
+  if(ask&&nominal>=500&&ask>=40&&ask<=150&&!(c.distBarrier<-60))r.pricePct=ask;
   r.priceBad=(r.pricePct!=null&&(r.pricePct<1||r.pricePct>300))||(ask&&bid&&bid>ask); // prezzo impossibile o denaro > lettera: dato errato
   if(r.priceBad)r.pricePct=null;
+  r.unit=r.pricePct?r.pricePct/100*nominal:ask; // prezzo di un certificato in euro
   r.spread=(ask&&bid)?(ask-bid)/ask*100:null;
   r.matDate=parseDate(c.maturity);
   r.years=r.matDate?Math.max((r.matDate-today)/(365.25*864e5),.05):null;
@@ -2131,8 +2134,8 @@ const ICO={ok:"✓",ca:"!",ko:"✕",na:"·"};
 // simulatore in euro con l'importo scelto
 function simBody(c,amt){
   if(!c.ask||!c.nominal)return `<p class="note">Senza prezzo in lettera non si può simulare l'acquisto.</p>`;
-  const q=Math.floor(amt/c.ask);if(q<1)return `<p class="note">Un certificato costa ${eur(c.ask)}: aumenta l'importo.</p>`;
-  const inv=q*c.ask,nom=q*c.nominal,per=PERM[c.freq],cp=c.couponPa??0;
+  const q=Math.floor(amt/c.unit);if(q<1)return `<p class="note">Un certificato costa ${eur(c.unit)}: aumenta l'importo.</p>`;
+  const inv=q*c.unit,nom=q*c.nominal,per=PERM[c.freq],cp=c.couponPa??0;
   const cps=c.matDate?cpDates(c,c.matDate):[];const n=cps.length||(per&&c.years?Math.max(1,Math.round(c.years*12/per)):0);
   const each=per?nom*cp/100*per/12:null,all=per?each*n:nom*cp/100*(c.years||0);
   const good=nom+all-inv;const bp=+c.barrierPct>0&&+c.barrierPct<=100?+c.barrierPct:null;
@@ -2143,14 +2146,14 @@ function simBody(c,amt){
   sc.push(["ok","Va bene: la barriera tiene",P!=null?`probabilità ${fmt(P*100,0)}%`:"probabilità n.d.",good,`${n?`${n} cedole${each?` da ${eur(each)}`:""} e `:all?`cedole ≈ ${eur(all)} e `:""}rimborso di ${eur(nom)} ${c.matDate&&c.matDate.getFullYear()>=2090?"quando l'emittente lo richiama (open end)":"il "+dshort(c.matDate)}.`]);
   if(bp&&c.prot)sc.push(["ca","Va male: barriera rotta",P!=null?`probabilità ${fmt((1-P)*100,0)}%`:"",nom-inv,`Capitale protetto: a scadenza riavresti comunque il livello di protezione (qui ipotizzato 100: verificalo nel KID), ma senza le cedole o il premio legati alla barriera.`]);
   else if(bp)sc.push(["ko","Va male: barriera rotta a scadenza",P!=null?`probabilità ${fmt((1-P)*100,0)}%`:"",bad,`Esempio: il peggiore chiude al ${fmt(Math.round(bp*.85),0)}% dello strike → rimborso ${eur(badRed)}. Le cedole incassate prima${all?` (fino a ${eur(all)})`:""} riducono la perdita: dipende da quando scende.`]);
-  return `<div class="sim-buy">Compri <b>${q.toLocaleString("it-IT")}</b> certificat${q===1?"o":"i"} a ${eur(c.ask)} = <b>${eur(inv)}</b>${each?` · cedola di <b>${eur(each)}</b> ${perTxt(per)}`:cp?` · cedole ≈ ${eur(nom*cp/100)} l'anno`:""}</div>
+  return `<div class="sim-buy">Compri <b>${q.toLocaleString("it-IT")}</b> certificat${q===1?"o":"i"} a ${eur(c.unit)} = <b>${eur(inv)}</b>${each?` · cedola di <b>${eur(each)}</b> ${perTxt(per)}`:cp?` · cedole ≈ ${eur(nom*cp/100)} l'anno`:""}</div>
 ${P!=null?`<div class="pbar" title="Probabilità stimata che la barriera tenga"><i style="width:${(P*100).toFixed(0)}%"></i></div>`:""}
 <div class="scn">${sc.map(([t,h,p,v,s])=>`<div class="scn-i ${t}"><div class="scn-h"><span>${h}</span><small>${p}</small></div><div class="scn-v ${v>=0?"pos":"neg"}">${seur(v)}</div><p>${s}</p></div>`).join("")}</div>`;
 }
 /* ---------- prova di stress: cosa succede a scadenza se i sottostanti scendono tutti di X% ---------- */
 function stressHtml(c,full){const L=levels(c,full);if(!L.bp||!L.rows.length||!c.pricePct||!c.ask||c.couponPa==null||c.prot||c.expired||c.lev||!/Cash Collect|Express/.test(c.cat))return "";
   const per=PERM[c.freq],ncp=c.matDate&&per?cpDates(c,c.matDate).length||Math.max(1,Math.round((c.years||0)*12/per)):0,cpt=per?c.couponPa*per/12*ncp:c.couponPa*(c.years||0);
-  const D={bp:L.bp,tp:L.tp,r:L.rows.map(r=>[r.name,+r.s.toFixed(2)]),pp:c.pricePct,cpt,ask:c.ask,nom:c.nominal,mat:c.matDate?dshort(c.matDate):""};
+  const D={bp:L.bp,tp:L.tp,r:L.rows.map(r=>[r.name,+r.s.toFixed(2)]),pp:c.pricePct,cpt,ask:c.unit,nom:c.nominal,mat:c.matDate?dshort(c.matDate):""};
   const lim=Math.max(0,(1-L.bp/L.rows[0].s)*100),x0=ls.get("rc-stx",20);
   return `<div class="sim stress" data-stress="${esc(JSON.stringify(D))}"><div class="sim-top"><div><div class="cap">Prova di stress</div><div class="note" style="margin:0">Se da oggi i sottostanti scendono tutti del</div></div><b class="st-x">${x0?"−"+x0+"%":"0%"}</b></div>
 <input type="range" min="0" max="80" step="1" value="${x0}" data-stx aria-label="Discesa dei sottostanti in percentuale">

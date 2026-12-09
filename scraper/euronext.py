@@ -37,7 +37,7 @@ ISSUERS = {
     "UBS": "UBS", "CS": "Credit Suisse", "EQT": "Equita", "BPER": "BPER", "BPM": "Banco BPM", "ALE": "Aletti (Banco BPM)",
     "SPK": "Spark", "IXIS": "Natixis", "CA": "Crédit Agricole", "CACIB": "Crédit Agricole", "HSBC": "HSBC",
     "ING": "ING", "COM": "Commerzbank", "CBK": "Commerzbank", "DZ": "DZ Bank", "SWQ": "Swissquote", "WIS": "WisdomTree",
-    "SMA": "Smart ETN", "IG": "IG", "BKB": "Basler Kantonalbank",
+    "SMA": "Smart ETN", "IG": "IG", "BKB": "Basler Kantonalbank", "INF": "Infinity Etn Public Limited Company",
     # codici visti nella directory Euronext (ottobre 2026), dedotti da prefissi ISIN e simboli
     "BPA": "BNP Paribas", "UCH": "UniCredit", "GSF": "Goldman Sachs", "GSE": "Goldman Sachs", "GSG": "Goldman Sachs",
     "CFS": "Crédit Agricole", "CAG": "Crédit Agricole", "SAN": "Santander", "NSI": "Natixis", "NOM": "Nomura",
