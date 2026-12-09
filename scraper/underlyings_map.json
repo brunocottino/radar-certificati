@@ -1336,6 +1336,19 @@
   "type": "EQUITY",
   "yahooName": "Assicurazioni Generali S.p.A."
  },
+ "assicurazioni generali axa bper banca unicredit": {
+  "checkedAt": "2026-12-09",
+  "exchange": "MIL",
+  "industry": "Insurance—Diversified",
+  "isin": null,
+  "manual": null,
+  "name": "Assicurazioni Generali, Axa, BPER Banca, UniCredit",
+  "score": 0.64,
+  "sector": "Financial Services",
+  "ticker": "G.MI",
+  "type": "EQUITY",
+  "yahooName": "Assicurazioni Generali S.p.A."
+ },
  "assicurazioni generali bper banca unicredit unipol assicurazioni": {
   "checkedAt": "2026-10-30",
   "exchange": null,
@@ -1537,7 +1550,7 @@
   "yahooName": "AXA SA"
  },
  "axa bper banca unicredit": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -1989,7 +2002,7 @@
   "yahooName": null
  },
  "basket 1 x ge aerospace 0 25 x ge vernova llc": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -2022,7 +2035,7 @@
   "yahooName": null
  },
  "basket wo commerzbank bper unicredit": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -3114,7 +3127,7 @@
   "yahooName": null
  },
  "cac40 index divdax index ftsemib index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -4672,7 +4685,7 @@
   "yahooName": "Enel SpA"
  },
  "eni isp srg": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -4683,7 +4696,7 @@
   "yahooName": null
  },
  "eni kering roche": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -5176,7 +5189,7 @@
   "yahooName": null
  },
  "euro istoxx 50 carbon adaptation gr decrement 5": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -5396,7 +5409,7 @@
   "yahooName": null
  },
  "euro istoxx responsibility screened select 30 index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -5800,7 +5813,7 @@
   "yahooName": null
  },
  "eurostat eurozone hicp ex tobacco unrevised series nsa": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -5899,7 +5912,7 @@
   "yahooName": "Sygnia Itrix Euro Stoxx 50 ETF"
  },
  "eurostoxx50 hschinaent nikkei225 s p500": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -5910,7 +5923,7 @@
   "yahooName": null
  },
  "eurostoxx50 nikkei225 s p500": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -6075,7 +6088,7 @@
   "yahooName": "Ferrari N.V."
  },
  "ferrari renault stellantis": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -6213,6 +6226,19 @@
   "ticker": "SKYY",
   "type": "ETF",
   "yahooName": "First Trust Cloud Computing ETF"
+ },
+ "first trust nasdaq cybersecurity etf": {
+  "checkedAt": "2026-12-09",
+  "exchange": "NGM",
+  "industry": null,
+  "isin": null,
+  "manual": null,
+  "name": "First Trust NASDAQ Cybersecurity ETF",
+  "score": 1.0,
+  "sector": null,
+  "ticker": "CIBR",
+  "type": "ETF",
+  "yahooName": "First Trust NASDAQ Cybersecurity ETF"
  },
  "fiserv": {
   "checkedAt": "2026-10-15",
@@ -6444,7 +6470,7 @@
   "ticker": null
  },
  "ftsemib index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": "GB00BNNLHW18",
   "manual": null,
@@ -6455,7 +6481,7 @@
   "yahooName": null
  },
  "ftsemib index ibex index smi index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -6466,7 +6492,7 @@
   "yahooName": null
  },
  "ftsemib ndx nky sx7e": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -14031,7 +14057,7 @@
   "yahooName": "K+S Aktiengesellschaft"
  },
  "ker mc": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -15809,7 +15835,7 @@
   "yahooName": null
  },
  "msci global ai 5 decrement eur index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -16379,7 +16405,7 @@
   "yahooName": "Boai NKY Medical Holdings Ltd."
  },
  "nky index spx index sx7e index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -17770,6 +17796,19 @@
   "type": "EQUITY",
   "yahooName": "RTX Corporation"
  },
+ "rubrik": {
+  "checkedAt": "2026-12-09",
+  "exchange": "NYQ",
+  "industry": "Software—Infrastructure",
+  "isin": "US7811541090",
+  "manual": null,
+  "name": "RUBRIK",
+  "score": 1.0,
+  "sector": "Technology",
+  "ticker": "RBRK",
+  "type": "EQUITY",
+  "yahooName": "Rubrik, Inc."
+ },
  "russell 2000": {
   "isin": "US7827001089",
   "manual": "^RUT",
@@ -18338,7 +18377,7 @@
   "yahooName": "SCOR SE"
  },
  "sd3e": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": "CH0020751589",
   "manual": null,
@@ -18349,7 +18388,7 @@
   "yahooName": null
  },
  "sd3e index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": "CH0020751589",
   "manual": null,
@@ -18360,7 +18399,7 @@
   "yahooName": null
  },
  "sdgp index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": "US26063V1180",
   "manual": null,
@@ -18709,7 +18748,7 @@
   "yahooName": null
  },
  "solactive btp 10y annual comp 11am yield index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -19518,7 +19557,7 @@
   "yahooName": null
  },
  "stoxx europe 600 telecommunications index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -19608,7 +19647,7 @@
   "yahooName": null
  },
  "stoxx europe esg leaders select 30 price": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": "CH0298407328",
   "manual": null,
@@ -19830,7 +19869,7 @@
   "yahooName": "SX5EEX"
  },
  "sx5e index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": "EU0009658145",
   "manual": null,
@@ -19841,7 +19880,7 @@
   "yahooName": null
  },
  "sx6e index sx7e index": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -19852,7 +19891,7 @@
   "yahooName": null
  },
  "sx6e sxde": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -19863,7 +19902,7 @@
   "yahooName": null
  },
  "sx6e sxde sxie": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -19874,7 +19913,7 @@
   "yahooName": null
  },
  "sx6e sxie": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -19898,7 +19937,7 @@
   "yahooName": "ESTX Banks I"
  },
  "sx7e sxie": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -20112,7 +20151,7 @@
   "yahooName": "Telefónica, S.A."
  },
  "telefonica s a": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -20321,7 +20360,7 @@
   "yahooName": "thyssenkrupp AG"
  },
  "thyssenkrupp tk accelis grp bskt": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": "DE000A4AYEL9",
   "manual": null,
@@ -20343,7 +20382,7 @@
   "yahooName": null
  },
  "thyssenkrupp tkms tkcc basket": {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-09",
   "exchange": null,
   "isin": "DE000A4APUH1",
   "manual": null,
