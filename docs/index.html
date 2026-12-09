@@ -148,6 +148,7 @@ details summary::after{content:" ▾";color:var(--muted)}
 .ov[open]>summary::after{content:"▴"}
 .ov[open]>summary{margin-bottom:12px}
 .ov>summary #ov-s{color:var(--muted)}
+@media (max-width:819px){.ov:not([open])>summary #ov-s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 /* spazio tenuto per panoramica e «in evidenza» finché arrivano i dati: la lista non salta giù (CLS) */
 .plate.pre{min-height:176px}.panel.pre#daily{min-height:226px}
 @media (max-width:480px){.plate.pre{min-height:224px}}
@@ -797,6 +798,11 @@ td{font-weight:500}
 @keyframes homespin{from{transform:rotate(-200deg) scale(.7)}to{transform:none}}
 /* profilo + obiettivi */
 .steprow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+/* durata: scelta rapida degli anni alla scadenza, con il numero di certificati per fascia */
+.seg-dur button{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;padding:5px 12px}
+.seg-dur button small{font-size:.68rem;opacity:.75;font-variant-numeric:tabular-nums}
+.seg-dur button[aria-pressed="true"] small{opacity:.9}
+@media (max-width:819px){.seg-dur{display:grid!important;grid-template-columns:repeat(5,1fr);width:100%}.seg-dur .lab{display:none}.seg-dur button{padding:6px 2px;font-size:.8rem}}
 .seg .lab,.chiprow .lab{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;align-self:center}
 .seg .lab{padding:0 8px 0 9px}
 .chip.more{padding:3px 10px;border:1px dashed var(--accent);background:none;cursor:pointer}
@@ -866,6 +872,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
     <div class="seg seg-top" id="profile-top" role="group" aria-label="Profilo"><span class="lab only-wide">Profilo</span>
       <button data-p="prudente">Prudente</button><button data-p="bilanciato">Bilanciato</button><button data-p="aggressivo">Aggressivo</button>
     </div>
+    <div class="seg seg-dur" id="dur" role="group" aria-label="Durata: anni che mancano alla scadenza"><span class="lab">Durata</span></div>
     <div class="chiprow objs" id="objs" aria-label="Obiettivi rapidi"></div>
     </div>
     <div class="row resrow" style="justify-content:space-between">
@@ -988,6 +995,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
   <nav class="panel seolinks" aria-label="Raccolte e guida">
     <p><b>Radar Certificati</b> è uno screener gratuito e indipendente di oltre 14.000 certificati d'investimento quotati in Italia (SeDeX, Cert-X/EuroTLX, Vorvel): cedole, barriere, distanze, probabilità di tenuta, aggiornati ogni giorno di borsa alle 09:35 e alle 16:15. Ogni certificato ha anche una scheda propria (radarcertificati.com/certificato/ISIN).</p>
     <p><b>Guida e raccolte:</b> <a href="/guida-certificati">Guida ai certificati</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/certificati/cedole-piu-alte">Cedole più alte</a> · <a href="/certificati/difensivi">Difensivi</a> · <a href="/certificati/cedola-mensile">Cedola mensile</a> · <a href="/certificati/effetto-memoria">Effetto memoria</a> · <a href="/certificati/nuove-emissioni">Nuove emissioni</a> · <a href="/certificati/sotto-la-pari">Sotto la pari</a> · <a href="/certificati/barriera-bassa">Barriera bassa</a> · <a href="/certificati/in-scadenza">In scadenza</a> · <a href="/certificati/prossime-cedole">Calendario cedole</a></p>
+    <p><b>Per durata:</b> <a href="/certificati/scadenza-1-anno">Entro 1 anno</a> · <a href="/certificati/scadenza-2-anni">Certificati a 2 anni</a> · <a href="/certificati/scadenza-3-anni">Certificati a 3 anni</a> · <a href="/certificati/scadenza-oltre-3-anni">Oltre 3 anni</a></p>
     <p><b>Tipologie:</b> <a href="/certificati/cash-collect">Cash Collect</a> · <a href="/certificati/phoenix">Phoenix</a> · <a href="/certificati/express-autocallable">Express e Autocallable</a> · <a href="/certificati/credit-linked">Credit Linked</a> · <a href="/certificati/capitale-protetto">Capitale protetto</a> · <a href="/certificati/bonus-cap">Bonus Cap</a> · <a href="/certificati/reverse-convertible">Reverse Convertible</a> · <a href="/certificati/maxi-cash-collect">Maxi Cash Collect</a> · <a href="/certificati/low-barrier">Low Barrier</a> · <a href="/certificati/fixed-cash-collect">Fixed Cash Collect</a> · <a href="/certificati/airbag">Airbag</a> · <a href="/certificati/twin-win">Twin Win</a></p>
     <p><b>Emittenti:</b> <a href="/certificati/emittente-bnp-paribas">BNP Paribas</a> · <a href="/certificati/emittente-unicredit">UniCredit</a> · <a href="/certificati/emittente-vontobel">Vontobel</a> · <a href="/certificati/emittente-barclays">Barclays</a> · <a href="/certificati/emittente-societe-generale">Société Générale</a> · <a href="/certificati/emittente-intesa-sanpaolo">Intesa Sanpaolo</a> · <a href="/certificati/emittente-leonteq-securities">Leonteq</a> · <a href="/certificati/emittente-mediobanca">Mediobanca</a> · <a href="/certificati/emittente-marex">Marex</a></p>
     <p><b>Sottostanti:</b> <a href="/certificati/su-enel">Enel</a> · <a href="/certificati/su-unicredit">UniCredit</a> · <a href="/certificati/su-intesa-sanpaolo">Intesa Sanpaolo</a> · <a href="/certificati/su-eni">Eni</a> · <a href="/certificati/su-stellantis">Stellantis</a> · <a href="/certificati/su-stmicroelectronics">STMicroelectronics</a> · <a href="/certificati/su-leonardo">Leonardo</a> · <a href="/certificati/su-ferrari">Ferrari</a> · <a href="/certificati/su-tesla">Tesla</a> · <a href="/certificati/su-nvidia">Nvidia</a> · <a href="/certificati/su-euro-stoxx-50">Euro Stoxx 50</a> · <a href="/certificati/su-ftse-mib">FTSE MIB</a></p>
@@ -1084,9 +1092,20 @@ const TIER={"BNP Paribas":"A","Crédit Agricole":"A","Santander":"A","UBS":"A","
 const TIERV={A:1,B:.8,C:.55};
 const NUMF=["er","y","ym","cmin","b","t","prob","matmin","mat","price","sp"],SELF=["n","freq","call","cat","acall"],BOOLF=["cpn","probx","active","mem","illiq","lev","excl","fav","front","nuovi"];
 // obiettivi rapidi: un clic imposta (o toglie) un gruppo di filtri
-const OBJ={nuovi:["Nuove emissioni",{nuovi:true}],frontiera:["Frontiera efficiente",{front:true}],mensile:["Rendita mensile",{freq:"1m"}],pari:["Sotto la pari",{price:97}],breve:["Scadenza ≤ 2 anni",{mat:2}],memoria:["Con memoria",{mem:true}],attiva:["Cedola in pagamento",{active:true}],lontano:["Peggiore lontano (≥40%)",{b:40}],nocall:["Niente richiamo vicino",{acall:"far"}]};
+const OBJ={nuovi:["Nuove emissioni",{nuovi:true}],frontiera:["Frontiera efficiente",{front:true}],mensile:["Rendita mensile",{freq:"1m"}],pari:["Sotto la pari",{price:97}],memoria:["Con memoria",{mem:true}],attiva:["Cedola in pagamento",{active:true}],lontano:["Peggiore lontano (≥40%)",{b:40}],nocall:["Niente richiamo vicino",{acall:"far"}]};
 /* durata in parole: 0,5 -> "6 mesi", 1 -> "1 anno", 2,5 -> "2,5 anni" */
 const yrs=v=>v<1?Math.round(v*12)+" mesi":fmt(v,v%1?1:0)+(v===1?" anno":" anni");
+/* durata: fasce di anni alla scadenza [min, max]; "all" = nessuna fascia (vale il limite del profilo) */
+const DUR=[["all","Tutte",null,null],["1","Entro 1 anno",null,1],["2","1–2 anni",1,2],["3","2–3 anni",2,3],["4","Oltre 3 anni",3,null]];
+const DURS={all:"Tutte",1:"≤ 1 anno",2:"1–2 anni",3:"2–3 anni",4:"> 3 anni"}; // etichette corte (telefono)
+let DURN={};
+const durBand=y=>y==null?null:y<=1?"1":y<=2?"2":y<=3?"3":"4";
+function durKey(){const a=state.f.matmin,b=state.f.mat;const d=DUR.find(x=>x[0]!=="all"&&x[2]===a&&x[3]===b);if(d)return d[0];
+  return a==null&&(b==null||b>3)?"all":null} // null: fascia scelta a mano con i cursori
+function setDur(k){const d=DUR.find(x=>x[0]===k);if(!d)return;
+  if(k==="all"){state.f.matmin=null;state.f.mat=PRESETS[state.profile]?.mat??null}else{state.f.matmin=d[2];state.f.mat=d[3]}update()}
+function renderDur(){const el=$("#dur");if(!el)return;const cur=durKey(),wide=innerWidth>=820;
+  el.innerHTML=`<span class="lab">Durata</span>`+DUR.map(([k,t])=>`<button data-dur="${k}" aria-pressed="${k===cur}" title="${k==="all"?"Tutte le scadenze (fino al limite del profilo)":"Scadenza "+t.toLowerCase()}">${wide?t:DURS[k]}<small>${DURN[k]!=null?DURN[k].toLocaleString("it-IT"):"·"}</small></button>`).join("")}
 /* tipo di richiamo: dal campo "callable"; se vuoto (molte sorgenti non lo danno) lo si deduce dal tipo:
    Express/Athena/Phoenix/Autocallable o livello di autocall = autocall, "callable" dell'emittente = softcallable */
 function callKindOf(c){
@@ -1343,7 +1362,7 @@ function compute(){
   const f=state.f;ISIN=isinMode(state.q);
   if(ISIN){ROWS=CERTS.filter(c=>c.isin.startsWith(ISIN));return}
   const S=state.q?searchSet(state.q):null;
-  const out=[];
+  const out=[];const dn={all:0,1:0,2:0,3:0,4:0},pmat=PRESETS[state.profile]?.mat??null;
   for(let i=0;i<CERTS.length;i++){const c=CERTS[i];
     if(S&&!S.set.has(i))continue;
     if(f.fav&&!FAV[c.isin])continue;
@@ -1365,8 +1384,6 @@ function compute(){
     if(f.t!=null&&c.trigDist!=null&&c.trigDist<f.t)continue;
     if(f.active&&c.couponActive!==true)continue;
     if(f.mem&&c.memory!==true)continue;
-    if(f.mat!=null&&c.years!=null&&c.years>f.mat)continue;
-    if(f.matmin!=null&&c.years!=null&&c.years<f.matmin)continue;
     if(f.acall){ /* richiamo anticipato: prossima data di autocall entro N mesi, oppure nessun autocall */
       if(f.acall==="no"){if(c.callKind==="autocall")continue}
       else if(f.acall==="far"){if(c.call)continue}
@@ -1378,8 +1395,13 @@ function compute(){
     if(f.probx&&c.prob==null)continue;
     if(f.excl&&S){ // ogni sottostante del paniere deve corrispondere a un termine cercato
       if(!c.undW.length||!c.undW.every(ws=>ws.some(w=>S.matched.has(w))))continue}
+    // durata per ultima: così si contano i certificati di ogni fascia con tutti gli altri filtri
+    const bd=durBand(c.years);if(bd)dn[bd]++;if(pmat==null||c.years==null||c.years<=pmat)dn.all++;
+    if(f.mat!=null&&c.years!=null&&c.years>f.mat)continue;
+    if(f.matmin!=null&&c.years!=null&&c.years<f.matmin)continue;
     out.push(c);
   }
+  DURN=dn;
   markFrontier(out);
   if(f.front)out=out.filter(c=>c.front);
   const g=SORT[state.sort.key]||SORT.score,d=state.sort.dir;
@@ -1437,7 +1459,7 @@ const starBtn=c=>`<button class="star" data-fav="${esc(c.isin)}" aria-pressed="$
 const cmpBox=c=>`<label class="check" title="Confronta"><input type="checkbox" class="sel" data-cmp="${esc(c.isin)}" ${CMP.has(c.isin)?"checked":""}></label>`;
 
 /* ---------- tabella virtualizzata ---------- */
-const COLS=[["","",null],["Pt.","","score"],["ISIN / emittente","l",null],["Sottostanti","l",null],["Settore","l",null],["Peggiore","l",null],["Dist. barr.","","dist"],["Rend. annuo","","ytm"],["vs simili","","xr"],["Cedola","","coupon"],["Prob. tenuta","","prob"],["Rend. atteso","","er"],["Vol pegg.","","vol"],["Dist. trigger","","trig"],["Barr.","",null],["Lettera %","","price"],["Spread","","spread"],["Rend. ced.","","cy"],["Rend. rich.","","ytc"],["Richiamo","","call"],["Scadenza","","mat"]];
+const COLS=[["","",null],["Pt.","","score"],["ISIN / emittente","l",null],["Sottostanti","l",null],["Settore","l",null],["Peggiore","l",null],["Dist. barr.","","dist"],["Rend. annuo","","ytm"],["Scadenza","","mat"],["vs simili","","xr"],["Cedola","","coupon"],["Prob. tenuta","","prob"],["Rend. atteso","","er"],["Vol pegg.","","vol"],["Dist. trigger","","trig"],["Barr.","",null],["Lettera %","","price"],["Spread","","spread"],["Rend. ced.","","cy"],["Rend. rich.","","ytc"],["Richiamo","","call"]];
 function rowHtml(c){
   return `<tr class="r" data-open="${esc(c.isin)}">
 <td class="t">${starBtn(c)}${cmpBox(c)}</td><td class="pt ${c.score>=70?"pos":c.score>=50?"ca":"neg"}" title="${esc(scoreTitle(c))}">${c.score}</td>
@@ -1447,6 +1469,7 @@ function rowHtml(c){
 <td class="l t w" style="max-width:150px">${esc(c.worst||"—")}</td>
 <td class="${cls(c.dist)} w">${pct(c.dist)}</td>
 <td class="hi w" title="${esc(c.ytmNote||"Cedole + rimborso a 100 a scadenza, sul prezzo lettera, annuo")}">${pct(c.ytm)}${c.ytmHigh?"!":""}</td>
+<td class="w" title="${c.matDate?"Scade il "+dshort(c.matDate):""}">${c.matDate&&c.matDate.getFullYear()>=2090?"Open end":c.years!=null?`${c.years<1?Math.max(1,Math.round(c.years*12))+" mesi":fmt(c.years,1)+" anni"}<span class="note"> ${dshort(c.matDate)}</span>`:"—"}</td>
 <td class="${c.xr==null?"":c.xr>=2?"pos":c.xr<=-2?"neg":""}" title="${c.xr==null?"Non confrontabile":`Rendimento rispetto alla mediana dei certificati con distanza ${dBandTxt(dBand(c.dist))} (${pct(c.ymed)})`}">${c.xr==null?"—":sgn(c.xr)}</td>
 <td>${pct(c.couponPa,2)}<span class="note"> ${c.freq==="1m"?"m":c.freq==="3m"?"t":""}${c.memory?" ·M":""}</span></td>
 <td class="${pcls(c.prob)} w" title="${esc(probTitle(c))}">${probTxt(c)}</td>
@@ -1456,7 +1479,7 @@ function rowHtml(c){
 <td>${c.barrierPct?fmt(c.barrierPct,0)+"%":"—"}</td>
 <td class="${c.stale?"stale":""}" title="${c.priceAt?"Prezzo del "+dtime(c.priceAt):""}">${c.pricePct?fmt(c.pricePct,2):"—"}</td>
 <td>${pct(c.spread,2)}</td><td>${pct(c.cy)}</td><td>${pct(c.ytc)}</td>
-<td class="t ${c.call?c.call.lvl==="alto"?"neg":"ca":""}" ${c.call?`title="${esc(callTxt(c).replace(/<[^>]+>/g,""))}"`:""}>${c.call?.lvl==="alto"?"⚠ ":""}${c.callKind==="callable"?"Soft ":c.callKind==="autocall"?"Auto ":""}${dshort(c.callDate)}</td><td>${dshort(c.matDate)}</td></tr>`}
+<td class="t ${c.call?c.call.lvl==="alto"?"neg":"ca":""}" ${c.call?`title="${esc(callTxt(c).replace(/<[^>]+>/g,""))}"`:""}>${c.call?.lvl==="alto"?"⚠ ":""}${c.callKind==="callable"?"Soft ":c.callKind==="autocall"?"Auto ":""}${dshort(c.callDate)}</td></tr>`}
 let vt=null;
 function renderTable(){
   const res=$("#results");
@@ -1501,7 +1524,7 @@ function cardHtml(c,i){const sp=pcol(c.prob);
 <div class="kpi"><div class="v ${pcls(c.prob)}">${probTxt(c)}</div><div class="k">Prob.</div></div>
 </div>
 ${c.call?.lvl==="alto"?`<div class="c-warn ${c.call.poor?"ko":""}">⚠ ${callTxt(c,1)} · se rimborsa incassi <b>${c.call.tot>=0?"+":""}${fmt(c.call.tot,1)}%</b> in tutto</div>`:""}
-<div class="c-foot">${c.sector?`<span class="sec ${c.sector==="Misto"?"mix":""}" title="Settore dei sottostanti">${esc(secTxt(c))}</span>`:""}${c.freq?`<span><b style="font-family:var(--f-ui)">${freqTxt(c.freq)}</b></span>`:""}<span>Lettera <b class="${c.stale?"stale":""}">${c.pricePct?fmt(c.pricePct,1)+"%":"—"}</b>${chgHtml(c.chg)}</span><span>Spread <b>${pct(c.spread,1)}</b></span><span>Scade <b>${dshort(c.matDate)}</b>${c.years!=null&&c.years>0?` <span class="yl">· ${yrs(c.years<1?c.years:Math.round(c.years*10)/10)}</span>`:""}</span><span class="badges">${keyBadges(c)}</span></div>
+<div class="c-foot">${c.sector?`<span class="sec ${c.sector==="Misto"?"mix":""}" title="Settore dei sottostanti">${esc(secTxt(c))}</span>`:""}${c.freq?`<span><b style="font-family:var(--f-ui)">${freqTxt(c.freq)}</b></span>`:""}<span>Lettera <b class="${c.stale?"stale":""}">${c.pricePct?fmt(c.pricePct,1)+"%":"—"}</b>${chgHtml(c.chg)}</span><span>Spread <b>${pct(c.spread,1)}</b></span><span>Scade <b>${dshort(c.matDate)}</b>${c.years!=null&&c.years>0&&c.years<60?` <span class="yl">· ${yrs(c.years<1?c.years:Math.round(c.years*10)/10)}</span>`:""}</span><span class="badges">${keyBadges(c)}</span></div>
 </article>`}
 function renderCards(){
   const res=$("#results");res.innerHTML=`<div class="list" id="clist"></div><div id="more" style="height:1px"></div>`;cardN=0;moreCards();
@@ -2378,7 +2401,7 @@ function countUp(el,to){const from=+el.dataset.v||0;el.dataset.v=to;
   if(from===to||matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=to.toLocaleString("it-IT");return}
   const t0=performance.now(),d=700;cancelAnimationFrame(el._r);
   const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString("it-IT");if(k<1)el._r=requestAnimationFrame(step)};el._r=requestAnimationFrame(step)}
-(()=>{const ov=$("#ov");if(!ov)return;ov.open=ls.get("rc-ov",innerWidth<820);ov.addEventListener("toggle",()=>ls.set("rc-ov",ov.open))})();
+(()=>{const ov=$("#ov");if(!ov)return;ov.open=ls.get("rc-ov",false);ov.addEventListener("toggle",()=>ls.set("rc-ov",ov.open))})();
 function renderPlate(){const el=$("#plate");el.classList.remove("pre");const show=!ISIN&&!state.q&&CERTS.length>0;el.hidden=!show;if(!show)return;
   const med=f=>{const a=[];for(const c of ROWS){const v=f(c);if(v!=null&&isFinite(v))a.push(v)}a.sort((x,y)=>x-y);return a.length?a[a.length>>1]:null};
   const f=state.f,P=[];if(f.y!=null)P.push(`rendono almeno il <em>${fmt(f.y,0)}%</em> l'anno`);if(f.b!=null)P.push(`con il peggiore ad almeno il <em>${fmt(f.b,0)}%</em> dalla barriera`);
@@ -2395,7 +2418,7 @@ function renderPlate(){const el=$("#plate");el.classList.remove("pre");const sho
 }
 function render(recompute=true){
   if(recompute)compute();
-  chips();objs();syncControls();renderQuick();toHash();
+  chips();objs();renderDur();syncControls();renderQuick();toHash();
   $("#count").textContent=ISIN?`${ROWS.length} ${ROWS.length===1?"certificato":"certificati"} con ISIN ${ISIN}…`:`${ROWS.length.toLocaleString("it-IT")} certificati`;
   $("#export").textContent=`Esporta ${ROWS.length.toLocaleString("it-IT")} risultati (Excel)`;$("#export").disabled=!ROWS.length;
   $("#export2").textContent=`Esporta ${ROWS.length.toLocaleString("it-IT")} risultati in Excel`;$("#export2").disabled=!ROWS.length;
@@ -2489,7 +2512,7 @@ function renderAlerts(){
 }
 function renderStatus(){
   const liq=CERTS.filter(c=>c.liq).length,up=META.updatedAt;
-  $("#status").innerHTML=`<span class="full"><b>${CERTS.length.toLocaleString("it-IT")}</b> in archivio · <b>${liq.toLocaleString("it-IT")}</b> con denaro e lettera · </span>${up?`aggiornato <b>${relTime(up)}</b>`:""}`;
+  $("#status").innerHTML=`<span class="full"><b>${CERTS.length.toLocaleString("it-IT")}</b> in archivio · <b>${liq.toLocaleString("it-IT")}</b> con denaro e lettera · </span>${up?`<span class="only-wide">aggiornato </span><span class="only-narrow">agg. </span><b>${relTime(up)}</b>`:""}`;
   const n=up?tradingDaysSince(up):null;const bn=$("#banner");
   if(n!=null&&n>1){bn.hidden=false;bn.textContent=`Dati non aggiornati: l'ultimo aggiornamento è del ${dtime(up)}, ${n} giorni di borsa fa. Prezzi e distanze potrebbero non essere attuali.`}else bn.hidden=true;
   const g=new Map();
@@ -2529,7 +2552,7 @@ $("#q").addEventListener("blur",()=>setTimeout(()=>$("#sugg").hidden=true,150));
 $("#sugg").addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();pickSugg(+li.dataset.i)}});
 $("#q-clear").addEventListener("click",()=>{state.q="";update();$("#q").focus()});
 Object.values(IDS).forEach(s=>$(s).addEventListener("input",()=>{readControls();update()}));
-const onProfile=e=>{const b=e.target.closest("button[data-p]");if(!b)return;applyPreset(b.dataset.p);rescore();pickDaily();update();toast(`Profilo ${b.textContent}: filtri impostati`)};
+const onProfile=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const dk=durKey();applyPreset(b.dataset.p);if(dk&&dk!=="all"){const d=DUR.find(x=>x[0]===dk);state.f.matmin=d[2];state.f.mat=d[3]} /* la durata scelta resta */rescore();pickDaily();update();toast(`Profilo ${b.textContent}: filtri impostati`)};
 $("#profile").addEventListener("click",onProfile);$("#profile-top").addEventListener("click",onProfile);
 $("#quick").addEventListener("click",e=>{const sc=e.target.closest("[data-sec]");if(sc){const k=sc.dataset.sec;state.sec.has(k)?state.sec.delete(k):state.sec.add(k);update();return}
   const q=e.target.closest("[data-q]");if(q){const k=q.dataset.q,v=JSON.parse(q.dataset.v),f=state.f;f[k]=v;
@@ -2556,6 +2579,8 @@ if(!ls.get("rc-howto",false))$("#howto").hidden=false;
 $("#howto-x").addEventListener("click",()=>{$("#howto").hidden=true;ls.set("rc-howto",true)});
 $("#pl-new").addEventListener("click",()=>{Object.assign(state.f,neutral());state.f.nuovi=true;state.f.cpn=true;state.sort={key:"new",dir:-1};update();toast("Nuove emissioni degli ultimi 14 giorni, le più recenti prima")});
 $("#objs").addEventListener("click",e=>{const b=e.target.closest("[data-obj]");if(b)toggleObj(b.dataset.obj)});
+$("#dur").addEventListener("click",e=>{const b=e.target.closest("button[data-dur]");if(b)setDur(b.dataset.dur)});
+addEventListener("resize",()=>{clearTimeout(renderDur._t);renderDur._t=setTimeout(renderDur,150)});
 $("#sortsel").addEventListener("change",e=>{state.sort={key:e.target.value,dir:["price","mat","spread"].includes(e.target.value)?-1:-1};update()});
 $("#b-fav").addEventListener("click",()=>{state.f.fav=!state.f.fav;update()});
 const openSheet=o=>{if(innerWidth>=820){$("#fbox").open=o;if(o)$("#fpanel").scrollIntoView({block:"start"});}else{$("#fbox").open=true;$("#fpanel").classList.toggle("open",o);$("#scrim").hidden=!o}$("#b-filters").setAttribute("aria-expanded",o)};

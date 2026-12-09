@@ -91,6 +91,11 @@ SECTIONS = [
         ("Cos'è il KID di un certificato?",
          "Il KID (Key Information Document) è il documento di 3 pagine, obbligatorio, con caratteristiche, rischi, scenari e costi del "
          "prodotto. Va letto prima di comprare insieme ai Final Terms (term sheet)."),
+        ("Quanto durano i certificati?",
+         "Di solito da uno a cinque anni, ma molti possono essere rimborsati prima (autocall). La durata conta: a parità di cedola, una "
+         "scadenza più lunga lascia più tempo al sottostante per scendere sotto la barriera. Nel radar si sceglie con «Durata»; elenchi: "
+         "<a href=\"/certificati/scadenza-1-anno\">entro 1 anno</a>, <a href=\"/certificati/scadenza-2-anni\">a 2 anni</a>, "
+         "<a href=\"/certificati/scadenza-3-anni\">a 3 anni</a>, <a href=\"/certificati/scadenza-oltre-3-anni\">oltre 3 anni</a>."),
         ("Cos'è lo strike di un certificato?",
          "È il valore iniziale del sottostante, fissato all'emissione: barriera, trigger cedola e livello di rimborso anticipato sono espressi "
          "in percentuale dello strike. Una barriera al 60% su uno strike di 10 euro è a 6 euro."),

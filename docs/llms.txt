@@ -20,8 +20,9 @@ Dati aggiornati al 09/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 472 certificati
 - [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 2044 certificati
 - [Certificati in scadenza nei prossimi 6 mesi](https://radarcertificati.com/certificati/in-scadenza): 1345 certificati
-- [Calendario cedole dei certificati](https://radarcertificati.com/certificati/prossime-cedole): 1090 certificati
-- [Nuove emissioni di certificati](https://radarcertificati.com/certificati/nuove-emissioni): 873 certificati
+- [Certificati con scadenza entro 1 anno](https://radarcertificati.com/certificati/scadenza-1-anno): 1121 certificati
+- [Certificati a 2 anni](https://radarcertificati.com/certificati/scadenza-2-anni): 1725 certificati
+- [Certificati a 3 anni](https://radarcertificati.com/certificati/scadenza-3-anni): 1641 certificati
 
 ## Per tipologia
 - [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3493 certificati

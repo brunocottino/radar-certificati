@@ -256,7 +256,7 @@ def faq(certs, what, fam=None):
 PENDING = []  # (slug, titolo, descrizione, url, corpo con segnaposto <!--REL-->, ld, genitori): scritte da flush()
 
 
-def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", order="per cedola annua", fam=None, parents=(), col=None):
+def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", order="per cedola annua", fam=None, parents=(), col=None, radar=None):
     certs = sort(certs)
     qs = faq(certs, what, fam)
     url = f"{SITE}/certificati/{slug}"
@@ -276,7 +276,7 @@ def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", o
     body = (f'<p class="crumbs"><a href="/">Radar Certificati</a> › <a href="/certificati/">Raccolte</a> › {esc(h1)}</p>'
             f'<h1>{esc(h1)}</h1><p class="sub">Aggiornato il {OGGI} · dati di mercato due volte al giorno</p>'
             + (f'<p class="lead">{intro}</p>' if intro else "") + f'<p class="lead">{stats(certs, what)}</p>' + WARN
-            + (f'<div class="btns"><a class="btn primary" href="/#q={esc(q)}">Filtra e confronta tutti nel radar</a></div>' if q else "")
+            + (f'<div class="btns"><a class="btn primary" href="{esc(radar or "/#q=" + q)}">Filtra e confronta tutti nel radar</a></div>' if q or radar else "")
             + f"<h2>Certificati {esc(what)} {order}</h2>" + table(certs, col) + extra
             + "<h2>Domande frequenti</h2>" + "".join(f"<details open><summary>{esc(a)}</summary><p>{esc(b)}</p></details>" for a, b in qs)
             + "<!--REL-->")
@@ -559,6 +559,23 @@ def main():
                   [c for c in certs if TODAY.isoformat() <= (c.get("maturity") or "") <= end], order="per data di scadenza",
                   sort=lambda cs: sorted(cs, key=lambda c: c["maturity"]),
                   intro="Certificati che arrivano a scadenza nei prossimi sei mesi, dal più vicino. A ridosso della scadenza conta soprattutto la distanza del sottostante peggiore dalla barriera."))
+    # durata: le ricerche «certificati a 1 / 2 / 3 anni»
+    def yrs_left(c):
+        m = c.get("maturity") or ""
+        return (date.fromisoformat(m[:10]) - TODAY).days / 365.25 if m and m < "2090" else None
+    for slug, h1, what, lo, hi, intro in [
+        ("scadenza-1-anno", "Certificati con scadenza entro 1 anno", "con scadenza entro 1 anno", 0, 1,
+         "Certificati a cedola che scadono entro dodici mesi: orizzonte breve, con la distanza del peggiore dalla barriera che conta più di tutto."),
+        ("scadenza-2-anni", "Certificati a 2 anni", "con scadenza tra 1 e 2 anni", 1, 2,
+         "Certificati a cedola con scadenza tra uno e due anni da oggi."),
+        ("scadenza-3-anni", "Certificati a 3 anni", "con scadenza tra 2 e 3 anni", 2, 3,
+         "Certificati a cedola con scadenza tra due e tre anni da oggi."),
+        ("scadenza-oltre-3-anni", "Certificati oltre 3 anni", "con scadenza oltre 3 anni", 3, 99,
+         "Certificati a cedola con scadenza oltre tre anni da oggi (esclusi gli open end)."),
+    ]:
+        rng = ("" if lo == 0 else f"&matmin={lo}") + ("" if hi == 99 else f"&mat={hi}")
+        sp.append(hub(slug, h1, what, [c for c in certs if c.get("couponPa") and (y := yrs_left(c)) is not None and lo < y <= hi],
+                      intro=intro + " Nel radar si filtrano con la scelta «Durata».", radar=f"/#p=bilanciato&cpn=1&illiq=1{rng}"))
     cal = (TODAY + timedelta(days=30)).isoformat()
     sp.append(hub("prossime-cedole", "Calendario cedole dei certificati", "con data cedola nei prossimi 30 giorni",
                   [c for c in certs if TODAY.isoformat() <= (c.get("nextCouponDate") or "") <= cal], order="per data della prossima cedola",
