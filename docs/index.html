@@ -1704,7 +1704,7 @@ ${pfMissHtml()}${L.length?`<div class="myrows">${L.map(x=>`<div class="myrow"><d
 <div class="note">${pct(x.c.ytm)} annuo · cedola ${pct(x.c.couponPa,1)} · ${x.c.dist==null?"distanza n.d.":x.c.dist<0?"sotto barriera":pct(x.c.dist,0)+" dalla barriera"} · scade ${dshort(x.c.matDate)}</div></div>
 <label class="amt">€<input type="number" inputmode="numeric" min="0" step="500" value="${Math.round(x.inv)}" data-amt="${esc(x.c.isin)}" aria-label="Importo"></label>
 <button class="rm" data-myp-rm="${esc(x.c.isin)}" aria-label="Togli dal portafoglio">✕</button>${swapHtml(x.c)}</div>`).join("")}</div>
-<div class="row" style="justify-content:space-between"><span class="note">Totale <b class="num">${fmt(L.reduce((a,x)=>a+x.inv,0),0)} €</b> su ${L.length} certificati</span><span class="row"><button id="pf-eq">Importi uguali</button><button id="pf-addfav">+ Preferiti</button><button id="pf-clear">Svuota</button></span></div>`
+<div class="row" style="justify-content:space-between"><span class="note">Totale <b class="num">${fmt(L.reduce((a,x)=>a+x.inv,0),0)} €</b> su ${L.length} certificati</span><span class="row"><button id="pf-link" title="Crea un link che riporta qui questo portafoglio, anche su un altro telefono">🔗 Salva link</button><button id="pf-eq">Importi uguali</button><button id="pf-addfav">+ Preferiti</button><button id="pf-clear">Svuota</button></span></div>`
 :MYP.length?"":`<div class="panel empty myempty"><b>Il tuo portafoglio è vuoto</b><br>Cerca qui sopra un certificato oppure apri una scheda e tocca <b>+ Portafoglio</b>.${Object.keys(FAV).length?`<br><button id="pf-addfav" style="margin-top:10px">Aggiungi i ${Object.keys(FAV).length} preferiti</button>`:""}</div>`}
 </div>`}
 /* certificati del portafoglio che non sono nella lista caricata (a leva, usciti dalla lista, dati non ancora arrivati):
@@ -1729,7 +1729,26 @@ function pfSuggest(){const el=$("#pfq");if(!el)return;const v=el.value.trim(),ul
   ul.innerHTML=(nf?`<li class="sg-h">${tot.toLocaleString("it-IT")} certificati con i filtri${tot>15?" · i 15 migliori":""}</li>`:"")+(list.length?list.map(c=>`<li data-pfadd="${esc(c.isin)}"><span class="v"><b>${esc(c.issuer||"")}</b> · ${esc(c.unds.slice(0,3).join(", "))}<br><span class="note">${esc(c.isin)} · cedola ${pct(c.couponPa,1)} ${freqTxt(c.freq)||""}${c.memory?" · memoria":""} · scade ${dshort(c.matDate)}</span></span><span class="k">${pct(c.ytm)} · ${pct(c.dist,0)}</span></li>`).join(""):`<li class="sg-h">Nessun certificato trovato</li>`);ul.hidden=false}
 /* ---------- il mio portafoglio: scelte a mano, importo per certificato (salvato nel browser) ---------- */
 let MYP=ls.get("rc-myp",[]);if(!Array.isArray(MYP))MYP=[];
-const saveMyp=()=>{ls.set("rc-myp",MYP);const b=$("#nb-pf-n");if(b)b.textContent=MYP.length||""};
+const saveMyp=()=>{ls.set("rc-myp",MYP);if(MYP.length)keepStore();const b=$("#nb-pf-n");if(b)b.textContent=MYP.length||""};
+/* link di salvataggio: #portafoglio&mp=ISIN.importo~…&fv=ISIN~… — riaprendolo il portafoglio torna anche su un altro telefono
+   o dopo che il browser ha cancellato i dati (Safari lo fa dopo 7 giorni senza visite) */
+const ISRE=/^[A-Z]{2}[A-Z0-9]{9}\d$/;
+function pfLink(){const mp=MYP.map(x=>x.isin+"."+Math.round(x.amt||0)).join("~"),fv=Object.keys(FAV).filter(i=>ISRE.test(i)).join("~");
+  return location.origin+"/#portafoglio"+(mp?"&mp="+mp:"")+(fv?"&fv="+fv:"")}
+function pfShare(){const u=pfLink(),done=()=>toast("Link copiato: salvalo nelle note o mandalo a te per email. Riaprendolo ritrovi il portafoglio");
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({title:"Il mio portafoglio – Radar Certificati",url:u}).catch(()=>{});return}
+  if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>prompt("Copia questo link e salvalo:",u));else prompt("Copia questo link e salvalo:",u)}
+function keepStore(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+(function importLink(){const h=new URLSearchParams(location.hash.slice(1)),mp=h.get("mp"),fv=h.get("fv");if(!mp&&!fv)return;
+  const L=(mp||"").split("~").map(t=>t.split(".")).filter(a=>ISRE.test(a[0])).map(a=>({isin:a[0],amt:Math.max(0,Math.min(1e8,+a[1]||0))}));
+  const F=(fv||"").split("~").filter(i=>ISRE.test(i));
+  if(L.length){const same=MYP.length===L.length&&L.every(x=>MYP.some(y=>y.isin===x.isin&&Math.round(y.amt)===x.amt));
+    if(!same){if(!MYP.length||confirm(`Il link contiene un portafoglio di ${L.length} certificati.\nOK = sostituisce il tuo (${MYP.length} certificati)\nAnnulla = li aggiunge al tuo`))MYP=L;
+      else L.forEach(x=>{if(!MYP.some(y=>y.isin===x.isin))MYP.push(x)})}
+    ls.set("rc-myp",MYP);try{PF.mode="mine";ls.set("rc-pf",PF)}catch(e){}}
+  if(F.length){F.forEach(i=>{if(!FAV[i])FAV[i]={at:new Date().toISOString()}});ls.set("rc-fav",FAV)}
+  keepStore();h.delete("mp");h.delete("fv");history.replaceState(history.state,"","#"+h.toString().replace(/=(&|$)/g,"$1"));
+  setTimeout(()=>toast(`Portafoglio ripristinato dal link${L.length?`: ${L.length} certificati`:""}`),400)})();
 const inMyp=isin=>MYP.some(x=>x.isin===isin);
 setTimeout(saveMyp);
 function toggleMyp(isin){if(inMyp(isin)){MYP=MYP.filter(x=>x.isin!==isin);toast("Tolto dal tuo portafoglio")}
@@ -1842,6 +1861,7 @@ document.addEventListener("click",e=>{
   const mb=e.target.closest("[data-myp]");if(mb){PF.mode="mine";ls.set("rc-pf",PF);toggleMyp(mb.dataset.myp);return}
   if(e.target.id==="pf-adopt"){(window._PF||[]).forEach(x=>{if(!inMyp(x.c.isin))MYP.push({isin:x.c.isin,amt:Math.round(x.inv)})});saveMyp();PF.mode="mine";ls.set("rc-pf",PF);renderPf();toast("Copiato nel tuo portafoglio");return}
   if(e.target.id==="pf-addfav"){Object.keys(FAV).forEach(i=>{if(BYISIN.has(i)&&!inMyp(i))MYP.push({isin:i,amt:PF.amt||5000})});saveMyp();renderPf();return}
+  if(e.target.id==="pf-link"){pfShare();return}
   if(e.target.id==="pf-eq"){const tot=MYP.reduce((a,x)=>a+x.amt,0);MYP.forEach(x=>x.amt=Math.round(tot/MYP.length/100)*100);saveMyp();renderPf();return}
   if(e.target.id==="pf-clear"){if(confirm("Svuotare il tuo portafoglio?")){MYP=[];saveMyp();renderPf()}return}
   if(e.target.id==="pf-fav"){(window._PF||[]).forEach(x=>{if(!FAV[x.c.isin])FAV[x.c.isin]={ask:x.c.ask,at:new Date().toISOString()}});ls.set("rc-fav",FAV);render(false);toast("Salvati nei preferiti");return}
