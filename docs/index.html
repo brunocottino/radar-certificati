@@ -93,6 +93,7 @@ button:disabled{opacity:.55;cursor:default}
 .status{font-size:.8rem;color:var(--muted)}
 .status b{color:var(--ink);font-weight:600}
 .search{position:relative}
+.qint{margin:6px 2px 0;font-size:.88rem;color:var(--muted)}.qint b{color:var(--ink,inherit);font-weight:600}.qint .qc{display:inline-block;background:var(--accent-soft);border-radius:999px;padding:1px 9px;margin:2px 3px 0 0;color:inherit}
 .search input{font-size:1.15rem;padding:13px 44px 13px 44px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line)}
 .search input:focus{border-color:var(--accent)}
 .search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
@@ -864,10 +865,11 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
     </div>
     <div class="search" role="combobox" aria-expanded="false" aria-owns="sugg" aria-haspopup="listbox">
       <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="ISIN, sottostanti, emittente, tipologia… es. intesa enel mensile" aria-label="Cerca certificati" aria-autocomplete="list" aria-controls="sugg">
+      <input id="q" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Cerca: ISIN, sottostante, emittente… es. enel cedola 8% 2 anni" aria-label="Cerca certificati" aria-autocomplete="list" aria-controls="sugg">
       <button class="clear" id="q-clear" aria-label="Svuota ricerca" hidden>×</button>
       <ul id="sugg" class="sugg" role="listbox" hidden></ul>
     </div>
+    <p class="qint" id="qint" hidden></p>
     <div class="steprow" id="steprow">
     <div class="seg seg-top" id="profile-top" role="group" aria-label="Profilo"><span class="lab only-wide">Profilo</span>
       <button data-p="prudente">Prudente</button><button data-p="bilanciato">Bilanciato</button><button data-p="aggressivo">Aggressivo</button>
@@ -895,7 +897,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
   <section class="howto" id="howto" hidden aria-label="Come si usa">
     <ol>
       <li><b>Scegli il profilo</b><span>Prudente, Bilanciato o Aggressivo: imposta da solo rendimento minimo, distanza dalla barriera e scadenza.</span></li>
-      <li><b>Restringi</b><span>Cerca un ISIN, un sottostante o un emittente, oppure tocca un obiettivo rapido (es. Rendita mensile).</span></li>
+      <li><b>Restringi</b><span>Cerca un ISIN, un sottostante o un emittente, anche scrivendo come parli: «enel cedola 8% 2 anni», «barriera 50 memoria».</span></li>
       <li><b>Apri un certificato</b><span>Il punteggio 0–100 ordina i certificati con i criteri del profilo scelto (non è un consiglio); la scheda mostra grafico, rischi e cedole.</span></li>
     </ol>
     <button class="howto-x" id="howto-x" aria-label="Chiudi la guida">✕</button>
@@ -1325,8 +1327,14 @@ function matchWords(t){
   }
   INDEX.cache.set(t,out);return out;
 }
+/* parole che non restringono la ricerca ("certificati con cedola su enel") e sinonimi */
+const STOPW=new Set("cedola cedole barriera scadenza rendimento certificati certificato certificate certificates cert con su sul sulla sui sugli sulle di del della dei degli delle da dal dalla a al alla ai agli e ed o la il lo le i gli un una uno per che in nel nella mi ci cerco voglio cerca cercare trova trovami mostra mostrami quali quale tutti tutte piu molto alto alta alti alte migliori migliore buoni buone tipo tipi titolo titoli azioni azione".split(" "));
+const SYN={garantito:"protetto",garantiti:"protetto",garantita:"protetto",protetti:"protetto",protezione:"protetto",protetta:"protetto",
+  memory:"memoria",autocallable:"autocall",americane:"usa",americani:"usa",italiane:"italia",italiani:"italia",btp:"btp",
+  petroliferi:"petrolio",bancarie:"banche",bancari:"banche",tecnologiche:"tecnologia",tecnologici:"tecnologia",lusso:"lusso",
+  cedolone:"cedola",mensilmente:"mensile",ogni:"",mese:"mensile",trimestre:"trimestrale",semestre:"semestrale",anno:"annuale"};
 function searchSet(q){
-  const toks=norm(q).replace(/\bs and p\b/,"s p").split(" ").filter(Boolean);if(!toks.length)return null;
+  const toks=norm(q).replace(/\bs and p\b/,"s p").split(" ").map(t=>t in SYN?SYN[t]:t).filter(t=>t&&!STOPW.has(t));if(!toks.length)return null;
   let res=null;const matched=new Set();
   /* "s&p 500" o "s p500" devono trovare anche "S&P500": provo anche la versione senza spazi */
   const glue=toks.length>1?INDEX.vocab.get(toks.join("")):null;if(glue)matched.add(toks.join(""));
@@ -1335,6 +1343,35 @@ function searchSet(q){
   if(glue){res=new Set([...(res||[]),...glue])}
   return {set:res,matched,toks};
 }
+
+/* ---------- ricerca in italiano: "cedola 8%", "barriera 60", "2 anni", "scadenza 2028", "sotto la pari" ----------
+   le parti riconosciute diventano condizioni (mostrate sotto la casella), il resto resta ricerca per parole */
+const QYR=y=>c=>c.matDate&&c.matDate.getFullYear()===y;
+function parseQ(q){
+  let t=" "+q.toLowerCase().replace(/,/g,".").replace(/\s+/g," ")+" ";const conds=[];
+  const num=v=>parseFloat(v);
+  const take=(re,f)=>{t=t.replace(re,(...m)=>{const r=f(...m);if(r){conds.push(r);return " "}return m[0]})};
+  take(/\bbarriera\s*(?:al|a|sotto|sotto il|max|massima|fino al?|<=?|≤)?\s*(\d{1,3}(?:\.\d+)?)\s*%?/g,(m,v)=>num(v)>0&&num(v)<=100&&[`barriera ≤ ${fmt(num(v),0)}%`,c=>(+c.barrierPct||999)<=num(v)]);
+  take(/\bbarriera\s*(bassa|profonda)\b/g,()=>["barriera ≤ 50%",c=>(+c.barrierPct||999)<=50]);
+  take(/\b(?:distanza|dist\.?|lontan[oi])\s*(?:dalla barriera)?\s*(?:di|almeno|>=?|≥)?\s*(\d{1,2}(?:\.\d+)?)\s*%?/g,(m,v)=>[`distanza ≥ ${fmt(num(v),0)}%`,c=>c.dist!=null&&c.dist>=num(v)]);
+  take(/\b(?:cedol[ae]|premi[oi]?|coupon|rendimento|rend\.?)\s*(?:annu[ae]|annuo|annui)?\s*(?:da|di|del|almeno|oltre|sopra|min(?:imo|ima)?|>=?|≥|dal)?\s*(\d{1,2}(?:\.\d+)?)\s*%?/g,(m,v)=>
+    /rend/.test(m)?[`rendimento annuo ≥ ${fmt(num(v),num(v)%1?1:0)}%`,c=>c.ytm!=null&&!c.ytmHigh&&c.ytm>=num(v)]:[`cedola ≥ ${fmt(num(v),num(v)%1?1:0)}% annuo`,c=>(c.couponPa??-1)>=num(v)]);
+  take(/\b(entro|meno di|max|massimo|fino a|oltre|più di|piu di|almeno|a|da)?\s*(\d{1,2})\s*(anni|anno|mesi|mese)\b/g,(m,w,v,u)=>{let n=num(v);if(/mes/.test(u))n=n/12;if(!n||n>30)return null;
+    const L=/mes/.test(u)?`${v} mesi`:`${v} ann${n===1?"o":"i"}`;
+    if(/oltre|più|piu|almeno/.test(w||""))return [`scadenza oltre ${L}`,c=>c.years!=null&&c.years>n];
+    if(/entro|meno|max|massimo|fino/.test(w||"")||/mes/.test(u))return [`scadenza entro ${L}`,c=>c.years!=null&&c.years<=n];
+    const lo=Math.max(0,Math.ceil(n)-1);return [`scadenza tra ${lo} e ${L}`,c=>c.years!=null&&c.years>lo&&c.years<=n]});
+  take(/\b(?:scadenza|scade|scadono|nel|del)?\s*(?:entro il|entro|fino al)\s*(20[2-6]\d)\b/g,(m,y)=>[`scadenza entro il ${y}`,c=>c.matDate&&c.matDate.getFullYear()<=+y]);
+  take(/\b(?:scadenza|scade|scadono|nel|del)?\s*(?:dopo il|dopo|dal)\s*(20[2-6]\d)\b/g,(m,y)=>[`scadenza dopo il ${y}`,c=>c.matDate&&c.matDate.getFullYear()>+y]);
+  take(/\b(?:scadenza|scade|scadono|nel|del)?\s*(20[2-6]\d)\b/g,(m,y)=>[`scadenza nel ${y}`,QYR(+y)]);
+  take(/\bsotto (?:la )?pari\b/g,()=>["prezzo sotto la pari",c=>c.pricePct!=null&&c.pricePct<100]);
+  take(/\bsopra (?:la )?pari\b/g,()=>["prezzo sopra la pari",c=>c.pricePct!=null&&c.pricePct>100]);
+  take(/\bsenza barriera\b/g,()=>["senza barriera (capitale protetto)",c=>c.prot]);
+  take(/\bcon memoria\b|\beffetto memoria\b/g,()=>["con effetto memoria",c=>!!c.memory]);
+  take(/(?:^|\s)(\d{1,2}(?:\.\d+)?)\s*%/g,(m,v)=>[`cedola ≥ ${fmt(num(v),num(v)%1?1:0)}% annuo`,c=>(c.couponPa??-1)>=num(v)]);
+  return {text:t.replace(/\s+/g," ").trim(),conds}
+}
+let QP={text:"",conds:[]};
 
 /* ---------- ISIN ---------- */
 const CC=new Set("IT DE CH XS LU NL FR JE GB IE AT ES BE GG KY US FI SE DK NO PT CZ PL HU IM CA AU JP AN BM SG HK".split(" "));
@@ -1364,10 +1401,12 @@ const secTxt=c=>c.sector==="Misto"?"Misto: "+c.secU.slice(0,3).join(" · ")+(c.s
 function compute(){
   const f=state.f;ISIN=isinMode(state.q);
   if(ISIN){ROWS=CERTS.filter(c=>c.isin.startsWith(ISIN));return}
-  const S=state.q?searchSet(state.q):null;
+  QP=state.q?parseQ(state.q):{text:"",conds:[]};
+  const S=QP.text?searchSet(QP.text):null;
   const out=[];const dn={all:0,1:0,2:0,3:0,4:0},pmat=PRESETS[state.profile]?.mat??null;
   for(let i=0;i<CERTS.length;i++){const c=CERTS[i];
     if(S&&!S.set.has(i))continue;
+    if(QP.conds.length&&!QP.conds.every(x=>x[1](c)))continue;
     if(f.fav&&!FAV[c.isin])continue;
     if(f.nuovi&&!c.isNew)continue;
     if(!f.illiq&&!c.liq)continue;
@@ -2439,9 +2478,28 @@ function renderPlate(){const el=$("#plate");el.classList.remove("pre");const sho
   $("#ov-s").textContent=n.toLocaleString("it-IT")+" "+w+" · "+(P.length?$("#pl-t").textContent.replace(/Profilo.*$/,"").replace(w,"").trim():"nei risultati")+" · mediana rend. "+$("#pl-y").textContent;
   $("#pl-date").textContent=META?.updatedAt?"· "+new Date(META.updatedAt).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):"";
 }
+/* quanti certificati trova una ricerca da sola, senza i filtri */
+function qCount(q){const P=parseQ(q),S=P.text?searchSet(P.text):null;if(P.text&&!S)return 0;let n=0;
+  for(let i=0;i<CERTS.length;i++){if(S&&!S.set.has(i))continue;const c=CERTS[i];if(P.conds.length&&!P.conds.every(x=>x[1](c)))continue;n++}return n}
+function emptyHtml(){
+  let h=`<div class="empty"><b>Nessun certificato con questa ricerca e questi filtri.</b>`;
+  if(state.q){const n0=qCount(state.q),nf=$("#chips .chip")?1:0;
+    if(n0&&nf)h+=`<p>La ricerca da sola trova <b>${n0.toLocaleString("it-IT")}</b> certificati: sono i filtri a escluderli.</p><button class="primary" data-act="nofilt">Mostra i ${n0.toLocaleString("it-IT")} certificati senza filtri</button>`;
+    else if(!n0){const w=state.q.trim().split(/\s+/);const alt=[];
+      if(w.length>1)w.forEach((x,i)=>{const q=w.filter((_,j)=>j!==i).join(" "),n=qCount(q);if(n)alt.push([n,q,x])});
+      alt.sort((a,b)=>b[0]-a[0]);
+      h+=alt.length?`<p>Prova senza una parola:</p><p class="row" style="justify-content:center;flex-wrap:wrap">${alt.slice(0,4).map(([n,q,x])=>`<button data-q="${esc(q)}">${esc(q)} <small>(${n.toLocaleString("it-IT")}, senza «${esc(x)}»)</small></button>`).join("")}</p>`
+        :`<p>Controlla come è scritto, oppure cerca un sottostante (es. <button class="linkbtn" data-q="enel">enel</button>), un emittente o una caratteristica (es. <button class="linkbtn" data-q="mensile memoria">mensile memoria</button>).</p>`}}
+  else h+=`<p>Togli qualche filtro dai chip in alto o usa «Azzera tutto».</p>`;
+  return h+`</div>`}
+function renderQint(){const el=$("#qint");if(!el)return;const P=state.q&&!ISIN?QP:null;
+  if(!P||!P.conds.length){el.hidden=true;return}
+  el.innerHTML=`Ho capito: ${P.conds.map(x=>`<span class="qc">${esc(x[0])}</span>`).join("")}${P.text?` e le parole <b>${esc(P.text)}</b>`:""}`;el.hidden=false}
 function render(recompute=true){
   if(recompute)compute();
-  chips();objs();renderDur();syncControls();renderQuick();toHash();
+  chips();objs();renderDur();syncControls();renderQuick();renderQint();toHash();
+  clearTimeout(render._qh);if(state.q&&state.q.length>=2&&ROWS.length)render._qh=setTimeout(()=>{const q=state.q;if(!q)return;ls.set("rc-qh",[q,...ls.get("rc-qh",[]).filter(x=>x!==q&&!q.startsWith(x))].slice(0,5))},1800); // ricerche recenti
+  if((state.q||ISIN)&&!$("#howto").hidden){$("#howto").hidden=true;ls.set("rc-howto",true)} // ha già capito come si cerca: la guida non copre più i risultati
   $("#count").textContent=ISIN?`${ROWS.length} ${ROWS.length===1?"certificato":"certificati"} con ISIN ${ISIN}…`:`${ROWS.length.toLocaleString("it-IT")} certificati`;
   $("#export").textContent=`Esporta ${ROWS.length.toLocaleString("it-IT")} risultati (Excel)`;$("#export").disabled=!ROWS.length;
   $("#export2").textContent=`Esporta ${ROWS.length.toLocaleString("it-IT")} risultati in Excel`;$("#export2").disabled=!ROWS.length;
@@ -2451,7 +2509,7 @@ function render(recompute=true){
   $("#daily").classList.remove("pre");$("#daily").hidden=!!ISIN||!!state.q||!DAILY;
   lastPaint="";
   if(!CERTS.length)return;
-  if(!ROWS.length&&!ISIN){$("#results").innerHTML=`<div class="empty">Nessun certificato con questa ricerca e questi filtri. Togli qualche filtro dai chip in alto o usa "Azzera tutto".</div>`;vt=null;return}
+  if(!ROWS.length&&!ISIN){$("#results").innerHTML=emptyHtml();vt=null;return}
   if(ISIN&&ROWS.length<=1){$("#results").innerHTML="";vt=null;return}
   MAP=null;
   if(state.view==="map"){vt=null;renderMap()}else if(state.view==="table"&&innerWidth>=820)renderTable();else{vt=null;renderCards()}
@@ -2483,14 +2541,16 @@ function update(){render();ensureLeva();}
 
 /* ---------- suggerimenti ---------- */
 let SG=[],sgi=-1;
-const EXQ=[["banche mensile","settore e frequenza"],["tecnologia memoria","settore e caratteristica"],["enel","un sottostante"],
+const EXQ=[["enel cedola 8%","sottostante e cedola minima"],["banche mensile 2 anni","settore, frequenza e durata"],["barriera 50 memoria","barriera bassa ed effetto memoria"],["scadenza 2027 sotto la pari","anno di scadenza e prezzo"],["banche mensile","settore e frequenza"],["tecnologia memoria","settore e caratteristica"],["enel","un sottostante"],
   ["lusso","settore"],["oro argento","materie prime"],["difesa autocall","settore e richiamo"],["intesa unicredit","due sottostanti"]];
 function suggest(){
   const raw=$("#q").value,ul=$("#sugg");
   const toks=norm(raw).split(" ").filter(Boolean),last=toks[toks.length-1]||"";
   if(INDEX&&!raw.trim()&&document.activeElement===$("#q")){ // casella vuota: esempi di ricerca
-    SG=EXQ.map(([q,k])=>({label:q,kind:k,rep:q,whole:true}));sgi=-1;
-    ul.innerHTML=`<li class="sg-h">Prova a cercare</li>`+SG.map((s,i)=>`<li role="option" id="sg${i}" data-i="${i}"><span class="v">${esc(s.label)}</span><span class="k">${esc(s.kind)}</span></li>`).join("");
+    const H=ls.get("rc-qh",[]).filter(x=>typeof x==="string").slice(0,5);
+    SG=[...H.map(q=>({label:q,kind:"recente",rep:q,whole:true})),...EXQ.filter(([q])=>!H.includes(q)).slice(0,H.length?4:EXQ.length).map(([q,k])=>({label:q,kind:k,rep:q,whole:true}))];sgi=-1;
+    const li=(s,i)=>`<li role="option" id="sg${i}" data-i="${i}"><span class="v">${s.kind==="recente"?"🕘 ":""}${esc(s.label)}</span><span class="k">${esc(s.kind)}</span></li>`;
+    ul.innerHTML=(H.length?`<li class="sg-h">Ricerche recenti</li>`+SG.slice(0,H.length).map((s,i)=>li(s,i)).join(""):"")+`<li class="sg-h">Prova a cercare (anche come parli)</li>`+SG.slice(H.length).map((s,i)=>li(s,i+H.length)).join("");
     ul.hidden=false;return}
   if(!INDEX||!last||/\s$/.test(raw)){ul.hidden=true;SG=[];return}
   const out=[];const up=raw.trim().toUpperCase();
@@ -2571,8 +2631,10 @@ $("#q").addEventListener("keydown",e=>{const ul=$("#sugg");
   else if(e.key==="Enter"){if(!ul.hidden&&sgi>=0){e.preventDefault();pickSugg(sgi)}else{clearTimeout(qT);state.q=$("#q").value.trim();ul.hidden=true;update()}}
   else if(e.key==="Escape"){ul.hidden=true}});
 $("#q").addEventListener("focus",()=>{if(!$("#q").value)suggest()});
-$("#q").addEventListener("blur",()=>setTimeout(()=>$("#sugg").hidden=true,150));
+$("#q").addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==$("#q"))$("#sugg").hidden=true},150)); // dopo la × la casella torna attiva: i suggerimenti restano
 $("#sugg").addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();pickSugg(+li.dataset.i)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b&&b.closest("#results")){state.q=b.dataset.q;$("#q").value=state.q;update();return}
+  if(e.target.closest('[data-act="nofilt"]')){state.f=neutral();state.f.illiq=true;state.f.lev=true;state.iss.clear();state.sec.clear();update()}});
 $("#q-clear").addEventListener("click",()=>{state.q="";update();$("#q").focus()});
 Object.values(IDS).forEach(s=>$(s).addEventListener("input",()=>{readControls();update()}));
 const onProfile=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const dk=durKey();applyPreset(b.dataset.p);if(dk&&dk!=="all"){const d=DUR.find(x=>x[0]===dk);state.f.matmin=d[2];state.f.mat=d[3]} /* la durata scelta resta */rescore();pickDaily();update();toast(`Profilo ${b.textContent}: filtri impostati`)};
