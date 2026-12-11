@@ -757,7 +757,7 @@
   "yahooName": "Altria Group, Inc."
  },
  "aluminium copper zinc": {
-  "checkedAt": "2026-12-03",
+  "checkedAt": "2026-12-11",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -5068,7 +5068,7 @@
   "yahooName": null
  },
  "euribor 3 mesi": {
-  "checkedAt": "2026-12-03",
+  "checkedAt": "2026-12-11",
   "exchange": null,
   "isin": "EU0009652783",
   "manual": null,
@@ -5354,7 +5354,7 @@
   "yahooName": null
  },
  "euro istoxx 50 utilities tilted nr decrement 5": {
-  "checkedAt": "2026-12-03",
+  "checkedAt": "2026-12-11",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -6285,7 +6285,7 @@
   "yahooName": "Ford Motor Company"
  },
  "ford renault stellantis": {
-  "checkedAt": "2026-12-03",
+  "checkedAt": "2026-12-11",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -13947,7 +13947,7 @@
   "yahooName": null
  },
  "itraxx europe series 46 version 1 sen itraxx europe crossover series 46 version 1 sen": {
-  "checkedAt": "2026-12-03",
+  "checkedAt": "2026-12-11",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -15879,7 +15879,7 @@
   "yahooName": null
  },
  "msci world ex usa with minimum economic exposure to usa top 50 select 3 5 decrement idx eur net return": {
-  "checkedAt": "2026-12-03",
+  "checkedAt": "2026-12-11",
   "exchange": null,
   "isin": null,
   "manual": null,
