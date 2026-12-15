@@ -4581,6 +4581,19 @@
   "type": "EQUITY",
   "yahooName": "Enel SpA"
  },
+ "enel eni intesa sanpaolo poste italiane": {
+  "checkedAt": "2026-12-15",
+  "exchange": "MIL",
+  "industry": "Utilities—Diversified",
+  "isin": null,
+  "manual": null,
+  "name": "Enel, Eni, Intesa Sanpaolo, Poste Italiane",
+  "score": 0.8,
+  "sector": "Utilities",
+  "ticker": "ENEL.MI",
+  "type": "EQUITY",
+  "yahooName": "Enel SpA"
+ },
  "enel leonardo prysmian": {
   "checkedAt": "2026-10-30",
   "exchange": "MIL",
@@ -5522,6 +5535,17 @@
   "isin": null,
   "manual": null,
   "name": "EURO STOXX Banks, Euro Stoxx , Euro Stoxx , Euro Stoxx",
+  "score": null,
+  "ticker": null,
+  "type": null,
+  "yahooName": null
+ },
+ "euro stoxx banks euro stoxx euro stoxx stoxx 600 basic resources": {
+  "checkedAt": "2026-12-15",
+  "exchange": null,
+  "isin": null,
+  "manual": null,
+  "name": "EURO STOXX Banks, Euro Stoxx , Euro Stoxx , Stoxx 600 Basic Resources",
   "score": null,
   "ticker": null,
   "type": null,
@@ -17588,6 +17612,17 @@
   "ticker": "REP.MC",
   "type": "EQUITY",
   "yahooName": "Repsol, S.A."
+ },
+ "repsol saipem tenaris totalenergies": {
+  "checkedAt": "2026-12-15",
+  "exchange": null,
+  "isin": null,
+  "manual": null,
+  "name": "Repsol, Saipem, Tenaris, TotalEnergies",
+  "score": null,
+  "ticker": null,
+  "type": null,
+  "yahooName": null
  },
  "repsol ypf": {
   "checkedAt": "2026-10-15",
