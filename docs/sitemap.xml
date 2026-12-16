@@ -132,8 +132,8 @@
 <url><loc>https://radarcertificati.com/certificati/su-snam</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-allianz</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-broadcom</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-<url><loc>https://radarcertificati.com/certificati/su-nike</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-apple</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+<url><loc>https://radarcertificati.com/certificati/su-nike</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-essilorluxottica</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-netflix</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-stoxx-europe-600-basic-resources</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -147,8 +147,8 @@
 <url><loc>https://radarcertificati.com/certificati/su-goldman-sachs</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-diasorin</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-alphabet-a</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-<url><loc>https://radarcertificati.com/certificati/su-dell-technologies</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-alphabet</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+<url><loc>https://radarcertificati.com/certificati/su-dell-technologies</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-credit-agricole</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-pirelli-c-ord-shs</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 <url><loc>https://radarcertificati.com/certificati/su-sandisk-corp-registered</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -2132,6 +2132,7 @@
 <url><loc>https://radarcertificati.com/certificato/DE000BE8MFQ5</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/DE000BE8MFR3</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/DE000BE8MFS1</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+<url><loc>https://radarcertificati.com/certificato/DE000BE8MFU7</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/DE000FA05FM7</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/DE000FA0B1Y0</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/DE000FA0B1Z7</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
@@ -7880,7 +7881,7 @@
 <url><loc>https://radarcertificati.com/certificato/LU3413014674</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/LU3413014757</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/LU3413014831</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-<url><loc>https://radarcertificati.com/certificato/LU3413014914</loc><lastmod>2026-12-11</lastmod><priority>0.6</priority></url>
+<url><loc>https://radarcertificati.com/certificato/LU3413014914</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/LU3413015051</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/LU3413016299</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/LU3413016455</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
@@ -9894,7 +9895,7 @@
 <url><loc>https://radarcertificati.com/certificato/XS2707591900</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS2708002113</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS2708002204</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
-<url><loc>https://radarcertificati.com/certificato/XS2708002386</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
+<url><loc>https://radarcertificati.com/certificato/XS2708002386</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS2708002972</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS2708003194</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS2708003863</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
@@ -14778,6 +14779,7 @@
 <url><loc>https://radarcertificati.com/certificato/XS3369167393</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS3369168284</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS3369664852</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+<url><loc>https://radarcertificati.com/certificato/XS3370517073</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS3370969308</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS3372009582</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 <url><loc>https://radarcertificati.com/certificato/XS3372407802</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>

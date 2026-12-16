@@ -1,6 +1,6 @@
 # Radar Certificati
 
-> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14974 certificati di 35 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
+> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14976 certificati di 35 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
 
 Dati aggiornati al 16/12/2026. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
 
@@ -13,20 +13,20 @@ Dati aggiornati al 16/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN} (es. https://radarcertificati.com/certificato/CH0587328193)
 
 ## Liste
-- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2708 certificati
-- [Certificati difensivi con cedola](https://radarcertificati.com/certificati/difensivi): 1491 certificati
-- [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3240 certificati
-- [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3948 certificati
-- [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 475 certificati
-- [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 2234 certificati
+- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2700 certificati
+- [Certificati difensivi con cedola](https://radarcertificati.com/certificati/difensivi): 1482 certificati
+- [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3244 certificati
+- [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3952 certificati
+- [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 476 certificati
+- [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 2256 certificati
 - [Certificati in scadenza nei prossimi 6 mesi](https://radarcertificati.com/certificati/in-scadenza): 1347 certificati
 - [Certificati con scadenza entro 1 anno](https://radarcertificati.com/certificati/scadenza-1-anno): 1219 certificati
 - [Certificati a 2 anni](https://radarcertificati.com/certificati/scadenza-2-anni): 1669 certificati
-- [Certificati a 3 anni](https://radarcertificati.com/certificati/scadenza-3-anni): 1628 certificati
+- [Certificati a 3 anni](https://radarcertificati.com/certificati/scadenza-3-anni): 1631 certificati
 
 ## Per tipologia
-- [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3530 certificati
-- [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1485 certificati
+- [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3532 certificati
+- [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1488 certificati
 - [Certificati Express e Autocallable](https://radarcertificati.com/certificati/express-autocallable): 7512 certificati
 - [Certificati Credit Linked](https://radarcertificati.com/certificati/credit-linked): 2176 certificati
 - [Certificati a capitale protetto](https://radarcertificati.com/certificati/capitale-protetto): 2661 certificati
@@ -47,9 +47,9 @@ Dati aggiornati al 16/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Certificati Tracker e Benchmark](https://radarcertificati.com/certificati/tracker-benchmark): 245 certificati
 
 ## Per emittente
-- [Certificati BNP Paribas](https://radarcertificati.com/certificati/emittente-bnp-paribas): 2766 certificati
+- [Certificati BNP Paribas](https://radarcertificati.com/certificati/emittente-bnp-paribas): 2767 certificati
 - [Certificati UniCredit](https://radarcertificati.com/certificati/emittente-unicredit): 1448 certificati
-- [Certificati Vontobel](https://radarcertificati.com/certificati/emittente-vontobel): 1436 certificati
+- [Certificati Vontobel](https://radarcertificati.com/certificati/emittente-vontobel): 1437 certificati
 - [Certificati Barclays](https://radarcertificati.com/certificati/emittente-barclays): 1355 certificati
 - [Certificati Société Générale](https://radarcertificati.com/certificati/emittente-societe-generale): 1208 certificati
 - [Certificati Intesa Sanpaolo](https://radarcertificati.com/certificati/emittente-intesa-sanpaolo): 985 certificati
@@ -93,7 +93,7 @@ Dati aggiornati al 16/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Certificati su BPER Banca](https://radarcertificati.com/certificati/su-bper-banca): 574 certificati
 - [Certificati su Ferrari](https://radarcertificati.com/certificati/su-ferrari): 444 certificati
 - [Certificati su Generali](https://radarcertificati.com/certificati/su-generali): 409 certificati
-- [Certificati su Société Générale](https://radarcertificati.com/certificati/su-societe-generale): 391 certificati
+- [Certificati su Société Générale](https://radarcertificati.com/certificati/su-societe-generale): 392 certificati
 - [Certificati su Commerzbank](https://radarcertificati.com/certificati/su-commerzbank): 385 certificati
 - [Certificati su Nikkei 225](https://radarcertificati.com/certificati/su-nikkei-225): 378 certificati
 - [Certificati su S&P 500](https://radarcertificati.com/certificati/su-s-p-500): 354 certificati

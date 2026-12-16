@@ -4521,6 +4521,17 @@
   "type": "EQUITY",
   "yahooName": "Eli Lilly and Company"
  },
+ "eli lilly novartis roche sanofi": {
+  "checkedAt": "2026-12-16",
+  "exchange": null,
+  "isin": null,
+  "manual": null,
+  "name": "Eli Lilly, Novartis, Roche, Sanofi",
+  "score": null,
+  "ticker": null,
+  "type": null,
+  "yahooName": null
+ },
  "elo": {
   "checkedAt": "2026-10-15",
   "exchange": "TOR",
