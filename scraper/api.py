@@ -202,7 +202,26 @@ TYPE_IT = {
 ISSUER_CODE = {"codice INF": "Infinity Etn Public Limited Company"}
 
 
+def sg_turbo(c):
+    """Société Générale: la ricerca per classe "Cash Collect Worst-Of" restituisce anche Turbo open end (es. DE000FA0B1Z7):
+    e Warrant a pochi centesimi: righe senza sottostanti, cedola né barriera. Non sono Cash Collect: si tolgono."""
+    px = c.get("ask") or c.get("bid") or 0
+    return c.get("source") == "socgen" and not c.get("underlyings") and c.get("couponPa") is None \
+        and c.get("barrierPct") is None and (not c.get("maturity") or px < 30)
+
+
+SPLIT_UND = re.compile(r",\s+(?!(?:inc|corp|ltd|co|plc|llc|s\.?a|n\.?v|s\.?p\.?a|ag|se)\.?(?:,|$))", re.I)
+
+
 def tidy(c):
+    # sottostanti: spazi in più e più nomi scritti in una sola voce ("Leonardo, Stellantis, Poste Italiane")
+    if isinstance(c.get("underlyings"), list):
+        out = []
+        for u in c["underlyings"]:
+            u = re.sub(r"\s+", " ", str(u or "")).strip()
+            parts = SPLIT_UND.split(u) if u.count(",") >= 2 else [u]
+            out += [p.strip() for p in parts if p.strip() and p.strip() not in out]
+        c["underlyings"] = out
     for k in ("type", "typeMarket"):
         if c.get(k) in TYPE_IT:
             c[k] = TYPE_IT[c[k]]
@@ -228,7 +247,7 @@ def main():
     updated = meta.get("updatedAt") or now
 
     n0 = len(certs)
-    certs = [c for c in certs if is_certificate(c)]
+    certs = [c for c in certs if is_certificate(c) and not sg_turbo(c)]
     canon = canonical_names(certs)
     print(f"[api] scartate {n0 - len(certs)} righe che non sono certificati")
     m = load(MAP, {})

@@ -1320,12 +1320,13 @@ function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Arra
 // parole del vocabolario che corrispondono a un termine: prefisso esatto o con 1-2 errori di battitura
 function matchWords(t){
   const c=INDEX.cache.get(t);if(c)return c;
-  const max=t.length>=8?2:t.length>=4?1:0;const out=[];
+  const max=t.length>=8?2:t.length>=4?1:0;const out=[],fz=[];
   for(const w of INDEX.words){
     if(w.startsWith(t)){out.push(w);continue}
-    if(max&&w.length>=t.length-1&&(lev(t,w.slice(0,t.length),max)<=max||lev(t,w,max)<=max))out.push(w);
+    if(max&&w.length>=t.length-1&&(lev(t,w.slice(0,t.length),max)<=max||lev(t,w,max)<=max))fz.push(w);
   }
-  INDEX.cache.set(t,out);return out;
+  /* errori di battitura solo se la parola scritta non esiste: "enel" non deve prendere "energia" (Saipem, Eni…) */
+  const r=out.length?out:fz;INDEX.cache.set(t,r);return r;
 }
 /* parole che non restringono la ricerca ("certificati con cedola su enel") e sinonimi */
 const STOPW=new Set("cedola cedole barriera scadenza rendimento certificati certificato certificate certificates cert con su sul sulla sui sugli sulle di del della dei degli delle da dal dalla a al alla ai agli e ed o la il lo le i gli un una uno per che in nel nella mi ci cerco voglio cerca cercare trova trovami mostra mostrami quali quale tutti tutte piu molto alto alta alti alte migliori migliore buoni buone tipo tipi titolo titoli azioni azione".split(" "));
@@ -1764,8 +1765,9 @@ async function pfFill(){
   }catch(e){}
   miss.forEach(i=>PFTRY.add(i));PFBUSY=0;if(!$("#pf").hidden)renderPf()}
 function pfSuggest(){const el=$("#pfq");if(!el)return;const v=el.value.trim(),ul=$("#pfsugg"),nf=pffN();if(!v&&!nf){ul.hidden=true;return}
-  const S=v?searchSet(v):null,isin=v?isinMode(v):null;
-  let list=!v?CERTS.filter(c=>c.liq&&c.ytm!=null&&!c.ytmHigh&&!c.belowBarrier):isin?CERTS.filter(c=>c.isin.startsWith(isin)):S?[...S.set].map(i=>CERTS[i]):[];
+  const isin=v?isinMode(v):null,P=v&&!isin?parseQ(v):{text:"",conds:[]},S=P.text?searchSet(P.text):null; // anche qui "enel cedola 8%"
+  let list=!v?CERTS.filter(c=>c.liq&&c.ytm!=null&&!c.ytmHigh&&!c.belowBarrier):isin?CERTS.filter(c=>c.isin.startsWith(isin)):S?[...S.set].map(i=>CERTS[i]):P.conds.length?CERTS.filter(c=>c.liq):[];
+  if(P.conds.length)list=list.filter(c=>P.conds.every(x=>x[1](c)));
   list=list.filter(c=>!inMyp(c.isin)&&!c.lev&&pfOk(c));const tot=list.length;
   list=list.sort((a,b)=>(b.liq-a.liq)||((b.score??0)-(a.score??0))).slice(0,15);
   ul.innerHTML=(nf?`<li class="sg-h">${tot.toLocaleString("it-IT")} certificati con i filtri${tot>15?" · i 15 migliori":""}</li>`:"")+(list.length?list.map(c=>`<li data-pfadd="${esc(c.isin)}"><span class="v"><b>${esc(c.issuer||"")}</b> · ${esc(c.unds.slice(0,3).join(", "))}<br><span class="note">${esc(c.isin)} · cedola ${pct(c.couponPa,1)} ${freqTxt(c.freq)||""}${c.memory?" · memoria":""} · scade ${dshort(c.matDate)}</span></span><span class="k">${pct(c.ytm)} · ${pct(c.dist,0)}</span></li>`).join(""):`<li class="sg-h">Nessun certificato trovato</li>`);ul.hidden=false}
