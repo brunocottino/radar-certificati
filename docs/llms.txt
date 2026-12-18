@@ -13,24 +13,24 @@ Dati aggiornati al 18/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN} (es. https://radarcertificati.com/certificato/CH0587328193)
 
 ## Liste
-- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2754 certificati
-- [Certificati difensivi con cedola](https://radarcertificati.com/certificati/difensivi): 1565 certificati
-- [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3245 certificati
-- [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3957 certificati
-- [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 477 certificati
-- [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 2176 certificati
+- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2757 certificati
+- [Certificati difensivi con cedola](https://radarcertificati.com/certificati/difensivi): 1575 certificati
+- [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3248 certificati
+- [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3967 certificati
+- [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 479 certificati
+- [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 2143 certificati
 - [Certificati in scadenza nei prossimi 6 mesi](https://radarcertificati.com/certificati/in-scadenza): 1228 certificati
 - [Certificati con scadenza entro 1 anno](https://radarcertificati.com/certificati/scadenza-1-anno): 1219 certificati
 - [Certificati a 2 anni](https://radarcertificati.com/certificati/scadenza-2-anni): 1666 certificati
-- [Certificati a 3 anni](https://radarcertificati.com/certificati/scadenza-3-anni): 1655 certificati
+- [Certificati a 3 anni](https://radarcertificati.com/certificati/scadenza-3-anni): 1656 certificati
 
 ## Per tipologia
 - [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3460 certificati
-- [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1494 certificati
+- [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1497 certificati
 - [Certificati Express e Autocallable](https://radarcertificati.com/certificati/express-autocallable): 7543 certificati
 - [Certificati Credit Linked](https://radarcertificati.com/certificati/credit-linked): 2175 certificati
 - [Certificati a capitale protetto](https://radarcertificati.com/certificati/capitale-protetto): 2662 certificati
-- [Certificati Bonus Cap](https://radarcertificati.com/certificati/bonus-cap): 536 certificati
+- [Certificati Bonus Cap](https://radarcertificati.com/certificati/bonus-cap): 537 certificati
 - [Certificati Reverse Convertible](https://radarcertificati.com/certificati/reverse-convertible): 862 certificati
 - [Certificati Discount](https://radarcertificati.com/certificati/discount): 320 certificati
 - [Certificati Twin Win](https://radarcertificati.com/certificati/twin-win): 67 certificati
