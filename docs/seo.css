@@ -57,3 +57,24 @@ details p{margin:8px 0 2px;max-width:76ch}
 table.st td.bw{min-width:150px;width:40%;white-space:nowrap}
 .bar{display:inline-block;height:10px;border-radius:5px;background:var(--accent);opacity:.75;vertical-align:middle;margin-right:8px;max-width:calc(100% - 60px)}
 @media(max-width:600px){table.st td.bw{min-width:120px;width:auto}.bar{max-width:calc(100% - 56px)}}
+/* ===== Grafica 2027 (come il radar): fondo bianco, fascia blu elettrico, titoli Outfit, forme a pillola ===== */
+@font-face{font-family:'Outfit';font-style:normal;font-weight:500 800;font-display:swap;src:url(/fonts/outfit-500-800-latin.woff2) format('woff2')}
+:root{--bg:#fff;--surface:#f4f6fa;--ink:#141a2b;--muted:#5d6478;--line:#e3e6ee;--row:#f8f9fc;--accent:#1240e0;--accent-soft:#e8edff;--band:#1240e0;--hot:#ff7a1a}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1220;--surface:#151b2d;--ink:#e9ecf5;--muted:#9aa2b8;--line:#232a3d;--row:#121828;--accent:#8aa6ff;--accent-soft:#1a2347;--band:#1838d8}}
+h1,h2,h3,.brand{font-family:"Outfit","Geist",system-ui,sans-serif}
+h1{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:24px;letter-spacing:-.01em}
+.top{background:var(--band);border-bottom:0;color:#fff;background-image:radial-gradient(120% 160% at 100% 0,rgb(255 255 255 / .16),transparent 55%),radial-gradient(70% 140% at 0 100%,rgb(255 122 26 / .2),transparent 60%)}
+.top div{min-height:66px}
+.brand{color:#fff;font-size:21px;font-weight:700}
+.top nav a{color:rgb(255 255 255 / .85);font-weight:500;padding:6px 12px;border-radius:999px;margin-left:4px}
+.top nav a:hover{color:#fff;background:rgb(255 255 255 / .14)}
+.btn{border-radius:999px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.card,.tw,.warn{border-radius:16px}
+.tags a,.stnav a{border-radius:999px}
+.bar{background:var(--accent);opacity:.85}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-color-scheme:dark){.btn.primary{background:#3a5cff;border-color:#3a5cff}.bar{background:#6f8cff}}
+.top nav{display:flex;flex-wrap:nowrap;white-space:nowrap}
+@media(max-width:600px){.top div{gap:4px;padding-top:10px;padding-bottom:8px}.top nav{width:100%;overflow-x:auto;scrollbar-width:none;margin-left:-12px}.top nav a{font-size:14px;margin-left:0;padding:6px 9px}}
