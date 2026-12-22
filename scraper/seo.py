@@ -164,15 +164,15 @@ def page(title, desc, canonical, body, ld=None):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
-<link rel="icon" href="/icon.svg?v=10" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=10"><link rel="preload" href="/fonts/geist-400-800-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/seo.css?v=2">
+<link rel="icon" href="/icon.svg?v=10" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=10"><link rel="preload" href="/fonts/geist-400-800-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/seo.css?v=3">
 {ldj}
 </head><body>
 <header class="top"><div><a class="brand" href="/"><img src="/icon-64.png" alt="" width="32" height="32">Radar Certificati</a>
-<nav><a href="/">Cerca nel radar</a><a href="/certificati/">Raccolte</a><a href="/guida-certificati">Guida</a></nav></div></header>
+<nav><a href="/">Cerca nel radar</a><a href="/certificati/">Raccolte</a><a href="/statistiche/">Statistiche</a><a href="/guida-certificati">Guida</a></nav></div></header>
 <main>{body}</main>
 <footer class="foot"><div><p>Radar Certificati è uno screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX, Cert-X/EuroTLX), aggiornato ogni giorno di borsa alle 09:35 e alle 16:15. Pagina aggiornata il {OGGI}.</p>
 <p><b>Avvertenze.</b> Il sito ha solo scopo informativo: non offre consulenza, non fa raccomandazioni d'investimento e non sollecita l'acquisto o la vendita di strumenti finanziari. Elenchi e classifiche sono ordinamenti automatici di dati, uguali per tutti. I dati sono indicativi, raccolti da fonti pubbliche, e possono essere incompleti, in ritardo o errati; le probabilità sono stime statistiche, non previsioni. I certificati sono strumenti complessi che possono far perdere tutto il capitale investito: fanno fede solo KID, prospetto e quotazioni ufficiali. Il sito non è collegato agli emittenti e non riceve compensi da loro.</p>
-<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/">Cerca nel radar</a></p></div></footer>
+<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/statistiche/">Statistiche del mercato</a> · <a href="/">Cerca nel radar</a></p></div></footer>
 </body></html>"""
 
 
@@ -600,7 +600,7 @@ def main():
     body = (f'<p class="crumbs"><a href="/">Radar Certificati</a> › Raccolte</p><h1>Tutti i certificati d\'investimento quotati in Italia</h1>'
             f'<p class="lead">{len(certs)} certificati di {len(by_iss)} emittenti, raggruppati per emittente, sottostante, tipologia e settore. '
             'Ogni raccolta mostra cedole, barriere, distanza dalla barriera, scadenze e probabilità stimata di tenuta; ogni certificato ha la sua scheda.</p>'
-            '<div class="btns"><a class="btn primary" href="/">Cerca e filtra nel radar</a><a class="btn" href="/guida-certificati">Guida ai certificati</a></div>'
+            '<div class="btns"><a class="btn primary" href="/">Cerca e filtra nel radar</a><a class="btn" href="/statistiche/">Statistiche del mercato</a><a class="btn" href="/guida-certificati">Guida ai certificati</a></div>'
             + WARN + "<h2>Liste</h2>" + lst(sp) + "<h2>Per tipologia</h2>" + lst(groups["families"]) + "<h2>Per emittente</h2>" + lst(groups["issuers"])
             + "<h2>Per tipologia ed emittente</h2>" + lst(sorted(groups["combo"], key=lambda h: -h["n"]))
             + "<h2>Per settore</h2>" + lst(groups["sectors"]) + "<h2>Per sottostante</h2>" + lst(groups["unds"], "cols"))
@@ -608,11 +608,16 @@ def main():
                                          f"Elenco dei {len(certs)} certificati quotati in Italia per emittente, sottostante, tipologia (Cash Collect, Phoenix, Express, Credit Linked...) e settore.",
                                          SITE + "/certificati/", body))
 
-    # sitemap: pagine fisse, raccolte, schede
+    # statistiche del mercato (docs/statistiche/)
+    import statistiche
+    spages = statistiche.main(certs, first, groups, hubs)
+
+    # sitemap: pagine fisse, raccolte, statistiche, schede
     allh = [h for g in groups.values() for h in g]
     urls = [(SITE + "/", TODAY.isoformat(), "1.0"), (SITE + "/certificati/", TODAY.isoformat(), "0.9"),
             (SITE + "/guida-certificati", TODAY.isoformat(), "0.9"),
             (SITE + "/metodologia", TODAY.isoformat(), "0.5"), (SITE + "/note-legali", None, "0.3")]
+    urls += [(u, TODAY.isoformat(), "0.8") for u in spages]
     urls += [(f"{SITE}/certificati/{h['slug']}", TODAY.isoformat(), "0.8") for h in allh]
     urls += [(f"{SITE}/certificato/{c['isin']}", (c.get("updatedAt") or "")[:10] or None, "0.6") for c in certs]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -633,6 +638,7 @@ Dati aggiornati al {TODAY.strftime("%d/%m/%Y")}. I dati sono indicativi e raccol
 - [Radar (app di ricerca)]({SITE}/): ricerca per ISIN, sottostante, emittente, tipologia; filtri, profili di rischio, confronto, portafoglio, esportazione Excel
 - [Guida ai certificati]({SITE}/guida-certificati): cosa sono i certificati, Cash Collect, Phoenix, Express, barriera, trigger, effetto memoria, autocall, fiscalità, rischio emittente, come si calcola la probabilità di tenuta
 - [Tutte le raccolte]({SITE}/certificati/): per emittente, sottostante, tipologia, settore
+- [Statistiche del mercato dei certificati]({SITE}/statistiche/): quanti certificati sono quotati in Italia, chi li emette, cedola mediana, barriere, scadenze, nuove emissioni; pagine per [emittenti]({SITE}/statistiche/emittenti), [sottostanti]({SITE}/statistiche/sottostanti), [settori]({SITE}/statistiche/settori), [cedole]({SITE}/statistiche/cedole), [barriere]({SITE}/statistiche/barriere), [scadenze]({SITE}/statistiche/scadenze), [nuove emissioni]({SITE}/statistiche/emissioni); storico in JSON: {SITE}/data/stats-history.json
 - [Metodologia e fonti]({SITE}/metodologia): come sono raccolti i dati e calcolate distanze, rendimenti e probabilità
 - [Note legali e avvertenze]({SITE}/note-legali): il sito non fa consulenza né raccomandazioni; gli elenchi sono ordinamenti automatici
 - Scheda di ogni certificato: {SITE}/certificato/{{ISIN}} (es. {SITE}/certificato/{certs[0]['isin']})

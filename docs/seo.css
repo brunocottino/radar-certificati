@@ -51,3 +51,9 @@ details p{margin:8px 0 2px;max-width:76ch}
 .warn{font-size:13.5px;line-height:1.5;color:var(--ink);background:var(--row);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:10px;padding:10px 14px;margin:16px 0;max-width:86ch}
 .def dt{font-weight:700;margin-top:12px}.def dd{margin:2px 0 0;max-width:76ch}
 .foot a{color:var(--muted)}
+.stnav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.stnav a{padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);text-decoration:none;font-size:14px}
+.stnav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+table.st td.bw{min-width:150px;width:40%;white-space:nowrap}
+.bar{display:inline-block;height:10px;border-radius:5px;background:var(--accent);opacity:.75;vertical-align:middle;margin-right:8px;max-width:calc(100% - 60px)}
+@media(max-width:600px){table.st td.bw{min-width:120px;width:auto}.bar{max-width:calc(100% - 56px)}}
