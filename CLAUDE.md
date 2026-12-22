@@ -25,6 +25,10 @@ Niente token/routine di Claude per pianificare il robot. Non usare certificatied
   Il segreto oggi manca (/api/orologio → chiave:false): il ripiego è `sentinella.yml`, workflow sempre acceso che
   si riavvia da solo ogni ~5h50 e avvia il robot nelle finestre se la fascia non è pubblicata (nessun token).
 
+## Visite
+- Contatore proprio nel worker (Durable Object `Visite` con SQLite, dichiarato in `wrangler.jsonc`): persone, fonti, pagine, paesi,
+  robot (Googlebot…). Pagina privata per l'utente: https://radarcertificati.com/visite-2onz6a5vtf (noindex). Niente cookie.
+
 ## Lavorare risparmiando contesto
 - Non rileggere file interi: usa grep e sed -n su righe mirate; `index.html` è ~2000 righe.
 - Log di GitHub Actions: chiedi poche righe (tail_lines piccolo) o salva su file e filtra con python.

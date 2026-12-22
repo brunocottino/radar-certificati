@@ -155,7 +155,16 @@ def pretty(n):
     return n.strip()
 
 
+def cut(t, n):
+    """Accorcia alla parola, per stare nei limiti che Google mostra (titolo ~65, descrizione ~160 caratteri)."""
+    return t if len(t) <= n else t[:n - 1].rsplit(" ", 1)[0].rstrip(",;:·-") + "…"
+
+
 def page(title, desc, canonical, body, ld=None):
+    # Google aggiunge già il nome del sito: il suffisso resta solo se il titolo è corto
+    if len(title) > 65 and title.endswith(" | Radar Certificati"):
+        title = title[: -len(" | Radar Certificati")]
+    title, desc = cut(title, 70), cut(re.sub(r"\s+", " ", desc).strip(), 160)
     js = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c") if ld else ""
     ldj = f'<script type="application/ld+json">{js}</script>' if ld else ""
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -280,7 +289,7 @@ def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", o
             + f"<h2>Certificati {esc(what)} {order}</h2>" + table(certs, col) + extra
             + "<h2>Domande frequenti</h2>" + "".join(f"<details open><summary>{esc(a)}</summary><p>{esc(b)}</p></details>" for a, b in qs)
             + "<!--REL-->")
-    title = f"{h1}: {len(certs)} certificati, cedole e barriere ({MESE}) | Radar Certificati"
+    title = f"{h1}: {len(certs)} a confronto ({MESE}) | Radar Certificati"
     PENDING.append((slug, title, desc, url, body, ld, list(parents)))
     return {"slug": slug, "name": h1, "n": len(certs)}
 
@@ -388,7 +397,7 @@ LEGAL = [
         "titolari e sono citati solo per identificare gli strumenti."]),
     ("Privacy e cookie", [
         "Il sito non usa cookie, non ha pubblicità né strumenti di profilazione, e non chiede registrazione. Per sapere quante pagine vengono "
-        "viste usa Cloudflare Web Analytics, che conta le visite in forma aggregata senza cookie e senza identificare chi naviga. Preferiti, profilo, "
+        "viste usa Cloudflare Web Analytics, che conta le visite in forma aggregata senza cookie e senza identificare chi naviga, e un proprio contatore anonimo: per sapere quanti visitatori ci sono in un giorno usa un'impronta cifrata (non reversibile) di indirizzo e browser, che non viene mai salvata in chiaro e si cancella il giorno dopo. Preferiti, profilo, "
         "tema e impostazioni restano solo nel browser di chi lo usa (memoria locale) e non vengono inviati a nessuno. Il sito è ospitato da "
         "Cloudflare, che tratta i dati tecnici delle connessioni (per esempio l'indirizzo IP) per erogarlo."]),
 ]

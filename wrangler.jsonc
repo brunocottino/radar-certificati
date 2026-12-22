@@ -12,6 +12,9 @@
   // non cancellare a ogni push le variabili messe a mano nel pannello Cloudflare (es. GH_TOKEN come testo)
   "keep_vars": true,
   // orologio del robot (UTC; il codice tiene solo le occorrenze giuste per l'ora di Roma): vedi worker/index.js
+  // contatore delle visite (worker/index.js, classe Visite): un Durable Object con SQLite, creato da solo al primo deploy
+  "durable_objects": { "bindings": [{ "name": "VISITE", "class_name": "Visite" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Visite"] }],
   "triggers": { "crons": ["35,50 7-10 * * 1-5", "15,45 14-17 * * 1-5"] },
   "routes": [
     { "pattern": "radarcertificati.com", "custom_domain": true },
