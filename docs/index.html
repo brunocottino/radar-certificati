@@ -947,7 +947,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
 
 <main class="wrap">
   <div id="mobbar" class="only-narrow"></div>
-  <section class="howto" id="howto" hidden aria-label="Come si usa">
+  <section class="howto" id="howto" hidden aria-label="Come si usa"><script>try{if(!JSON.parse(localStorage.getItem("rc-howto")))document.currentScript.parentNode.hidden=false}catch(e){document.currentScript.parentNode.hidden=false}</script>
     <ol>
       <li><b>Scegli il profilo</b><span>Prudente, Bilanciato o Aggressivo: imposta da solo rendimento minimo, distanza dalla barriera e scadenza.</span></li>
       <li><b>Restringi</b><span>Cerca un ISIN, un sottostante o un emittente, anche scrivendo come parli: «enel cedola 8% 2 anni», «barriera 50 memoria».</span></li>
@@ -1375,7 +1375,7 @@ function buildIndex(){
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,j)=>j);
   for(let i=1;i<=a.length;i++){const q=[i];let mn=i;for(let j=1;j<=b.length;j++){q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q[j]<mn)mn=q[j]}if(mn>max)return max+1;p=q}return p[b.length]}
 // parole del vocabolario che corrispondono a un termine: prefisso esatto o con 1-2 errori di battitura
-function matchWords(t){
+function matchWords(t){if(!INDEX)buildIndex();
   const c=INDEX.cache.get(t);if(c)return c;
   const max=t.length>=8?2:t.length>=4?1:0;const out=[],fz=[];
   for(const w of INDEX.words){
@@ -1391,7 +1391,7 @@ const SYN={garantito:"protetto",garantiti:"protetto",garantita:"protetto",protet
   memory:"memoria",autocallable:"autocall",americane:"usa",americani:"usa",italiane:"italia",italiani:"italia",btp:"btp",
   petroliferi:"petrolio",bancarie:"banche",bancari:"banche",tecnologiche:"tecnologia",tecnologici:"tecnologia",lusso:"lusso",
   cedolone:"cedola",mensilmente:"mensile",ogni:"",mese:"mensile",trimestre:"trimestrale",semestre:"semestrale",anno:"annuale"};
-function searchSet(q){
+function searchSet(q){if(!INDEX)buildIndex();
   const toks=norm(q).replace(/\bs and p\b/,"s p").split(" ").map(t=>t in SYN?SYN[t]:t).filter(t=>t&&!STOPW.has(t));if(!toks.length)return null;
   let res=null;const matched=new Set();
   /* "s&p 500" o "s p500" devono trovare anche "S&P500": provo anche la versione senza spazi */
@@ -1862,7 +1862,7 @@ function buildMine(){return MYP.map(x=>{const c=BYISIN.get(x.isin);if(!c)return 
 
 /* ---------- analisi globale: correlazioni e simulazione congiunta ---------- */
 let RET=null,RETP=null;
-function loadReturns(){return RETP||(RETP=fetch("data/returns.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>RET=j).catch(()=>null))}
+function loadReturns(){return RETP||(RETP=fetch("data/returns.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>RET=j).catch(()=>null))}
 function corrOf(a,b){let n=0,sa=0,sb=0,saa=0,sbb=0,sab=0;for(let i=0;i<a.length;i++){const x=a[i],y=b[i];if(x==null||y==null)continue;n++;sa+=x;sb+=y;saa+=x*x;sbb+=y*y;sab+=x*y}
   if(n<20)return null;const cv=sab/n-sa/n*sb/n,va=saa/n-(sa/n)**2,vb=sbb/n-(sb/n)**2;return va>0&&vb>0?cv/Math.sqrt(va*vb):null}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2590,7 +2590,7 @@ let LEVA=null,LEVP=null,LEVERR=0;
 function ensureLeva(){if(LEVA==="loading")return LEVP;if(LEVA||!(state.f.lev||state.f.cat==="Leva")||Date.now()-LEVERR<60000)return Promise.resolve();return LEVP=ensureLeva2()}
 async function ensureLeva2(quiet){ // quiet: chiamata dal portafoglio, senza messaggi
   LEVA="loading";if(!quiet)$("#count").textContent="Carico i certificati a leva…";
-  try{const r=await fetch("data/leva.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();
+  try{const r=await fetch("data/leva.json",{cache:"no-cache"});if(!r.ok)throw 0;const j=await r.json();
     const add=j.rows.map(row=>{const o={};j.cols.forEach((k,i)=>{if(row[i]!=null)o[k]=row[i]});o.category="Leva";o.type=o.typeMarket;return o}).filter(o=>!BYISIN.has(o.isin));
     add.forEach(enrich);const w=W[state.profile];add.forEach(c=>c.score=score(c,w));CERTS=CERTS.concat(add);add.forEach(c=>BYISIN.set(c.isin,c));buildIndex();LEVA=add.length;
     if(!quiet)toast(`Aggiunti ${add.length.toLocaleString("it-IT")} certificati a leva`);
@@ -2837,7 +2837,7 @@ if(innerWidth<820)$("#q").placeholder="Cerca ISIN, sottostante, emittente";
 let LOADN=0,LOADN_DONE=0;
 async function load(){
   let j;$("#results").setAttribute("aria-busy","true");const di=new URLSearchParams(location.hash.slice(1)).get("isin"); // letto subito: render() riscrive l'indirizzo
-  try{const r=await fetch("data/list.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;j=await r.json();
+  try{const r=await fetch("data/list.json",{cache:"no-cache"});if(!r.ok)throw 0;j=await r.json();
     CERTS=j.rows.map(row=>{const o={};j.cols.forEach((k,i)=>{if(row[i]!=null)o[k]=row[i]});return o})}
   catch(e){ // ripiego: archivio completo
     try{const r=await fetch("data/certs.json?t="+Date.now(),{cache:"no-store"});j=await r.json();CERTS=j.certs||[]}
@@ -2848,7 +2848,7 @@ async function load(){
       if(!off&&n<4)setTimeout(()=>{if(!CERTS.length)load()},n*4000);return}}
   $("#results").setAttribute("aria-busy","false");
   META=j;CERTS.forEach(enrich);peerStats();BYISIN=new Map(CERTS.map(c=>[c.isin,c]));
-  rescore();buildIndex();renderStatus();pickDaily();renderAlerts();render();ensureLeva();
+  rescore();if(state.q)buildIndex();renderStatus();pickDaily();renderAlerts();render();ensureLeva();if(!INDEX)(window.requestIdleCallback||setTimeout)(()=>{if(!INDEX)buildIndex()});
   if(!$("#pf").hidden)renderPf(); // portafoglio aperto mentre i dati arrivavano: si ridisegna con i certificati
   // arrivo dalla scheda statica /certificato/<ISIN>: apre subito il dettaglio
   if(di&&!LOADN_DONE++){if(!BYISIN.has(di))await ensureLeva();openDetail(di)}
