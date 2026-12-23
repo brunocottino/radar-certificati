@@ -2653,14 +2653,23 @@ ${c.type?`<span class="dp-type">${esc(c.type)}${c.freq?" · "+freqTxt(c.freq).to
 <span class="dp-k"><span><b class="hi">${pct(c.ytm)}</b><small>Rend. annuo</small></span><span><b>${pct(c.couponPa,1)}</b><small>Cedola</small></span><span><b class="${cls(c.dist)}">${pct(c.dist,0)}</b><small>Dist. barr.</small></span><span><b class="${pcls(c.prob)}">${probTxt(c)}</b><small>Prob.</small></span></span></button>`).join("");
 }
 function renderAlerts(){
-  const out=[];
-  for(const[isin,f]of Object.entries(FAV)){const c=BYISIN.get(isin);if(!c){out.push(`<p>☆ <span class="num">${esc(isin)}</span> non è più in archivio (scaduto o rimborsato?).</p>`);continue}
-    const why=[];if(c.belowBarrier)why.push("sotto barriera");else if(c.couponActive===false)why.push("cedola sospesa (peggiore sotto il trigger)");
+  const out=[],snap=ls.get("rc-snap",{}),ns={},seen=new Set();
+  // preferiti e certificati del portafoglio: cosa è cambiato dall'ultima visita
+  const watch=Object.assign({},...MYP.map(x=>({[x.isin]:{}})),FAV);
+  for(const[isin,f]of Object.entries(watch)){if(seen.has(isin))continue;seen.add(isin);const c=BYISIN.get(isin),o=snap[isin],mark=FAV[isin]?"★":"💼";
+    if(!c){out.push(`<p>${mark} <a class="num" href="/certificato/${esc(isin)}">${esc(isin)}</a> non è più quotato (scaduto o rimborsato?): apri l'ultimo stato noto.</p>`);continue}
+    ns[isin]=[c.distBarrier??null,c.nextCouponDate||"",c.ask||null];
+    const why=[];
+    if(o){if(o[1]&&c.nextCouponDate&&o[1]!==c.nextCouponDate&&o[1]<=new Date().toISOString().slice(0,10))why.push(`data di cedola del ${dshort(new Date(o[1]))} passata`);
+      if(o[0]!=null&&c.distBarrier!=null&&o[0]-c.distBarrier>=5)why.push(`distanza dalla barriera scesa da ${fmt(o[0],1)}% a ${fmt(c.distBarrier,1)}% dall'ultima visita`);
+      if(o[0]!=null&&c.distBarrier!=null&&c.distBarrier-o[0]>=5)why.push(`distanza dalla barriera salita da ${fmt(o[0],1)}% a ${fmt(c.distBarrier,1)}%`)}
+    if(c.belowBarrier)why.push("sotto barriera");else if(c.couponActive===false)why.push("cedola sospesa (peggiore sotto il trigger)");
     if(c.call?.lvl==="alto")why.push(`${callTxt(c,1).toLowerCase()}, incasso stimato ${c.call.tot>=0?"+":""}${fmt(c.call.tot,1)}%`);
     else if(c.callDate&&(c.callDate-today)/864e5<=14)why.push(`data di richiamo il ${dshort(c.callDate)}`);
     if(f.ask&&c.ask&&c.ask<f.ask*0.97)why.push(`prezzo sceso del ${fmt((1-c.ask/f.ask)*100,1)}% da quando l'hai salvato (${fmt(f.ask)} → ${fmt(c.ask)})`);
-    if(why.length)out.push(`<p>★ <button class="isin" data-open="${esc(isin)}">${esc(isin)}</button> ${esc(c.unds.join(", "))}: <b>${why.join("; ")}</b></p>`)}
-  $("#alerts").hidden=!out.length;$("#alerts").innerHTML=out.length?`<h2>Avvisi sui preferiti</h2>${out.join("")}`:"";
+    if(why.length)out.push(`<p>${mark} <button class="isin" data-open="${esc(isin)}">${esc(isin)}</button> ${esc(c.unds.join(", "))}: <b>${why.join("; ")}</b></p>`)}
+  if(seen.size)ls.set("rc-snap",ns);
+  $("#alerts").hidden=!out.length;$("#alerts").innerHTML=out.length?`<h2>Avvisi sui tuoi certificati</h2><p class="note">★ preferiti · 💼 portafoglio · confronto con la tua ultima visita. Informazioni, non indicazioni operative.</p>${out.join("")}`:"";
 }
 function renderStatus(){
   const liq=CERTS.filter(c=>c.liq).length,up=META.updatedAt;
