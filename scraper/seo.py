@@ -587,6 +587,32 @@ def main():
                   [c for c in certs if c.get("couponPa") and c.get("ask") and c.get("nominal") and c.get("currency") == "EUR"
                    and 0.5 * c["nominal"] <= c["ask"] < c["nominal"] and (c.get("distBarrier") or -1) > 0],
                   intro="Certificati a cedola che oggi quotano in lettera sotto il valore nominale (tra il 50% e il 100%), con il sottostante peggiore ancora sopra la barriera. Un prezzo sotto la pari alza il rendimento potenziale a scadenza, ma di solito indica che il mercato vede più rischio: sottostanti scesi, barriera più vicina o cedole a rischio."))
+    sp.append(hub("cedola-trimestrale", "Certificati con cedola trimestrale", "con cedola trimestrale", [c for c in certs if c.get("freq") == "3m"], crumb="trimestrale"))
+    sp.append(hub("cedola-annuale", "Certificati con cedola annuale o semestrale", "con cedola annuale o semestrale",
+                  [c for c in certs if c.get("freq") in ("12m", "6m")], crumb="annuale o semestrale"))
+    sp.append(hub("certificati-in-dollari", "Certificati in dollari USA", "in dollari USA",
+                  [c for c in certs if c.get("currency") == "USD"],
+                  intro="Certificati denominati in dollari USA: oltre ai rischi del certificato, chi investe in euro è esposto al cambio euro/dollaro, che può aumentare o ridurre il risultato."))
+    sp.append(hub("singolo-sottostante", "Certificati su un solo sottostante", "su un solo sottostante (non worst of)",
+                  [c for c in certs if c.get("couponPa") and len(c.get("underlyings") or []) == 1],
+                  intro="Certificati a cedola legati a un solo titolo o indice: non c'è il meccanismo «worst of», in cui conta il sottostante che va peggio in un paniere."))
+    sp.append(hub("barriera-europea", "Certificati con barriera europea (a scadenza)", "con barriera osservata solo a scadenza",
+                  [c for c in certs if c.get("barrierType") == "scadenza"],
+                  intro="Con la barriera europea conta solo il valore del sottostante alla data di valutazione finale: le discese intermedie non fanno perdere la protezione, che però si perde se a scadenza il sottostante è sotto la barriera. Con la barriera continua, invece, basta toccarla una volta in qualsiasi momento."))
+    sp.append(hub("richiamabili-emittente", "Certificati richiamabili dall'emittente (softcallable)", "richiamabili a discrezione dell'emittente",
+                  [c for c in certs if c.get("callable") in ("Softcallable", "Callable emittente", "Low Strike Softcallable")],
+                  intro="In questi certificati è l'emittente a poter decidere il rimborso anticipato del nominale, di solito quando gli conviene: il flusso di cedole può quindi interrompersi prima della scadenza."))
+    soon30 = (TODAY + timedelta(days=30)).isoformat()
+    sp.append(hub("prossimi-autocall", "Certificati con data di autocall nei prossimi 30 giorni", "con data di possibile rimborso anticipato nei prossimi 30 giorni",
+                  [c for c in certs if TODAY.isoformat() <= (c.get("nextCallDate") or "") <= soon30], order="per data di autocall",
+                  sort=lambda cs: sorted(cs, key=lambda c: c.get("nextCallDate") or ""),
+                  intro="Certificati che hanno una data di osservazione per il rimborso anticipato (autocall) nei prossimi 30 giorni. Il rimborso avviene solo se il sottostante è al livello richiesto in quella data."))
+    for yr in range(TODAY.year, TODAY.year + 4):
+        sp.append(hub(f"scadenza-{yr}", f"Certificati in scadenza nel {yr}", f"in scadenza nel {yr}",
+                      [c for c in certs if (c.get("maturity") or "")[:4] == str(yr) and (c.get("maturity") or "") >= TODAY.isoformat()],
+                      order="per data di scadenza", sort=lambda cs: sorted(cs, key=lambda c: c.get("maturity") or ""), crumb=f"scadenza {yr}"))
+    for mk, sl in (("SeDeX", "mercato-sedex"), ("Cert-X", "mercato-cert-x")):
+        sp.append(hub(sl, f"Certificati quotati su {mk}", f"quotati su {mk}", [c for c in certs if c.get("market") == mk], crumb=mk))
     end = (TODAY + timedelta(days=180)).isoformat()
     sp.append(hub("in-scadenza", "Certificati in scadenza nei prossimi 6 mesi", f"in scadenza entro il {day(end)}",
                   [c for c in certs if TODAY.isoformat() <= (c.get("maturity") or "") <= end], order="per data di scadenza",

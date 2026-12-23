@@ -98,6 +98,16 @@ HIST = ROOT / "history"
 BUCKETS = 256
 
 
+def isin_ok(isin):
+    """Cifra di controllo dell'ISIN (Luhn sulle cifre, lettere = 10..35): scarta i segnaposto come XS0000002000."""
+    d = "".join(str(int(ch, 36)) for ch in isin[:11])
+    tot = 0
+    for i, ch in enumerate(reversed(d)):
+        x = int(ch) * (2 if i % 2 == 0 else 1)
+        tot += x // 10 + x % 10
+    return (10 - tot % 10) % 10 == int(isin[11])
+
+
 def isin_bucket(isin):
     """Gruppo del certificato: FNV-1a a 32 bit dell'ISIN modulo 256, in esadecimale (stessa funzione nel sito).
     Prima c'era un file per ISIN: ~14.000 file riscritti a ogni run rendevano lenta e incerta la pubblicazione."""
@@ -213,6 +223,9 @@ def load(p, default):
 
 
 # tipologie scritte in codice dalle fonti (Citi, Iccrea…): nome leggibile in italiano
+TYPE_SAME = {"CreditLinked": "Credit Linked", "Equity Protection Con Cap": "Equity Protection with Cap",
+             "Barrier Reverse Convertibles": "Barrier Reverse Convertible", "Cash Collect Worst-Of": "Cash Collect Worst Of",
+             "Reverse Convertibles": "Reverse Convertible", "Cash Collect Airbag": "Airbag Cash Collect", "Protection": "Protection Certificate"}
 TYPE_IT = {
     "AUTO_CALLABLE_COUPON_BARRIER": "Phoenix Autocallable", "ISSUER_CALLABLE_COUPON_BARRIER": "Phoenix richiamabile dall'emittente",
     "AUTO_CALLABLE_GUARANTEED_COUPON": "Autocallable a cedola fissa", "AUTO_CALLABLE_TWIN_WIN": "Twin Win Autocallable",
@@ -240,6 +253,62 @@ def sg_turbo(c):
 SPLIT_UND = re.compile(r",\s+(?!(?:inc|corp|ltd|co|plc|llc|s\.?a|n\.?v|s\.?p\.?a|ag|se)\.?(?:,|$))", re.I)
 
 
+# nomi dei sottostanti scritti in modi diversi dagli emittenti ("ENEL", "Enel SpA", "Enel S.p.A."): un solo nome mostrato
+UND_FIX = {"eurostoxx50": "EURO STOXX 50", "eurostoxxbanks": "EURO STOXX Banks", "eurostoxxbanksindex": "EURO STOXX Banks", "estoxx50": "EURO STOXX 50",
+           "ftsemib": "FTSE MIB", "ftsemibindex": "FTSE MIB", "sp500": "S&P 500", "nikkei225": "Nikkei 225", "nasdaq100": "Nasdaq 100",
+           "unicredit": "UniCredit", "stmicroelectronics": "STMicroelectronics", "bancomontedeipaschidisiena": "Banca Monte dei Paschi di Siena",
+           "bperbanca": "BPER Banca", "intesasanpaolo": "Intesa Sanpaolo", "bancobpm": "Banco BPM", "bnpparibas": "BNP Paribas", "nvidia": "Nvidia",
+           "axa": "AXA", "asml": "ASML", "ucg": "UniCredit", "stm": "STMicroelectronics", "isp": "Intesa Sanpaolo", "asmlholding": "ASML", "societegenerale": "Société Générale", "deutschebank": "Deutsche Bank"}
+UND_SUFFIX = re.compile(r"[\s,]+(s\.?\s?p\.?\s?a\.?|n\.?\s?v\.?|ag|se|s\.a\.?|sa|inc\.?|corp\.?|corporation|plc|nv plc|holding|holdings|index)$", re.I)
+
+
+def und_key(u):
+    u = re.sub(r"[®™]", "", u).strip()
+    for _ in range(2):
+        u = UND_SUFFIX.sub("", u).strip()
+    return re.sub(r"[^0-9a-zà-ÿ&]", "", u.lower()).replace("&", "")
+
+
+UND_VARIANTS = {}  # nome scelto -> grafie originali (per riconoscere il settore anche col nome nuovo)
+
+
+def normalize_unds(certs):
+    """Sceglie per ogni gruppo di grafie un solo nome: quello della mappa, altrimenti la grafia più usata
+    (preferendo quelle non tutte maiuscole e senza sigle societarie)."""
+    from collections import Counter, defaultdict
+    groups = defaultdict(Counter)
+    for c in certs:
+        for u in c.get("underlyings") or []:
+            groups[und_key(u)][u] += 1
+    best = {}
+    for k, cnt in groups.items():
+        if not k:
+            continue
+        if k in UND_FIX:
+            best[k] = UND_FIX[k]; continue
+        def score(v):
+            clean = re.sub(r"[®™]", "", UND_SUFFIX.sub("", v)).strip()
+            return (not v.isupper(), clean == v, cnt[v])
+        v = max(cnt, key=score)
+        best[k] = re.sub(r"[®™]", "", UND_SUFFIX.sub("", v)).strip() or v
+    UND_VARIANTS.clear()
+    for k, cnt in groups.items():
+        if k in best:
+            UND_VARIANTS.setdefault(best[k], set()).update(cnt)
+    n = 0
+    for c in certs:
+        us = c.get("underlyings")
+        if us:
+            new = []
+            for u in us:
+                v = best.get(und_key(u), u)
+                n += v != u
+                if v not in new:
+                    new.append(v)
+            c["underlyings"] = new
+    return n
+
+
 def tidy(c):
     # sottostanti: spazi in più e più nomi scritti in una sola voce ("Leonardo, Stellantis, Poste Italiane")
     if isinstance(c.get("underlyings"), list):
@@ -252,6 +321,15 @@ def tidy(c):
     for k in ("type", "typeMarket"):
         if c.get(k) in TYPE_IT:
             c[k] = TYPE_IT[c[k]]
+        if c.get(k):
+            c[k] = TYPE_SAME.get(c[k], c[k].rstrip(". "))
+    # distanze oltre -100% (formule diverse tra le fonti): il sottostante non può perdere più del 100%
+    if isinstance(c.get("distBarrier"), (int, float)) and c["distBarrier"] < -100:
+        c["distBarrier"] = -100.0
+    # barriera sopra il 100% su prodotti non protetti: è un livello di prezzo, non una percentuale
+    if isinstance(c.get("barrierPct"), (int, float)) and (c["barrierPct"] > 100 or c["barrierPct"] <= 0) \
+            and "protect" not in (c.get("type") or "").lower() and "reverse" not in (c.get("type") or "").lower():
+        c["barrierPct"] = None
     iss = c.get("issuer") or ""
     if iss.startswith("codice "):
         c["issuer"] = ISSUER_CODE.get(iss) or f"Emittente n.d. (sigla {iss[7:]})"
@@ -278,8 +356,11 @@ def main():
     canon = canonical_names(certs)
     print(f"[api] scartate {n0 - len(certs)} righe che non sono certificati")
     m = load(MAP, {})
+    certs = [c for c in certs if ISIN_RE.match(c["isin"]) and isin_ok(c["isin"])]
     for c in certs:
         tidy(c)
+    print(f"[api] nomi dei sottostanti uniformati: {normalize_unds(certs)}")
+    for c in certs:
         c["category"] = category(c)
         if c.get("market"):
             c["market"] = MARKET_FIX.get(c["market"].strip().lower(), c["market"])
@@ -296,7 +377,9 @@ def main():
             if c.get(k) and c[k] < TODAY and (k == "nextCouponDate" or not c.get("callSchedule")):
                 c[k] = None
         # settore di ogni sottostante (stesso ordine di underlyings) e del certificato ("Misto" se diversi)
-        secs = [classify_name(n, lambda p: m.get(core(p) or norm(p))) for n in c.get("underlyings") or []]
+        look = lambda p: m.get(core(p) or norm(p))
+        secs = [classify_name(n, look) or next((x for v in sorted(UND_VARIANTS.get(n, ())) if (x := classify_name(v, look))), None)
+                for n in c.get("underlyings") or []]
         c["sectors"] = secs or None
         c["sector"] = cert_sector(secs)
         # prossimo richiamo dal calendario completo (Leonteq, UniCredit, Marex): resta giusto anche senza rileggere la scheda
