@@ -98,6 +98,45 @@ HIST = ROOT / "history"
 BUCKETS = 256
 
 
+ARCHIVE = ROOT / "history" / "_archivio.json"   # certificati spariti dalle fonti (scaduti, rimborsati, ritirati): ultimo stato noto
+ARCHIVE_OUT = ROOT / "docs" / "data" / "archivio"
+
+
+def archive_gone(certs):
+    """Prima di riscrivere l'API: chi c'era al giro precedente e ora non c'è più va nell'archivio (la sua scheda resta online
+    con l'ultimo stato noto invece di diventare una pagina inesistente). Chi ricompare esce dall'archivio."""
+    arch = load(ARCHIVE, {})
+    now = {c["isin"] for c in certs}
+    try:
+        old = json.loads((OUT / "certificates.json").read_text())
+    except (OSError, ValueError):
+        old = None
+    if old:
+        prev = old.get("certificates") or []
+        gone = [c for c in prev if c.get("isin") not in now]
+        # una fonte che non risponde farebbe «sparire» migliaia di certificati in un colpo: in quel caso non si archivia nulla
+        if len(gone) <= max(300, len(prev) * 0.05):
+            day = (old.get("updatedAt") or TODAY)[:10]
+            for c in gone:
+                keep = {k: c.get(k) for k in ("isin", "issuer", "type", "category", "underlyings", "couponPa", "freq", "memory", "barrierPct",
+                                               "barrierType", "triggerPct", "maturity", "nominal", "bid", "ask", "priceAt", "market", "currency",
+                                               "distBarrier", "worstName", "sector", "firstSeen", "expired")}
+                arch[c["isin"]] = {"certificate": keep, "lastSeen": day}
+        else:
+            print(f"[api] {len(gone)} certificati spariti in un giro: fonte probabilmente non disponibile, archivio non toccato")
+    for i in list(arch):
+        if i in now:
+            del arch[i]
+    dump(ARCHIVE, dict(sorted(arch.items())))
+    shutil.rmtree(ARCHIVE_OUT, ignore_errors=True)
+    groups = {}
+    for i, e in arch.items():
+        groups.setdefault(isin_bucket(i), {})[i] = e
+    for g, items in groups.items():
+        dump(ARCHIVE_OUT / f"{g}.json", {"version": 1, "certificates": items})
+    print(f"[api] archivio: {len(arch)} certificati non più quotati")
+
+
 def isin_ok(isin):
     """Cifra di controllo dell'ISIN (Luhn sulle cifre, lettere = 10..35): scarta i segnaposto come XS0000002000."""
     d = "".join(str(int(ch, 36)) for ch in isin[:11])
@@ -389,6 +428,7 @@ def main():
             c["nextCallDate"] = nxt[0] if nxt else None
             if nxt and nxt[1] is not None:
                 c["autocallPct"] = nxt[1]
+    archive_gone(certs)
     shutil.rmtree(OUT, ignore_errors=True)
     dump(OUT / "certificates.json", {"version": 1, "updatedAt": updated, "count": len(certs),
                                      "disclaimer": DISCLAIMER, "certificates": certs})

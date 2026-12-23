@@ -139,6 +139,37 @@ SECTIONS = [
         ("Quanto costano i certificati?",
          "Non hanno commissioni di gestione esplicite: i costi sono dentro il prezzo (margine dell'emittente, riportato nel KID) e nella "
          "differenza tra denaro e lettera. A questi si aggiungono le commissioni di negoziazione della banca o del broker."),
+        ("Capitale protetto vuol dire capitale garantito?",
+         "No. La protezione vale solo a scadenza e solo se l'emittente è in grado di pagare: se l'emittente fallisce si può perdere anche "
+         "il capitale «protetto». Prima della scadenza il prezzo di mercato può essere sotto la pari, quindi chi vende prima può incassare meno "
+         "del nominale. Il livello di protezione (100%, 95%, 90%…) è scritto nel KID. Elenco: <a href=\"/certificati/capitale-protetto\">certificati a capitale protetto</a>."),
+        ("Si può vendere un certificato prima della scadenza?",
+         "Sì, in borsa, negli orari del mercato su cui è quotato: il market maker dell'emittente espone di solito un prezzo denaro (a cui si vende) "
+         "e uno lettera (a cui si compra). Il prezzo denaro può essere più basso di quello pagato all'acquisto, e la differenza tra denaro e "
+         "lettera è un costo implicito."),
+        ("Cosa vuol dire softcallable o richiamabile dall'emittente?",
+         "Che l'emittente può decidere di rimborsare in anticipo il nominale nelle date previste, a sua discrezione: di solito lo fa quando "
+         "per lui conviene, per esempio se le cedole sono alte rispetto al mercato. Per chi investe significa che il flusso di cedole può "
+         "interrompersi prima del previsto. Elenco: <a href=\"/certificati/richiamabili-emittente\">certificati richiamabili dall'emittente</a>."),
+        ("Cos'è l'autocall step down?",
+         "È un rimborso anticipato automatico con una soglia che scende nel tempo (per esempio dal 100% al 90% e poi all'80% del valore iniziale), "
+         "come previsto dal prospetto: con il passare delle date diventa più facile che il certificato venga rimborsato in anticipo. "
+         "Elenco: <a href=\"/certificati/step-down\">certificati step down</a>."),
+        ("Cos'è un certificato quanto?",
+         "Un certificato con opzione «quanto» elimina il rischio di cambio quando il sottostante è quotato in un'altra valuta (per esempio un "
+         "titolo americano): il risultato si calcola come se il sottostante fosse in euro. Senza quanto, oppure se il certificato è in dollari, "
+         "il cambio incide sul risultato. Elenco: <a href=\"/certificati/certificati-in-dollari\">certificati in dollari USA</a>."),
+        ("Chi incassa la cedola se compro il certificato vicino alla data di pagamento?",
+         "La cedola spetta a chi detiene il certificato alla data di registrazione (record date) indicata dall'emittente. Il giorno di stacco "
+         "(ex date) il prezzo di solito scende circa dell'importo della cedola, quindi comprare poco prima non dà un guadagno «gratis»."),
+        ("Entro quando si possono usare le minusvalenze?",
+         "In generale le minusvalenze si possono compensare con i redditi diversi (plusvalenze e proventi dei certificati) entro il quarto anno "
+         "successivo a quello in cui sono state realizzate. Le regole dipendono dal regime fiscale del conto (amministrato o dichiarativo): "
+         "verificare sempre con l'intermediario o il commercialista."),
+        ("Certificati o BTP: che differenza c'è?",
+         "Sono strumenti molto diversi. Un BTP è un titolo di Stato con cedola e rimborso a scadenza garantiti dallo Stato italiano e tassazione "
+         "agevolata al 12,5%; un certificato è un derivato emesso da una banca, con cedole e rimborso che dipendono dal sottostante, rischio "
+         "emittente e tassazione al 26%. Una cedola più alta dei certificati paga questi rischi in più."),
     ]),
     ("Usare Radar Certificati", [
         ("Cos'è Radar Certificati?",

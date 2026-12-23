@@ -19,7 +19,9 @@ Dati aggiornati al 23/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Tutte le raccolte](https://radarcertificati.com/certificati/): per emittente, sottostante, tipologia, settore
 - [Statistiche del mercato dei certificati](https://radarcertificati.com/statistiche/): quanti certificati sono quotati in Italia, chi li emette, cedola mediana, barriere, scadenze, nuove emissioni; pagine per [emittenti](https://radarcertificati.com/statistiche/emittenti), [sottostanti](https://radarcertificati.com/statistiche/sottostanti), [settori](https://radarcertificati.com/statistiche/settori), [cedole](https://radarcertificati.com/statistiche/cedole), [barriere](https://radarcertificati.com/statistiche/barriere), [scadenze](https://radarcertificati.com/statistiche/scadenze), [nuove emissioni](https://radarcertificati.com/statistiche/emissioni); storico in JSON: https://radarcertificati.com/data/stats-history.json
 - [Metodologia e fonti](https://radarcertificati.com/metodologia): come sono raccolti i dati e calcolate distanze, rendimenti e probabilità
+- [La settimana dei certificati](https://radarcertificati.com/settimana/): resoconto settimanale automatico (nuove emissioni, calendario)
 - [Feed RSS delle nuove emissioni](https://radarcertificati.com/feed.xml)
+- [Dati aperti: CSV e API](https://radarcertificati.com/dati-aperti): tutti i certificati in CSV, aggiornato ogni giorno
 - [Note legali e avvertenze](https://radarcertificati.com/note-legali): il sito non fa consulenza né raccomandazioni; gli elenchi sono ordinamenti automatici
 - Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN} (es. https://radarcertificati.com/certificato/CH0587328193)
 

@@ -186,7 +186,7 @@ def page(title, desc, canonical, body, ld=None):
 <main>{body}</main>
 <footer class="foot"><div><p>Radar Certificati è uno screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX, Cert-X/EuroTLX), aggiornato ogni giorno di borsa alle 09:35 e alle 16:15. Pagina aggiornata il {OGGI}.</p>
 <p><b>Avvertenze.</b> Il sito ha solo scopo informativo: non offre consulenza, non fa raccomandazioni d'investimento e non sollecita l'acquisto o la vendita di strumenti finanziari. Elenchi e classifiche sono ordinamenti automatici di dati, uguali per tutti. I dati sono indicativi, raccolti da fonti pubbliche, e possono essere incompleti, in ritardo o errati; le probabilità sono stime statistiche, non previsioni. I certificati sono strumenti complessi che possono far perdere tutto il capitale investito: fanno fede solo KID, prospetto e quotazioni ufficiali. Il sito non è collegato agli emittenti e non riceve compensi da loro.</p>
-<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/glossario/">Glossario</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/statistiche/">Statistiche del mercato</a> · <a href="/">Cerca nel radar</a></p></div></footer>
+<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/dati-aperti">Dati aperti</a> · <a href="/settimana/">La settimana dei certificati</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/glossario/">Glossario</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/statistiche/">Statistiche del mercato</a> · <a href="/">Cerca nel radar</a></p></div></footer>
 </body></html>"""
 
 
@@ -719,10 +719,60 @@ def main():
         '<description>Certificati d\'investimento comparsi sul mercato italiano negli ultimi 30 giorni. Informazione automatica da fonti pubbliche, non è consulenza né raccomandazione.</description>'
         f'<lastBuildDate>{format_datetime(_dt.now(_Z("Europe/Rome")))}</lastBuildDate>' + "".join(items) + "</channel></rss>\n")
 
+    # dati aperti: CSV di tutti i certificati + pagina con la descrizione (Google Dataset Search)
+    import csv, io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    cols = [("isin", "ISIN"), ("issuer", "Emittente"), ("type", "Tipologia"), ("underlyings", "Sottostanti"), ("couponPa", "Cedola annua %"),
+            ("freq", "Frequenza cedola"), ("memory", "Effetto memoria"), ("barrierPct", "Barriera %"), ("barrierType", "Tipo barriera"),
+            ("distBarrier", "Distanza dalla barriera %"), ("maturity", "Scadenza"), ("market", "Mercato"), ("currency", "Valuta"), ("sector", "Settore")]
+    w.writerow([c[1] for c in cols] + ["Scheda"])
+    live = [c for c in certs if not c.get("expired")]
+    for c in live:
+        row = []
+        for k, _ in cols:
+            v = c.get(k)
+            row.append("; ".join(v) if isinstance(v, list) else ("sì" if v is True else "no" if v is False else "" if v is None else v))
+        w.writerow(row + [f"{SITE}/certificato/{c['isin']}"])
+    (DOCS / "data" / "dataset").mkdir(parents=True, exist_ok=True)
+    (DOCS / "data" / "dataset" / "certificati.csv").write_text(buf.getvalue(), encoding="utf-8")
+    dbody = (f'<p class="crumbs"><a href="/">Radar Certificati</a> › Dati aperti</p><h1>Dati aperti sui certificati quotati in Italia</h1>'
+             f'<p class="lead">Al {TODAY.strftime("%d/%m/%Y")} il file contiene {len(live)} certificati d\'investimento quotati in Italia, con emittente, tipologia, '
+             'sottostanti, cedola, barriera, distanza dalla barriera, scadenza e mercato. Si aggiorna ogni giorno di borsa insieme al radar.</p>'
+             '<div class="btns"><a class="btn primary" href="/data/dataset/certificati.csv" download>Scarica il CSV</a>'
+             '<a class="btn" href="/api/v1/meta.json">API JSON</a><a class="btn" href="/data/stats-history.json">Storico delle statistiche</a></div>'
+             '<h2>Cosa contiene</h2><div class="tw"><table><thead><tr><th>Colonna</th></tr></thead><tbody>'
+             + "".join(f"<tr><td>{esc(c[1])}</td></tr>" for c in cols) + '<tr><td>Scheda (link alla pagina del certificato)</td></tr></tbody></table></div>'
+             '<h2>API pubblica</h2><p>Per chi sviluppa: <code>/api/v1/certificates.json</code> (tutti i certificati), <code>/api/v1/isin/&lt;gruppo&gt;.json</code> '
+             '(dettaglio e storico prezzi), <code>/api/v1/underlyings.json</code>, descrizione dei campi in <a href="/api/v1/schema.json">schema.json</a> '
+             'e <a href="/api/v1/meta.json">meta.json</a>. Esempio: <code>curl -s https://radarcertificati.com/api/v1/meta.json</code>. '
+             'L\'API è gratuita, senza chiave e senza garanzie: può cambiare o essere sospesa.</p>'
+             '<h2>Come citare e riusare</h2><p>Si possono riusare citando la fonte: «Radar Certificati, dati al ' + TODAY.strftime("%d/%m/%Y")
+             + ', radarcertificati.com». I dati di mercato restano di proprietà dei rispettivi titolari (emittenti, Borsa Italiana, Euronext): '
+             'il sito li raccoglie da fonti pubbliche e calcola i valori derivati (distanze, settori). Non possono essere ripubblicati presentandoli '
+             'come consulenza o raccomandazione. Dati indicativi, possono contenere errori: fanno fede i documenti ufficiali. '
+             '<a href="/metodologia">Metodologia</a> · <a href="/note-legali">Note legali</a></p>')
+    (DOCS / "dati-aperti.html").write_text(page("Dati aperti sui certificati quotati in Italia (CSV e API) | Radar Certificati",
+        f"Scarica gratis i dati di {len(live)} certificati quotati in Italia in CSV o via API: emittente, sottostanti, cedola, barriera, scadenza. Aggiornati ogni giorno.",
+        SITE + "/dati-aperti", dbody,
+        [{"@context": "https://schema.org", "@type": "Dataset", "name": "Certificati d'investimento quotati in Italia",
+          "description": f"Elenco giornaliero di {len(live)} certificati d'investimento quotati in Italia (SeDeX, Cert-X/EuroTLX) con emittente, tipologia, sottostanti, cedola, barriera, distanza dalla barriera, scadenza e mercato.",
+          "url": SITE + "/dati-aperti", "inLanguage": "it-IT", "dateModified": TODAY.isoformat(), "temporalCoverage": TODAY.isoformat(),
+          "spatialCoverage": "Italia", "isAccessibleForFree": True, "keywords": ["certificati", "certificates", "SeDeX", "Cert-X", "cash collect", "phoenix"],
+          "creator": {"@type": "Organization", "name": "Radar Certificati", "url": SITE + "/"},
+          "license": SITE + "/note-legali", "usageInfo": SITE + "/dati-aperti",
+          "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/dataset/certificati.csv"},
+                           {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": SITE + "/api/v1/certificates.json"}]},
+         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+             {"@type": "ListItem", "position": 1, "name": "Radar Certificati", "item": SITE + "/"},
+             {"@type": "ListItem", "position": 2, "name": "Dati aperti", "item": SITE + "/dati-aperti"}]}]))
+
     # statistiche del mercato (docs/statistiche/)
     import statistiche
     spages = statistiche.main(certs, first, groups, hubs)
     LP = statistiche.LAST
+    import settimana
+    wpages = settimana.main(certs, first)
     # glossario dei certificati (docs/glossario/)
     import glossario
     gpages = glossario.main()
@@ -731,8 +781,9 @@ def main():
     allh = [h for g in groups.values() for h in g]
     urls = [(SITE + "/", TODAY.isoformat(), "1.0"), (SITE + "/certificati/", TODAY.isoformat(), "0.9"),
             (SITE + "/guida-certificati", TODAY.isoformat(), "0.9"),
-            (SITE + "/metodologia", TODAY.isoformat(), "0.5"), (SITE + "/note-legali", None, "0.3")]
+            (SITE + "/metodologia", TODAY.isoformat(), "0.5"), (SITE + "/dati-aperti", TODAY.isoformat(), "0.6"), (SITE + "/note-legali", None, "0.3")]
     urls += [(u, TODAY.isoformat(), "0.8") for u in spages]
+    urls += [(u, TODAY.isoformat(), "0.7") for u in wpages]
     urls += [(u, None, "0.7") for u in gpages]
     urls += [(f"{SITE}/certificati/{h['slug']}", TODAY.isoformat(), "0.8") for h in allh]
     # data dell'ultimo prezzo rilevato (non quella del giro del robot, uguale per tutti)
@@ -766,7 +817,9 @@ Dati aggiornati al {TODAY.strftime("%d/%m/%Y")}. I dati sono indicativi e raccol
 - [Tutte le raccolte]({SITE}/certificati/): per emittente, sottostante, tipologia, settore
 - [Statistiche del mercato dei certificati]({SITE}/statistiche/): quanti certificati sono quotati in Italia, chi li emette, cedola mediana, barriere, scadenze, nuove emissioni; pagine per [emittenti]({SITE}/statistiche/emittenti), [sottostanti]({SITE}/statistiche/sottostanti), [settori]({SITE}/statistiche/settori), [cedole]({SITE}/statistiche/cedole), [barriere]({SITE}/statistiche/barriere), [scadenze]({SITE}/statistiche/scadenze), [nuove emissioni]({SITE}/statistiche/emissioni); storico in JSON: {SITE}/data/stats-history.json
 - [Metodologia e fonti]({SITE}/metodologia): come sono raccolti i dati e calcolate distanze, rendimenti e probabilità
+- [La settimana dei certificati]({SITE}/settimana/): resoconto settimanale automatico (nuove emissioni, calendario)
 - [Feed RSS delle nuove emissioni]({SITE}/feed.xml)
+- [Dati aperti: CSV e API]({SITE}/dati-aperti): tutti i certificati in CSV, aggiornato ogni giorno
 - [Note legali e avvertenze]({SITE}/note-legali): il sito non fa consulenza né raccomandazioni; gli elenchi sono ordinamenti automatici
 - Scheda di ogni certificato: {SITE}/certificato/{{ISIN}} (es. {SITE}/certificato/{certs[0]['isin']})
 

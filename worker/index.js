@@ -89,6 +89,20 @@ function certPage(isin, c, hist, hubs, sim) {
     ["Scadenza", day(c.maturity)], ["Denaro / lettera", price], ["Nominale", num(c.nominal)], ["Prob. tenuta barriera", prob != null ? prob + "%" : null],
     ["Settore", c.sector]].filter(r => r[1] != null && r[1] !== "");
 
+  // scenari a scadenza (ipotesi semplificata): rimborso in % del nominale se il sottostante peggiore cambia di X% da oggi
+  let scen = "";
+  const B = c.barrierPct, D = c.distBarrier, prot = /protect|protezione|garantit/i.test(`${c.type || ""} ${c.typeMarket || ""}`);
+  if (!prot && B > 5 && B < 100 && D != null && D > -100 && D < 100 && !c.expired && !/leva|turbo|mini|warrant/i.test(type)) {
+    const x = (B / 100) / (1 - D / 100);  // livello di oggi del peggiore rispetto allo strike
+    const px = c.ask && c.nominal ? c.ask / c.nominal * 100 : null;
+    const sc = [-60, -40, -20, 0, 20].map(ch => { const r = x * (1 + ch / 100); const rb = r >= B / 100 ? 100 : Math.max(0, r * 100); return [ch, r * 100, rb]; });
+    scen = `<h2>Scenari a scadenza</h2><p>Quanto rimborserebbe il certificato a scadenza, in percentuale del nominale, se il sottostante peggiore
+${c.worstName ? `(oggi ${esc(c.worstName)}) ` : ""}finisse più in basso o più in alto di oggi. Ipotesi semplificata: barriera osservata solo a scadenza, cedole escluse, emittente solvibile.</p>
+<div class="tw"><table><thead><tr><th>Peggiore a scadenza rispetto a oggi</th><th class="r">Livello sullo strike</th><th class="r">Rimborso</th>${px ? `<th class="r">Rispetto al prezzo di oggi</th>` : ""}</tr></thead><tbody>
+${sc.map(([ch, lv, rb]) => `<tr><td>${ch > 0 ? "+" : ""}${ch}%</td><td class="r">${num(lv)}%</td><td class="r"><b>${num(rb)}%</b></td>${px ? `<td class="r">${rb >= px ? "+" : ""}${num(rb - px)} punti</td>` : ""}</tr>`).join("")}
+</tbody></table></div><p class="note">Calcolo indicativo a partire da barriera (${pct(B, 1)}) e distanza dalla barriera di oggi (${pct(D, 1)}). Non è una previsione: il rimborso effettivo dipende dalle regole del prospetto (strike, osservazioni, eventuale rimborso anticipato) e dal rischio emittente. Fanno fede KID e condizioni definitive.</p>`;
+  }
+
   const det = new Map((c.underlyingsDetail || []).map(u => [u.name, u]));
   const risk = new Map((c.underlyingsRisk || []).map(u => [u.name, u]));
   const undRows = unds.map(n => {
@@ -134,6 +148,7 @@ function certPage(isin, c, hist, hubs, sim) {
 <a class="btn" href="https://www.borsaitaliana.it/borsa/cw-e-certificates/scheda/${isin}-SEDX.html?lang=it" rel="nofollow noopener" target="_blank">Borsa Italiana</a></div>
 <h2>Dati principali</h2><div class="card"><dl class="kv">${kv.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
 ${unds.length ? `<h2>Sottostanti</h2><div class="tw"><table><thead><tr><th>Sottostante</th><th class="r">Strike</th><th class="r">Distanza barriera</th><th class="r">Volatilità 1 anno</th></tr></thead><tbody>${undRows}</tbody></table></div>` : ""}
+${scen}
 ${spark(hist)}
 ${qa.length ? `<h2>Domande frequenti su ${esc(isin)}</h2>${qa.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}` : ""}
 ${sim?.length ? `<h2>Altri certificati sugli stessi sottostanti</h2><div class="tw"><table><thead><tr><th>ISIN</th><th>Tipologia</th><th class="r">Cedola annua</th><th class="r">Barriera</th><th class="r">Scadenza</th></tr></thead><tbody>${sim.map(([i, t, e, cp, b, m]) => `<tr><td><a href="/certificato/${esc(i)}">${esc(i)}</a> <span class="note">${esc(e)}</span></td><td>${esc(t)}</td><td class="r">${cp ? pct(cp) : "–"}</td><td class="r">${b ? pct(b, 0) : "–"}</td><td class="r">${esc(day(m) || "–")}</td></tr>`).join("")}</tbody></table></div><p class="note">Prima quelli con gli stessi sottostanti, poi in ordine di scadenza: non è una classifica né un suggerimento.</p>` : ""}
@@ -141,6 +156,30 @@ ${links.length ? `<h2>Raccolte collegate</h2><ul class="tags">${links.map(l => `
 <p class="note">Fonte: ${esc(!c.source ? "fonti pubbliche" : /^[a-z0-9_]+$/.test(c.source) ? `sito dell'emittente ${c.issuer || ""}`.trim() : c.source)}${c.priceSource ? `; prezzi: ${esc(c.priceSource)}` : ""}. Le informazioni possono essere incomplete o non aggiornate: verificare sempre KID e term sheet.</p>
 <p class="warn"><b>Non è una raccomandazione.</b> Questa scheda descrive il certificato con dati pubblici e calcoli automatici; non dice se è adatto a chi legge. I certificati sono strumenti complessi: si può perdere anche tutto il capitale investito. <a href="/note-legali">Avvertenze complete</a> · <a href="/metodologia">Come sono calcolati i dati</a> · <a href="/guida-certificati">Guida ai certificati</a></p>`;
   return page({ title, desc, canonical: url, body, ld });
+}
+
+function archivedPage(isin, c, lastSeen, hubs) {
+  const unds = c.underlyings || [], type = c.type || c.category || "Certificato";
+  const undTxt = unds.length > 3 ? unds.slice(0, 3).join(", ") + ` e altri ${unds.length - 3}` : unds.join(", ") || "sottostanti non indicati";
+  const url = `${SITE}/certificato/${isin}`, iss = hubs?.issuers?.[c.issuer];
+  const past = c.maturity && c.maturity <= (lastSeen || "");
+  const why = c.expired || past ? `è arrivato a scadenza${c.maturity ? ` il ${day(c.maturity)}` : ""}`
+    : `non risulta più quotato nei dati del radar dal ${day(lastSeen)}: può essere stato rimborsato in anticipo (autocall o richiamo dell'emittente), ritirato dalla quotazione o non più pubblicato dalle fonti`;
+  const kv = [["ISIN", isin], ["Emittente", c.issuer], ["Tipologia", type], ["Mercato", c.market], ["Cedola annua", pct(c.couponPa)],
+    ["Barriera capitale", pct(c.barrierPct, 1)], ["Scadenza", day(c.maturity)], ["Ultima rilevazione", day(lastSeen)],
+    ["Ultimo prezzo denaro / lettera", c.bid && c.ask ? `${num(c.bid)} / ${num(c.ask)}` : null], ["Nominale", num(c.nominal)], ["Settore", c.sector]]
+    .filter(r => r[1] != null && r[1] !== "");
+  const body = `<p class="crumbs"><a href="/">Radar Certificati</a> › ${iss ? `<a href="/certificati/${iss}">${esc(c.issuer)}</a> › ` : ""}${esc(isin)}</p>
+<h1>${esc(type)} su ${esc(undTxt)} (non più quotato)</h1><p class="sub">ISIN ${esc(isin)} · ${esc(c.issuer || "")} · ultimo dato del ${day(lastSeen)}</p>
+<p class="lead">Il certificato <b>${esc(isin)}</b> (${esc(type)} di ${esc(c.issuer || "emittente non indicato")} su ${esc(undTxt)}) ${why}.
+L'esito effettivo (rimborso, importo, ultime cedole) è negli avvisi ufficiali dell'emittente e di Borsa Italiana.</p>
+<div class="btns"><a class="btn primary" href="/#q=${encodeURIComponent(unds[0] || c.issuer || "")}">Certificati simili oggi quotati</a>${iss ? `<a class="btn" href="/certificati/${iss}">Tutti i certificati ${esc(c.issuer)}</a>` : ""}<a class="btn" href="https://www.borsaitaliana.it/borsa/cw-e-certificates/scheda/${isin}-SEDX.html?lang=it" rel="nofollow noopener" target="_blank">Borsa Italiana</a></div>
+<h2>Ultimi dati noti</h2><div class="card"><dl class="kv">${kv.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
+<p class="warn"><b>Non è una raccomandazione.</b> Dati storici indicativi raccolti da fonti pubbliche, possono essere incompleti o errati. Fanno fede gli avvisi e i documenti ufficiali dell'emittente. <a href="/note-legali">Avvertenze complete</a></p>`;
+  return page({ title: `${isin}: ${type} su ${undTxt} (non più quotato) | Radar Certificati`,
+    desc: `${isin}, ${type} di ${c.issuer || ""} su ${undTxt}: non più quotato. Ultimi dati noti: cedola, barriera, scadenza e prezzo.`, canonical: url, body,
+    ld: [{ "@context": "https://schema.org", "@type": "FinancialProduct", name: `${type} ${isin}`, identifier: isin, url, ...(lastSeen ? { dateModified: lastSeen } : {}),
+      provider: c.issuer ? { "@type": "Organization", name: c.issuer } : undefined }] });
 }
 
 function notFound(isin) {
@@ -463,7 +502,13 @@ async function handle(request, env, ctx) {
     if (!ISIN_RE.test(isin)) return notFound(isin);
     const [g, hubs] = await Promise.all([asset(env, `/api/v1/isin/${bucket(isin)}.json`), asset(env, "/certificati/hubs.json").catch(() => null)]);
     const e = g?.certificates?.[isin];
-    if (!e) return notFound(isin);
+    if (!e) {
+      // non più quotato: si mostra l'ultimo stato noto (archivio del robot) invece di una pagina inesistente
+      const a = (await asset(env, `/data/archivio/${bucket(isin)}.json`).catch(() => null))?.certificates?.[isin];
+      if (!a) return notFound(isin);
+      return new Response(archivedPage(isin, a.certificate, a.lastSeen, hubs), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    }
     const lm = Date.parse(e.certificate.updatedAt || "");
     return new Response(certPage(isin, e.certificate, e.history, hubs, e.similar), {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=1800",
