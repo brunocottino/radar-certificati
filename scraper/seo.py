@@ -615,7 +615,15 @@ def main():
             + "<h2>Per settore</h2>" + lst(groups["sectors"]) + "<h2>Per sottostante</h2>" + lst(groups["unds"], "cols"))
     (OUT / "index.html").write_text(page(f"Certificati d'investimento: {len(certs)} certificati per emittente, sottostante e tipologia | Radar Certificati",
                                          f"Elenco dei {len(certs)} certificati quotati in Italia per emittente, sottostante, tipologia (Cash Collect, Phoenix, Express, Credit Linked...) e settore.",
-                                         SITE + "/certificati/", body))
+                                         SITE + "/certificati/", body,
+                                         [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Raccolte di certificati d'investimento",
+                                           "url": SITE + "/certificati/", "inLanguage": "it-IT", "isPartOf": {"@type": "WebSite", "name": "Radar Certificati", "url": SITE + "/"},
+                                           "mainEntity": {"@type": "ItemList", "numberOfItems": len(groups["families"]) + len(groups["issuers"]),
+                                                          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": h["name"], "url": f"{SITE}/certificati/{h['slug']}"}
+                                                                              for i, h in enumerate(groups["families"] + groups["issuers"])]}},
+                                          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                                              {"@type": "ListItem", "position": 1, "name": "Radar Certificati", "item": SITE + "/"},
+                                              {"@type": "ListItem", "position": 2, "name": "Raccolte", "item": SITE + "/certificati/"}]}]))
 
     # statistiche del mercato (docs/statistiche/)
     import statistiche
