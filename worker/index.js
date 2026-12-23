@@ -373,6 +373,11 @@ async function visitePage(env, u) {
   const span = [1, 7, 30, 90].includes(+u.searchParams.get("g")) ? +u.searchParams.get("g") : 30;
   const today = romeDay(), from = romeDay(new Date(Date.now() - 90 * 864e5)), fromN = romeDay(new Date(Date.now() - (span - 1) * 864e5));
   const { rows, recent, since } = await stubOf(env).report(from);
+  if (u.searchParams.get("formato") === "csv") {  // tutti i conteggi giorno per giorno, per Excel
+    const q = v => `"${String(v).replace(/"/g, '""')}"`;
+    const csv = "giorno;tipo;voce;numero\n" + rows.map(r => [r.day, r.kind, q(r.key), r.n].join(";")).join("\n");
+    return new Response("\ufeff" + csv, { headers: { ...H, "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="visite-radarcertificati-${today}.csv"` } });
+  }
   const it = n => (n || 0).toLocaleString("it-IT");
   const country = c => { try { return new Intl.DisplayNames(["it"], { type: "region" }).of(c) || c; } catch { return c; } };
   const sum = (kind, a = fromN) => { const o = {}; for (const r of rows) if (r.kind === kind && r.day >= a) o[r.key] = (o[r.key] || 0) + r.n; return Object.entries(o).sort((x, y) => y[1] - x[1]); };
@@ -409,7 +414,7 @@ async function visitePage(env, u) {
 <p class="crumbs">Pagina privata · non compare su Google · aggiornata a ogni apertura (<a href="">ricarica</a>)</p>
 <h1>Visite al sito</h1><script>try{localStorage.setItem("rc-noc","1")}catch(e){}</script>
 <p class="sub"><span class="vlive">${live ? `${live} ${live === 1 ? "pagina aperta" : "pagine aperte"} negli ultimi 5 minuti` : "Nessuno sul sito negli ultimi 5 minuti"}</span></p>
-<div class="vtabs">${tabs}</div>
+<div class="vtabs">${tabs}<a href="?formato=csv">⬇ Scarica (Excel)</a></div>
 <dl class="vk">
 <div><dt>Persone oggi</dt><dd>${it(g(today, "tot:visitatori"))}</dd>${delta(g(today, "tot:visitatori"), g(yest, "tot:visitatori"))}</div>
 <div><dt>Pagine viste oggi</dt><dd>${it(g(today, "tot:pagine"))}</dd>${delta(g(today, "tot:pagine"), g(yest, "tot:pagine"))}</div>
