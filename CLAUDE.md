@@ -26,6 +26,7 @@ Niente token/routine di Claude per pianificare il robot. Non usare certificatied
   si riavvia da solo ogni ~5h50 e avvia il robot nelle finestre se la fascia non è pubblicata (nessun token).
 
 ## Visite
+- Quando l'utente dice «statistiche» intende le statistiche di UTILIZZO del sito (visite), non le pagine /statistiche/ del mercato.
 - Contatore proprio nel worker (Durable Object `Visite` con SQLite, dichiarato in `wrangler.jsonc`): persone, fonti, pagine, paesi,
   robot (Googlebot…). Pagina privata per l'utente: https://radarcertificati.com/visite-2onz6a5vtf (noindex). Niente cookie.
 
