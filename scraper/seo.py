@@ -256,7 +256,7 @@ def faq(certs, what, fam=None):
                     f"con il peggiore a {pct(t.get('distBarrier'), 1)} dalla barriera. Una cedola alta di solito significa rischio più alto."))
     if len(iss) > 1:
         out.append((f"Quali emittenti propongono certificati {what}?", ", ".join(f"{k} ({v})" for k, v in iss.most_common(8)) + "."))
-    out.append((f"Quali sono i migliori certificati {what}?",
+    out.append((f"Esistono i migliori certificati {what}?",
                 "Non esiste un certificato migliore in assoluto: dipende dal rischio che si accetta, dall'orizzonte e dal resto del portafoglio. "
                 "Questa pagina li mette in ordine con un criterio dichiarato e mostra per ciascuno cedola, barriera, distanza dalla barriera, scadenza e "
                 "probabilità stimata di tenuta, così da confrontarli con gli stessi numeri. È un confronto di dati, non una raccomandazione."))
@@ -399,7 +399,15 @@ LEGAL = [
     ("Fonti e marchi", [
         "Liste e prezzi: Borsa Italiana, Euronext e i siti pubblici degli emittenti (tra cui BNP Paribas, UniCredit, Intesa Sanpaolo, Vontobel, "
         "Leonteq, Marex, Citigroup, Société Générale). Prezzi storici dei sottostanti: Yahoo Finance. Nomi e marchi appartengono ai rispettivi "
-        "titolari e sono citati solo per identificare gli strumenti."]),
+        "titolari e sono citati solo per identificare gli strumenti.",
+        "I dati restano di proprietà dei rispettivi titolari, che non hanno verificato né approvato il sito e non ne rispondono: sono riportati in "
+        "misura limitata, a fini informativi e senza scopo di lucro, e vengono rimossi su richiesta dei titolari. Radar Certificati non è affiliato "
+        "a nessuno dei marchi citati; nomi di prodotto come Cash Collect, Phoenix o Express sono usati in senso descrittivo e possono essere marchi "
+        "registrati dei rispettivi emittenti."]),
+    ("Citazioni e riuso dei dati", [
+        "Testi, statistiche e calcoli del sito possono essere citati indicando la fonte (Radar Certificati, radarcertificati.com). Non possono essere "
+        "ripubblicati presentandoli come consulenza o raccomandazione d'investimento. L'API pubblica è fornita senza garanzie e può cambiare o "
+        "essere sospesa in qualsiasi momento."]),
     ("Privacy e cookie", [
         "Il sito non usa cookie, non ha pubblicità né strumenti di profilazione, e non chiede registrazione. Per sapere quante pagine vengono "
         "viste usa Cloudflare Web Analytics, che conta le visite in forma aggregata senza cookie e senza identificare chi naviga, e un proprio contatore anonimo: per sapere quanti visitatori ci sono in un giorno usa un'impronta cifrata (non reversibile) di indirizzo e browser, che non viene mai salvata in chiaro e si cancella il giorno dopo. Preferiti, profilo, "
@@ -409,6 +417,10 @@ LEGAL = [
         "Regolamento (UE) 2016/679). Non si raccolgono nomi, email né altri dati che identifichino chi naviga e nulla viene ceduto a terzi o usato "
         "per pubblicità. Chi ritiene che un suo dato sia trattato ha i diritti previsti dagli articoli 15-22 del Regolamento (accesso, cancellazione, "
         "opposizione) e può presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it)."]),
+    ("Legge applicabile e aggiornamenti", [
+        "Queste note sono regolate dalla legge italiana e possono essere aggiornate in qualsiasi momento: fa fede la versione pubblicata, con la "
+        f"data di ultimo aggiornamento indicata in questa pagina ({TODAY.strftime("%d/%m/%Y")}). Nessuna clausola limita i diritti "
+        "inderogabili riconosciuti ai consumatori."]),
     ("Errori e segnalazioni", [
         "I dati sono raccolti in automatico e possono contenere errori, che vengono corretti appena individuati. In ogni caso fanno fede "
         "i documenti ufficiali dell'emittente e del mercato."]),
@@ -561,7 +573,7 @@ def main():
     sp = groups["special"]
     sp.append(hub("cedole-piu-alte", "Certificati con le cedole più alte", "con le cedole più alte (barriera ad almeno il 25%, scadenza oltre 6 mesi)",
                   [c for c in certs if c.get("couponPa") and (c.get("distBarrier") or -1) >= 25 and (c.get("maturity") or "") >= soon],
-                  intro="Classifica per cedola annua dei certificati con il sottostante peggiore ad almeno il 25% dalla barriera e scadenza oltre 6 mesi. Non è una raccomandazione: a cedole più alte corrispondono rischi più alti."))
+                  intro="Ordinamento per cedola annua dei certificati con il sottostante peggiore ad almeno il 25% dalla barriera e scadenza oltre 6 mesi. Non è una raccomandazione: a cedole più alte corrispondono rischi più alti."))
     sp.append(hub("difensivi", "Certificati con barriera lontana e cedola", "con barriera lontana (peggiore ad almeno il 40% dalla barriera)",
                   [c for c in certs if c.get("couponPa") and (c.get("distBarrier") or -1) >= 40],
                   intro="Certificati a cedola con il sottostante peggiore ad almeno il 40% sopra la barriera capitale: un margine ampio prima della barriera, che però non elimina il rischio di perdere il capitale né il rischio emittente."))

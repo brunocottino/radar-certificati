@@ -160,7 +160,7 @@ def main(certs, first, groups, hubs):
            f"Il radar segue oggi {it(n)} certificati d'investimento quotati in Italia sul SeDeX di Borsa Italiana e sul Cert-X/EuroTLX di Euronext, "
            f"emessi da {len(iss)} emittenti (esclusi i prodotti a leva come Turbo e Mini Future)."),
           ("Chi emette più certificati in Italia?", f"{esc(top_iss[0])}, con {it(top_iss[1])} certificati ({share(top_iss[1], n)} del totale). "
-           + "Seguono " + ", ".join(f"{esc(k)} ({it(v)})" for k, v in iss.most_common(5)[1:]) + ". Classifica completa: <a href=\"/statistiche/emittenti\">emittenti</a>."),
+           + "Seguono " + ", ".join(f"{esc(k)} ({it(v)})" for k, v in iss.most_common(5)[1:]) + ". Elenco completo: <a href=\"/statistiche/emittenti\">emittenti</a>."),
           ("Qual è la cedola media dei certificati?", f"La cedola annua mediana è del {med(cp)} sui {it(len(cp))} certificati che pagano una cedola; "
            f"metà paga di più e metà di meno. Distribuzione completa: <a href=\"/statistiche/cedole\">cedole</a>."),
           ("Quanti certificati sono sotto la barriera?", f"Oggi {it(under)} certificati, il {share(under, len(dist))} di quelli con la distanza nota, hanno il sottostante "
@@ -168,7 +168,7 @@ def main(certs, first, groups, hubs):
     if top_und:
         s, cs = top_und[0]
         qs.append(("Qual è il sottostante più usato nei certificati?", f"{esc(und_name.get(s, s))}, presente in {it(len(cs))} certificati. "
-                   "Classifica: <a href=\"/statistiche/sottostanti\">sottostanti</a>."))
+                   "Elenco completo: <a href=\"/statistiche/sottostanti\">sottostanti</a>."))
     pages.append(write("", "Statistiche del mercato dei certificati in Italia",
                        f"Quanti certificati sono quotati in Italia, chi li emette, cedola mediana, barriere, scadenze e nuove emissioni: {it(n)} certificati di {len(iss)} emittenti, dati al {OGGI}.",
                        f"I numeri del mercato italiano dei certificati d'investimento, calcolati ogni giorno sui {it(n)} certificati seguiti dal radar: "
@@ -190,7 +190,7 @@ def main(certs, first, groups, hubs):
           ("Chi ha emesso più certificati nell'ultimo mese?", ", ".join(f"{esc(k)} ({it(v)})" for k, v in Counter(c.get("issuer") for c in new30).most_common(5)) + "."
            if new30 else "Nessuna nuova emissione rilevata negli ultimi 30 giorni.")]
     pages.append(write("emittenti", "Emittenti di certificati in Italia: classifica",
-                       f"Classifica dei {len(iss)} emittenti di certificati quotati in Italia per numero di certificati, cedola e barriera mediane, nuove emissioni. Dati al {OGGI}.",
+                       f"I {len(iss)} emittenti di certificati quotati in Italia per numero di certificati, cedola e barriera mediane, nuove emissioni. Dati al {OGGI}.",
                        f"Quanti certificati ha quotati ogni emittente, con le loro cedole e barriere mediane. In testa {esc(top_iss[0])} con {it(top_iss[1])} certificati.",
                        body, qs))
 

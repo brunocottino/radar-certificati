@@ -132,7 +132,7 @@ SECTIONS = [
          "In generale sì: per una persona fisica i proventi dei certificati (cedole comprese) sono redditi diversi e possono compensare le "
          "minusvalenze dei quattro anni precedenti presenti nello zainetto fiscale. Conta però come e quando il provento viene incassato e "
          "come opera il proprio intermediario: prima di muoversi per questo motivo verificare il proprio caso con la banca o il commercialista."),
-        ("Quali sono i migliori certificati?",
+        ("Esistono i certificati migliori?",
          "Non esiste un certificato migliore in assoluto. Una cedola alta di solito corrisponde a sottostanti più volatili o a barriere più "
          "vicine; una barriera lontana a cedole più basse. Si confrontano cedola, distanza dalla barriera, scadenza, qualità dell'emittente e "
          "prezzo rispetto al nominale: le <a href=\"/certificati/\">raccolte</a> del radar li ordinano con criteri dichiarati, senza dare consigli."),
@@ -145,11 +145,11 @@ SECTIONS = [
          "È uno screener gratuito e indipendente che raccoglie ogni giorno i certificati quotati in Italia dai siti degli emittenti e dalle "
          "borse: cedola annua, barriera, distanza del peggiore dalla barriera, scadenza, prezzi, settore, rendimento e probabilità stimata "
          "di tenuta. Si cerca per ISIN, sottostante, emittente o tipologia, senza registrazione."),
-        ("Come trovo i certificati migliori?",
-         "Non esiste un certificato migliore in assoluto: dipende da quanto rischio si accetta. Nel radar si sceglie un profilo (prudente, "
+        ("Come si confrontano i certificati?",
+         "Non esiste un certificato migliore in assoluto: dipende da quanto rischio si accetta. Nel radar si sceglie un insieme di filtri preimpostati (prudente, "
          "bilanciato, aggressivo) e i certificati vengono ordinati per un punteggio che bilancia cedola, distanza dalla barriera, "
          "probabilità di tenuta e scadenza. Le liste <a href=\"/certificati/cedole-piu-alte\">cedole più alte</a> e "
-         "<a href=\"/certificati/difensivi\">barriera lontana</a> sono un punto di partenza."),
+         "<a href=\"/certificati/difensivi\">barriera lontana</a> sono ordinamenti automatici per criterio, non raccomandazioni."),
         ("Come si calcola la probabilità di tenuta della barriera?",
          "Con una simulazione Monte Carlo: migliaia di scenari dei sottostanti, con la volatilità storica (la maggiore tra 1 anno e 3 mesi) "
          "e le correlazioni dell'ultimo anno, senza drift. La probabilità è la quota di scenari in cui la barriera tiene fino a scadenza. "

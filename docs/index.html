@@ -950,7 +950,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
     <ol>
       <li><b>Scegli il profilo</b><span>Prudente, Bilanciato o Aggressivo: imposta da solo rendimento minimo, distanza dalla barriera e scadenza.</span></li>
       <li><b>Restringi</b><span>Cerca un ISIN, un sottostante o un emittente, anche scrivendo come parli: «enel cedola 8% 2 anni», «barriera 50 memoria».</span></li>
-      <li><b>Apri un certificato</b><span>Il punteggio 0–100 ordina i certificati con i criteri del profilo scelto (non è un consiglio); la scheda mostra grafico, rischi e cedole.</span></li>
+      <li><b>Apri un certificato</b><span>Il punteggio 0–100 ordina i certificati con i criteri dei filtri impostati (non è un consiglio); la scheda mostra grafico, rischi e cedole.</span></li>
     </ol>
     <button class="howto-x" id="howto-x" aria-label="Chiudi la guida">✕</button>
   </section>
@@ -1022,7 +1022,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
   </section>
 
   <section class="panel pre" id="daily">
-    <h2>In evidenza oggi · profilo <span id="daily-prof"></span></h2>
+    <h2>Primi per punteggio oggi · filtri <span id="daily-prof"></span></h2>
     <div id="dailybody" class="daily-row"></div>
     <p class="note" style="margin:8px 0 0">Selezione automatica in base ai numeri del giorno e al profilo scelto: non è una raccomandazione né un invito all'acquisto.</p>
   </section>
@@ -1078,7 +1078,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
     <dt>Softcallable</dt><dd>L'emittente può decidere di rimborsare in anticipo (callable emittente): di solito lo fa quando il certificato gli costa troppo.</dd>
     <dt>⚠ Richiamo probabile</dt><dd>Il radar stima che il certificato venga rimborsato alla prossima data utile: per gli autocall dalla posizione e dalla volatilità del peggiore rispetto al livello di richiamo, per i softcallable dal prezzo (sopra la pari l'emittente tende a rimborsare). Mostra quanto si incasserebbe in tutto: se è poco, il rendimento annuo a scadenza è un miraggio e il punteggio viene ridotto. Il filtro “Escludi richiamo vicino” li toglie.</dd>
     <dt>Denaro / lettera</dt><dd>Prezzo a cui il market maker compra (denaro) e vende (lettera). Si compra alla lettera; la differenza è lo spread.</dd>
-    <dt>Rendimento annuo</dt><dd>Rendimento annuo a scadenza al prezzo lettera: cedole più differenza tra rimborso (100) e prezzo, divisa per gli anni residui (almeno 3 mesi). Sotto barriera il rimborso è stimato al livello attuale del peggiore. "!" = oltre il 40%: il mercato prezza una perdita probabile. È la soglia dei profili: prudente 8%, bilanciato 12%, aggressivo 16%.</dd>
+    <dt>Rendimento annuo</dt><dd>Rendimento annuo a scadenza al prezzo lettera: cedole più differenza tra rimborso (100) e prezzo, divisa per gli anni residui (almeno 3 mesi). Sotto barriera il rimborso è stimato al livello attuale del peggiore. "!" = oltre il 40%: il prezzo è compatibile con una perdita (stima). È la soglia dei profili: prudente 8%, bilanciato 12%, aggressivo 16%.</dd>
     <dt>Frontiera efficiente</dt><dd>Certificati che nessun altro, tra i risultati, batte insieme su rendimento annuo e distanza del peggiore dalla barriera: per avere di più dell'uno bisogna rinunciare all'altro. Sono quelli con il rendimento più alto per ogni livello di distanza dalla barriera, a parità di filtri (un fatto numerico, non un giudizio); nella Mappa sono cerchiati e uniti dalla linea dorata.</dd>
     <dt>Mappa</dt><dd>Ogni punto è un certificato dei risultati: in orizzontale quanto è lontano il peggiore dalla barriera, in verticale il rendimento annuo, il colore la probabilità di tenuta. In alto a destra rendimento e distanza più alti; il riquadro tratteggiato è la zona del profilo.</dd>
     <dt>Portafoglio</dt><dd>Sceglie N certificati dai risultati (o dai preferiti) seguendo l'ordinamento, con al massimo X per emittente e senza ripetere lo stesso sottostante; capitale diviso in parti uguali. Mostra rendita, calendario cedole a 12 mesi (se le cedole vengono pagate) e concentrazione. Filtri di ricerca (rendimento, distanza, probabilità, scadenza, spread, cedola, settore, emittente, memoria), stampa/PDF ed Excel con riepilogo, calendario ed esposizioni; su PC si apre a tutta pagina. Indicativo, non è consulenza.</dd>
@@ -1251,7 +1251,7 @@ function enrich(c){
   if(r.prob!=null&&r.ytmGood!=null){const P=r.prob/100,red=(bp||60)*.85;r.ytmBad=(r.couponPa*.5+(red-r.pricePct)/Math.max(ya,1))/r.pricePct*100; /* perdita spalmata su almeno un anno */r.expRet=P*r.ytmGood+(1-P)*r.ytmBad}else{r.ytmBad=null;r.expRet=null}
   // senza probabilità: rendimento a scadenza limitato al 25% e scontato secondo quanto è lontano il peggiore
   r.retProxy=r.expRet??(r.ytm!=null?Math.min(r.ytm,25)*(r.dist==null?.5:r.dist>=30?.85:r.dist>=15?.65:.4):null);
-  r.ytmHigh=r.ytm!=null&&r.ytm>40; // rendimento "troppo bello": il mercato prezza una perdita probabile
+  r.ytmHigh=r.ytm!=null&&r.ytm>40; // rendimento "troppo bello": il prezzo è compatibile con una perdita (stima)
   // margine del peggiore in deviazioni standard fino a scadenza
   r.sigma=(r.wvol&&r.dist!=null&&r.dist<100&&r.years)?Math.log(1/(1-r.dist/100))/(r.wvol/100*Math.sqrt(r.years)):null;
   // cedola e distanza: rendimento annuo pesato per quanto è lontano il peggiore dalla barriera (pieno dal 50%)
@@ -1311,10 +1311,10 @@ function callRisk(r,c){
 const ggTxt=d=>d<=1?"domani":d<=45?`tra ${d} giorni`:`tra ${Math.round(d/30.4)} mesi`;
 // frase per consulente e cliente
 function callTxt(c,short){const k=c.call;if(!k)return "";
-  const who=c.callKind==="autocall"?`il peggiore${k.lv?` è al ${fmt(c.spotPct,0)}% dello strike, il livello di richiamo è ${fmt(k.lv,0)}%`:""}`:`quota ${fmt(c.pricePct,1)}%: per l'emittente rimborsare conviene`;
+  const who=c.callKind==="autocall"?`il peggiore${k.lv?` è al ${fmt(c.spotPct,0)}% dello strike, il livello di richiamo è ${fmt(k.lv,0)}%`:""}`:`quota ${fmt(c.pricePct,1)}%: il rimborso anticipato è più probabile (stima)`;
   const head=`${k.lvl==="alto"?"Richiamo probabile":"Possibile richiamo"} il ${dshort(c.callDate)} (${ggTxt(k.days)}, stima ${fmt(k.p*100,0)}%)`;
   if(short)return head;
-  return `${head}: ${who}. Se rimborsa incassi circa <b>${k.tot>=0?"+":""}${fmt(k.tot,1)}% in tutto</b>${k.est?" (cedola ipotizzata trimestrale)":""}${k.days>45?` (${pct(k.ann)} annuo)`:""}${c.pricePct>100.3?`, pagando ${fmt(c.pricePct,1)}% per riavere 100`:""}${k.poor?". <b>Il rendimento a scadenza qui conta poco</b>: poi bisogna reinvestire.":"."}`}
+  return `${head}: ${who}. Se rimborsa: circa <b>${k.tot>=0?"+":""}${fmt(k.tot,1)}% lordo stimato in tutto</b>${k.est?" (cedola ipotizzata trimestrale)":""}${k.days>45?` (${pct(k.ann)} annuo)`:""}${c.pricePct>100.3?`, pagando ${fmt(c.pricePct,1)}% per riavere 100`:""}${k.poor?". <b>Il rendimento a scadenza qui conta poco</b>: poi bisogna reinvestire.":"."}`}
 const callBadge=c=>c.call?`<span class="b ${c.call.lvl==="alto"&&c.call.poor?"ko":"ca"}" title="${esc(callTxt(c).replace(/<[^>]+>/g,""))}">${c.call.lvl==="alto"?"⚠ Richiamo probabile":"Possibile richiamo"} ${dshort(c.callDate)}</span>`:"";
 function score(c,w){
   if(c.priceBad){c.sc=null;return 0}
@@ -1478,7 +1478,7 @@ function compute(){
     if(f.cmin!=null&&(c.couponPa??-1)<f.cmin)continue;
     if(f.er!=null&&(c.retProxy??-99)<f.er)continue;
     if(f.y!=null&&c.liq&&(c.ytm??-99)<f.y)continue;
-    if(f.ym!=null&&c.ytm!=null&&c.ytm>f.ym)continue; // oltre: il mercato prezza una perdita probabile
+    if(f.ym!=null&&c.ytm!=null&&c.ytm>f.ym)continue; // oltre: il prezzo è compatibile con una perdita (stima)
     if(f.b!=null&&c.dist!=null&&c.dist<f.b)continue;
     if(f.t!=null&&c.trigDist!=null&&c.trigDist<f.t)continue;
     if(f.active&&c.couponActive!==true)continue;
@@ -1546,7 +1546,7 @@ function badges(c){
   if(c.belowBarrier)b.push(`<span class="b ko">Sotto barriera</span>`);
   else if(c.couponActive===false)b.push(`<span class="b ca">Cedola sospesa</span>`);
   else if(c.couponActive===true)b.push(`<span class="b ok">Cedola in pagamento</span>`);
-  if(c.ytmHigh)b.push(`<span class="b ca" title="Un rendimento così alto di solito significa che il mercato prezza una perdita probabile">Rendimento sospetto (&gt;40%)</span>`);
+  if(c.ytmHigh)b.push(`<span class="b ca" title="Un rendimento così alto di solito significa che il prezzo è compatibile con una perdita (stima)">Rendimento sospetto (&gt;40%)</span>`);
   if(c.pricePct&&c.pricePct<97&&!c.ytmHigh)b.push(`<span class="b ok">Sotto la pari</span>`);
   return b.join("");
 }
@@ -1752,7 +1752,7 @@ function renderPf(){
   const byIss=new Map(),byUnd=new Map(),bySec=new Map();L.forEach(x=>{x.c.unds.forEach(u=>{const k=x.c.secOf.get(u)||"Non classificato";bySec.set(k,(bySec.get(k)||0)+x.inv/Math.max(1,x.c.unds.length))});byIss.set(x.c.issuer,(byIss.get(x.c.issuer)||0)+x.inv);x.c.unds.forEach(u=>byUnd.set(u,(byUnd.get(u)||0)+x.inv/Math.max(1,x.c.unds.length)))});
   const opt=(v,t,cur)=>`<option value="${v}" ${String(cur)===String(v)?"selected":""}>${t}</option>`;
   const today2=new Date().toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
-  $("#pfbody").innerHTML=`<div class="dhead"><div><div class="eyebrow">${mine?"Le tue scelte":"Costruttore"}</div><b style="font-size:1.1rem">Portafoglio di certificati</b></div><button data-close aria-label="Chiudi">✕</button></div>
+  $("#pfbody").innerHTML=`<div class="dhead"><div><div class="eyebrow">${mine?"I certificati aggiunti":"Costruttore"}</div><b style="font-size:1.1rem">Portafoglio di certificati</b></div><button data-close aria-label="Chiudi">✕</button></div>
 <div class="ponly"><b>Radar Certificati</b> · portafoglio al ${today2} · prezzi del radar · radarcertificati.com</div>
 <div class="pftools"><div class="seg pfmode" role="group" aria-label="Modalità"><button data-pfmode="mine" aria-pressed="${mine}">Il mio portafoglio${MYP.length?` (${MYP.length})`:""}</button><button data-pfmode="auto" aria-pressed="${!mine}">Automatico</button></div><span class="sp"></span>
 ${L.length?`<button id="pf-print2" title="Stampa o salva in PDF">🖨 Stampa</button><button id="pf-xls2" title="Scarica il portafoglio in Excel">Excel</button>`:""}<a class="only-wide" href="${location.pathname}#portafoglio" target="_blank" rel="noopener" style="font-size:.85rem">Apri in nuova scheda ↗</a></div>
@@ -1761,7 +1761,7 @@ ${mine?myEditor(L):`<div class="pfin">
 <label>Capitale (€)<input id="pf-cap" type="number" step="1000" min="1000" inputmode="numeric" value="${PF.cap}"></label>
 <label>Certificati<select id="pf-n">${[3,4,5,6,8,10,12].map(n=>opt(n,n,PF.n)).join("")}</select></label>
 <label>Max per emittente<select id="pf-iss">${[1,2,3,99].map(n=>opt(n,n===99?"senza limite":n,PF.iss)).join("")}</select></label>
-<label>Scegli per<select id="pf-key">${opt("score","Punteggio",PF.key)}${opt("cd","Cedola e distanza",PF.key)}${opt("ytm","Rendimento annuo",PF.key)}${opt("prob","Probabilità di tenuta",PF.key)}</select></label>
+<label>Ordina per<select id="pf-key">${opt("score","Punteggio",PF.key)}${opt("cd","Cedola e distanza",PF.key)}${opt("ytm","Rendimento annuo",PF.key)}${opt("prob","Probabilità di tenuta",PF.key)}</select></label>
 <label>Da<select id="pf-src">${opt("rows",`Risultati filtrati (${ROWS.length.toLocaleString("it-IT")})`,PF.src)}${opt("all","Tutto il radar",PF.src)}${opt("fav",`Preferiti (${Object.keys(FAV).length})`,PF.src)}</select></label>
 <label class="check" style="align-self:end"><input type="checkbox" id="pf-uniq" ${PF.uniq?"checked":""}> Un sottostante una volta sola</label>
 </div>`}
@@ -1782,7 +1782,7 @@ ${L.map(x=>`<tr class="r" data-open="${esc(x.c.isin)}"><td class="l t"><b>${esc(
 <div id="pf-ana" data-tag="${pfTag(L)}"></div>
 <div class="panel" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${expoHtml("Esposizione per settore",bySec,inv)}${expoHtml("Esposizione per emittente",byIss,inv)}${expoHtml("Esposizione per sottostante",byUnd,inv)}</div>
 <div class="row"><button class="primary" id="pf-xls">Esporta in Excel</button><button id="pf-print">🖨 Stampa / PDF</button><button id="pf-fav">★ Salva tutti nei preferiti</button>${mine?"":`<button id="pf-adopt">Copia nel mio portafoglio</button>`}</div>`:mine?"":`<div class="panel empty">Nessun certificato adatto: servono prezzo, cedola e rendimento noti, non sotto barriera. Allarga i filtri o scegli "Risultati filtrati".</div>`}
-<p class="note">${mine?"Analisi indicativa delle tue scelte":"Selezione automatica e indicativa sui dati del radar"}: non è una raccomandazione d'investimento. Verifica sempre KID, term sheet e rischio emittente.</p>`;
+<p class="note">${mine?"Analisi indicativa dei certificati aggiunti":"Selezione automatica e indicativa sui dati del radar"}: non è una raccomandazione d'investimento. Verifica sempre KID, term sheet e rischio emittente.</p>`;
   window._PF=L;window._PFX={mine,inv,inc,yld:w(c=>c.ytm),prob:w(c=>c.prob),allP,minD,M,byIss,bySec,byUnd};clearTimeout(renderPf._t);renderPf._t=setTimeout(()=>analyzePf(L,pfTag(L)),60);
 }
 function openPf(){$("#pf").hidden=false;document.body.style.overflow="hidden";renderPf();$("#pfbody").scrollTop=0}
@@ -1977,7 +1977,7 @@ document.addEventListener("click",e=>{
     XLSX.utils.book_append_sheet(wb,sheet(rows,[14,16,34,18,18,14,10,12,9,10,9,12,12,11,9,9,14,8,12,8,13,14,14,12,46]),"Portafoglio");
     const FLN={ytmMin:"rendimento min %",distMin:"distanza min %",probMin:"prob. min %",yrsMax:"scadenza max anni",spreadMax:"spread max %",freq:"cedola",sec:"settore",issuer:"emittente",mem:"solo memoria",cpn:"cedola oggi pagata"};
     const fl=Object.keys(PFFD).filter(k=>PFF[k]!==PFFD[k]&&PFF[k]!=="").map(k=>FLN[k]+(PFF[k]===true?"":": "+(k==="freq"?freqTxt(PFF[k]):PFF[k]))).join(", ");
-    const sum=[["Data",new Date().toLocaleDateString("it-IT")],["Tipo",X.mine?"Il mio portafoglio":"Automatico ("+PF.n+" certificati, scelti per "+({score:"punteggio",cd:"cedola e distanza",ytm:"rendimento annuo",prob:"probabilità di tenuta"}[PF.key]||PF.key)+")"],["Filtri di ricerca",fl||"nessuno"],
+    const sum=[["Data",new Date().toLocaleDateString("it-IT")],["Tipo",X.mine?"Il mio portafoglio":"Automatico ("+PF.n+" certificati, ordinati per "+({score:"punteggio",cd:"cedola e distanza",ytm:"rendimento annuo",prob:"probabilità di tenuta"}[PF.key]||PF.key)+")"],["Filtri di ricerca",fl||"nessuno"],
       ["Certificati",L.length],["Investito €",r2(X.inv)],["Rendimento annuo medio pesato %",r2(X.yld)],["Cedole all'anno €",r2(X.inc)],["Cedole al mese €",r2((X.inc||0)/12)],
       ["Distanza minima dalla barriera %",r2(X.minD)],["Prob. media di tenuta %",r2(X.prob)],["Prob. che tengano tutti (indip.) %",r2(X.allP)],["Avvertenza","Stime indicative dal Radar Certificati, non è consulenza. Verifica KID, term sheet e rischio emittente."]].map(([a,b])=>({Voce:a,Valore:b}));
     XLSX.utils.book_append_sheet(wb,sheet(sum,[36,70]),"Riepilogo");
@@ -2082,7 +2082,7 @@ function barrierMap(c,full){
 <div class="bm-track"><i class="z ko" style="width:${xb}%"></i>${cush}${ticks.map(([v,,k])=>`<s class="${k}" style="left:${X(v)}%"></s>`).join("")}<b class="dot${under?" ko":""}" style="left:${xs}%" title="${esc(r.name)}: oggi ${fmt(r.s,1)}% dello strike"></b></div>
 <div class="bm-say ${under?"neg":room<15?"ca":""}">${under?`sotto la barriera: deve risalire del ${fmt((L.bp/r.s-1)*100,0)}%`:`può scendere ancora del <b>${fmt(room,0)}%</b> prima della barriera`}${r.vol?` · oscillazione tipica ${fmt(r.vol*100,0)}% l'anno`:""}</div></div>`}).join("");
   return `<div class="bmap"><div class="cap">Quanto spazio c'è prima della barriera</div>
-<p class="note" style="margin:0">Ogni barra è un sottostante: <b>100%</b> è il prezzo iniziale (strike), il pallino è il prezzo di oggi. La parte <span class="neg">rossa</span> è sotto la barriera; quella <span class="pos">verde</span> è lo spazio che ha per scendere senza rischi per il capitale.</p>
+<p class="note" style="margin:0">Ogni barra è un sottostante: <b>100%</b> è il prezzo iniziale (strike), il pallino è il prezzo di oggi. La parte <span class="neg">rossa</span> è sotto la barriera; quella <span class="pos">verde</span> è il margine prima della barriera (il capitale resta comunque esposto al rischio emittente e di prezzo).</p>
 ${rows}
 <div class="bm-axis${lab.some(o=>o.row)?" two":""}">${lab.map(o=>`<span class="${o.k} r${o.row}" style="left:${o.x}%;transform:translateX(${o.x<8?-15:o.x>92?-85:-50}%)">${o.t}<br><b>${fmt(o.v,0)}%</b></span>`).join("")}</div></div>`;
 }
@@ -2194,12 +2194,12 @@ const seur=v=>v==null||!isFinite(v)?"—":(v>=0?"+":"−")+fmt(Math.abs(Math.rou
 // giudizio in parole, per il profilo scelto
 function judge(c){const pr=state.profile,w=esc(c.worst||"il peggiore");
   if(c.priceBad)return {t:"ko",h:"Dati da verificare",s:"Il prezzo pubblicato non è coerente: controlla su Borsa Italiana prima di qualsiasi valutazione."};
-  if(c.expired)return {t:"ca",h:"In rimborso",s:"Il certificato è arrivato a scadenza: non è più da valutare come investimento."};
+  if(c.expired)return {t:"ca",h:"In rimborso",s:"Il certificato è arrivato a scadenza: i calcoli di rendimento non sono più significativi."};
   if(c.belowBarrier&&c.prot)return {t:"ca",h:"Cedole a rischio, capitale protetto",s:`${w} è sotto la barriera: a rischio sono le cedole o il premio; il capitale è protetto a scadenza nella misura indicata nel KID.`};
   if(c.belowBarrier)return {t:"ko",h:"Capitale a rischio",s:`${w} è sotto la barriera: se a scadenza resta lì, il rimborso sarà pari al suo valore, cioè meno del capitale.`};
   if(c.call?.lvl==="alto"&&c.call.poor)return {t:"ko",h:"Sta per essere rimborsato",s:`Il ${dshort(c.callDate)} probabilmente rimborsa: al prezzo di oggi il risultato sarebbe circa ${c.call.tot>=0?"+":""}${fmt(c.call.tot,1)}% in tutto. Il rendimento annuo a scadenza non è realistico.`};
   const sc=c.score??0;
-  const h=sc>=75?`Punteggio alto con i criteri ${pr}`:sc>=60?`Punteggio medio-alto con i criteri ${pr}`:sc>=45?"Punteggio medio: guardare bene i rischi":`Punteggio basso con i criteri ${pr}`; // descrive il punteggio, non giudica se è adatto a chi legge
+  const h=sc>=75?`Punteggio alto con i criteri ${pr}`:sc>=60?`Punteggio medio-alto con i criteri ${pr}`:sc>=45?`Punteggio medio con i criteri ${pr}`:`Punteggio basso con i criteri ${pr}`; // descrive il punteggio, non giudica se è adatto a chi legge
   const t=sc>=60?"ok":sc>=45?"ca":"ko";
   const tg=+c.triggerPct>0&&+c.triggerPct<=130&&+c.barrierPct>0&&+c.triggerPct>=+c.barrierPct+5?+c.triggerPct:null; // cedola con soglia più alta della barriera
   const s=c.ytm!=null&&c.dist!=null?`Rende <b>${pct(c.ytm)} l'anno</b> se tutte le cedole sono pagate${tg?` (serve che i sottostanti siano sopra il <b>${fmt(tg,0)}%</b> del valore iniziale alle date di osservazione)`:""} e se a scadenza ${w} non ha perso più del <b>${pct(c.dist,0)}</b> da oggi${c.prob!=null?`; la probabilità stimata che la barriera tenga è <b>${probTxt(c)}</b>`:""}.`
@@ -2223,7 +2223,7 @@ function checks(c,full){const o=[];const w=esc(c.worst||"il peggiore");const bt=
   if(!c.callKind&&/^no$/i.test(c.callable||"")&&!c.call)o.push(["ok","Rimborso anticipato","Nessun richiamo anticipato (calendario dell'emittente): "+(c.matDate&&c.matDate.getFullYear()>=2090?"il certificato non ha scadenza (open end).":"il certificato dura fino a "+dshort(c.matDate)+".")]);
   if(c.matDate&&!c.expired){const dm=Math.round((c.matDate-today)/864e5);if(dm<=30)o.unshift(["ko","Scadenza",`Scade il ${dshort(c.matDate)}, <b>tra ${dm} giorni</b>: restano poche cedole e il prezzo converge al rimborso.`])}
   if(!c.ask)o.push(["ko","Prezzo","Nessun prezzo in lettera: oggi non si può comprare."]);
-  else{const sp=c.spread;o.push([sp==null?"na":sp<=1?"ok":sp<=2?"ca":"ko","Prezzo",`${c.pricePct?`Quota <b>${fmt(c.pricePct,1)}%</b>${c.pricePct<98?" (sotto la pari: guadagno extra se rimborsa 100)":c.pricePct>101?" (sopra la pari: a scadenza riavrai 100)":""}`:"Prezzo"} · spread ${pct(sp,2)}${sp>2?": comprare e rivendere costa caro":""}${c.stale?` · <span class="ca">dato del ${dtime(c.priceAt)}</span>`:""}.`])}
+  else{const sp=c.spread;o.push([sp==null?"na":sp<=1?"ok":sp<=2?"ca":"ko","Prezzo",`${c.pricePct?`Quota <b>${fmt(c.pricePct,1)}%</b>${c.pricePct<98?" (sotto la pari: differenza positiva stimata se rimborsa 100)":c.pricePct>101?" (sopra la pari: a scadenza riavrai 100)":""}`:"Prezzo"} · spread ${pct(sp,2)}${sp>2?": comprare e rivendere costa caro":""}${c.stale?` · <span class="ca">dato del ${dtime(c.priceAt)}</span>`:""}.`])}
   o.push([c.tier==="A"?"ok":c.tier==="B"?"ok":c.tier==="C"?"ca":"na","Emittente",`${esc(c.issuer||"n.d.")}${c.tier?` · classe ${c.tier}`:""}: se l'emittente fallisce si può perdere il capitale anche con la barriera intatta.`]);
   return o;
 }
@@ -2241,7 +2241,7 @@ function simBody(c,amt){
   const sc=[];
   if(c.call)sc.push(["ca",`Rimborso anticipato il ${dshort(c.callDate)}`,`stima ${fmt(c.call.p*100,0)}%`,nom*(100+c.call.cps)/100-inv,`Riavrai ${eur(nom)} più le cedole fino a quella data, poi dovrai reinvestire.`]);
   sc.push(["ok","Va bene: la barriera tiene",P!=null?`probabilità ${fmt(P*100,0)}%`:"probabilità n.d.",good,`${n?`${n} cedole${each?` da ${eur(each)}`:""} e `:all?`cedole ≈ ${eur(all)} e `:""}rimborso di ${eur(nom)} ${c.matDate&&c.matDate.getFullYear()>=2090?"quando l'emittente lo richiama (open end)":"il "+dshort(c.matDate)}.`]);
-  if(bp&&c.prot)sc.push(["ca","Va male: barriera rotta",P!=null?`probabilità ${fmt((1-P)*100,0)}%`:"",nom-inv,`Capitale protetto: a scadenza riavresti comunque il livello di protezione (qui ipotizzato 100: verificalo nel KID), ma senza le cedole o il premio legati alla barriera.`]);
+  if(bp&&c.prot)sc.push(["ca","Va male: barriera rotta",P!=null?`probabilità ${fmt((1-P)*100,0)}%`:"",nom-inv,`Capitale protetto: a scadenza è previsto il rimborso del livello di protezione, salvo insolvenza dell'emittente (qui ipotizzato 100: verificalo nel KID), ma senza le cedole o il premio legati alla barriera.`]);
   else if(bp)sc.push(["ko","Va male: barriera rotta a scadenza",P!=null?`probabilità ${fmt((1-P)*100,0)}%`:"",bad,`Esempio: il peggiore chiude al ${fmt(Math.round(bp*.85),0)}% dello strike → rimborso ${eur(badRed)}. Le cedole incassate prima${all?` (fino a ${eur(all)})`:""} riducono la perdita: dipende da quando scende.`]);
   return `<div class="sim-buy">Compri <b>${q.toLocaleString("it-IT")}</b> certificat${q===1?"o":"i"} a ${eur(c.unit)} = <b>${eur(inv)}</b>${each?` · cedola di <b>${eur(each)}</b> ${perTxt(per)}`:cp?` · cedole ≈ ${eur(nom*cp/100)} l'anno`:""}</div>
 ${P!=null?`<div class="pbar" title="Probabilità stimata che la barriera tenga"><i style="width:${(P*100).toFixed(0)}%"></i></div>`:""}
@@ -2285,7 +2285,7 @@ function clientText(c){const L=[];
   L.push(`${c.unds.join(", ")}`);L.push(`${c.issuer||""}${c.type?" · "+c.type:""} · ISIN ${c.isin}`);L.push("");
   if(c.couponPa!=null)L.push(`• Cedola ${fmt(c.couponPa,2)}% l'anno${c.freq?", "+freqTxt(c.freq).toLowerCase():""}${c.memory?", con memoria":""}.`);
   if(c.matDate)L.push(`• Scadenza ${dshort(c.matDate)}${c.years?` (${yrs(c.years<1?c.years:Math.round(c.years*10)/10)})`:""}.`);
-  if(c.dist!=null&&c.barrierPct)L.push(c.dist>=0?`• Capitale protetto se a scadenza ${c.worst||"il sottostante peggiore"} non ha perso più del ${fmt(c.dist,0)}% da oggi (barriera al ${fmt(+c.barrierPct,0)}% del valore iniziale).`:`• Attenzione: ${c.worst||"il peggiore"} è sotto la barriera.`);
+  if(c.dist!=null&&c.barrierPct)L.push(c.dist>=0?`• Rimborso del nominale previsto se a scadenza ${c.worst||"il sottostante peggiore"} non ha perso più del ${fmt(c.dist,0)}% da oggi (barriera al ${fmt(+c.barrierPct,0)}% del valore iniziale).`:`• Attenzione: ${c.worst||"il peggiore"} è sotto la barriera.`);
   if(c.ytm!=null)L.push(`• Rendimento annuo se la barriera tiene: ${pct(c.ytm)} al prezzo di oggi (${fmt(c.pricePct,1)}%).`);
   if(c.prob!=null)L.push(`• Probabilità stimata che la barriera tenga: ${probTxt(c)}.`);
   if(c.call)L.push(`• ${callTxt(c).replace(/<[^>]+>/g,"")}`);
