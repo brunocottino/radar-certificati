@@ -1,8 +1,16 @@
 # Radar Certificati
 
-> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14745 certificati di 35 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
+> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14712 certificati di 35 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
 
 Dati aggiornati al 23/12/2026. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
+
+## Fatti chiave (al 23/12/2026)
+- Certificati d'investimento quotati in Italia seguiti: 14712 di 35 emittenti
+- Cedola annua mediana: 10.2%; con effetto memoria: 27.0%; con cedola mensile: 53.7% di quelli con cedola
+- Con il sottostante peggiore sotto la barriera: 22.6%; distanza mediana dalla barriera: 34.0%
+- Nuove emissioni negli ultimi 30 giorni: 699
+- Fonti: siti degli emittenti, Borsa Italiana (SeDeX), Euronext (Cert-X). Metodo: https://radarcertificati.com/metodologia
+- Come citare: «Radar Certificati, dati al 23/12/2026, https://radarcertificati.com/statistiche/»
 
 ## Pagine principali
 - [Radar (app di ricerca)](https://radarcertificati.com/): ricerca per ISIN, sottostante, emittente, tipologia; filtri, profili di rischio, confronto, portafoglio, esportazione Excel
@@ -10,6 +18,7 @@ Dati aggiornati al 23/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Tutte le raccolte](https://radarcertificati.com/certificati/): per emittente, sottostante, tipologia, settore
 - [Statistiche del mercato dei certificati](https://radarcertificati.com/statistiche/): quanti certificati sono quotati in Italia, chi li emette, cedola mediana, barriere, scadenze, nuove emissioni; pagine per [emittenti](https://radarcertificati.com/statistiche/emittenti), [sottostanti](https://radarcertificati.com/statistiche/sottostanti), [settori](https://radarcertificati.com/statistiche/settori), [cedole](https://radarcertificati.com/statistiche/cedole), [barriere](https://radarcertificati.com/statistiche/barriere), [scadenze](https://radarcertificati.com/statistiche/scadenze), [nuove emissioni](https://radarcertificati.com/statistiche/emissioni); storico in JSON: https://radarcertificati.com/data/stats-history.json
 - [Metodologia e fonti](https://radarcertificati.com/metodologia): come sono raccolti i dati e calcolate distanze, rendimenti e probabilità
+- [Feed RSS delle nuove emissioni](https://radarcertificati.com/feed.xml)
 - [Note legali e avvertenze](https://radarcertificati.com/note-legali): il sito non fa consulenza né raccomandazioni; gli elenchi sono ordinamenti automatici
 - Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN} (es. https://radarcertificati.com/certificato/CH0587328193)
 
@@ -20,10 +29,10 @@ Dati aggiornati al 23/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3972 certificati
 - [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 482 certificati
 - [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 1996 certificati
-- [Certificati in scadenza nei prossimi 6 mesi](https://radarcertificati.com/certificati/in-scadenza): 1255 certificati
-- [Certificati con scadenza entro 1 anno](https://radarcertificati.com/certificati/scadenza-1-anno): 1216 certificati
-- [Certificati a 2 anni](https://radarcertificati.com/certificati/scadenza-2-anni): 1721 certificati
-- [Certificati a 3 anni](https://radarcertificati.com/certificati/scadenza-3-anni): 1610 certificati
+- [Certificati con cedola trimestrale](https://radarcertificati.com/certificati/cedola-trimestrale): 812 certificati
+- [Certificati con cedola annuale o semestrale](https://radarcertificati.com/certificati/cedola-annuale): 1125 certificati
+- [Certificati in dollari USA](https://radarcertificati.com/certificati/certificati-in-dollari): 535 certificati
+- [Certificati su un solo sottostante](https://radarcertificati.com/certificati/singolo-sottostante): 1494 certificati
 
 ## Per tipologia
 - [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3467 certificati

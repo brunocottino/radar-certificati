@@ -223,7 +223,7 @@ def load(p, default):
 
 
 # tipologie scritte in codice dalle fonti (Citi, Iccrea…): nome leggibile in italiano
-TYPE_SAME = {"CreditLinked": "Credit Linked", "Equity Protection Con Cap": "Equity Protection with Cap",
+TYPE_SAME = {"CreditLinked": "Credit Linked Certificate", "Credit Linked": "Credit Linked Certificate", "Equity Protection Con Cap": "Equity Protection with Cap",
              "Barrier Reverse Convertibles": "Barrier Reverse Convertible", "Cash Collect Worst-Of": "Cash Collect Worst Of",
              "Reverse Convertibles": "Reverse Convertible", "Cash Collect Airbag": "Airbag Cash Collect", "Protection": "Protection Certificate"}
 TYPE_IT = {

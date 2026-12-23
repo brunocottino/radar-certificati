@@ -117,6 +117,7 @@ function certPage(isin, c, hist, hubs, sim) {
   const url = `${SITE}/certificato/${isin}`;
   const ld = [{
     "@context": "https://schema.org", "@type": "FinancialProduct", name: `${type} ${isin}`, identifier: isin, url,
+    ...(c.updatedAt ? { dateModified: String(c.updatedAt).slice(0, 10) } : {}), publisher: { "@type": "Organization", name: "Radar Certificati", url: SITE + "/" },
     description: desc, category: c.category || type, provider: c.issuer ? { "@type": "Organization", name: c.issuer } : undefined,
     ...(c.couponPa ? { annualPercentageRate: c.couponPa } : {}),
     additionalProperty: kv.map(([k, v]) => ({ "@type": "PropertyValue", name: k, value: String(v) })),
@@ -456,7 +457,9 @@ async function handle(request, env, ctx) {
     const [g, hubs] = await Promise.all([asset(env, `/api/v1/isin/${bucket(isin)}.json`), asset(env, "/certificati/hubs.json").catch(() => null)]);
     const e = g?.certificates?.[isin];
     if (!e) return notFound(isin);
+    const lm = Date.parse(e.certificate.updatedAt || "");
     return new Response(certPage(isin, e.certificate, e.history, hubs, e.similar), {
-      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=1800" },
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=1800",
+        ...(lm ? { "last-modified": new Date(lm).toUTCString() } : {}) },
     });
 }

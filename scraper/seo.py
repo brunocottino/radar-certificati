@@ -173,7 +173,7 @@ def page(title, desc, canonical, body, ld=None):
     js = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c") if ld else ""
     ldj = f'<script type="application/ld+json">{js}</script>' if ld else ""
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canonical}">
+<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canonical}"><link rel="alternate" type="application/rss+xml" title="Nuove emissioni di certificati" href="/feed.xml">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Radar Certificati"><meta property="og:locale" content="it_IT">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -675,9 +675,33 @@ def main():
                                               {"@type": "ListItem", "position": 1, "name": "Radar Certificati", "item": SITE + "/"},
                                               {"@type": "ListItem", "position": 2, "name": "Raccolte", "item": SITE + "/certificati/"}]}]))
 
+    # feed RSS: nuove emissioni (aggregatori, lettori RSS, assistenti IA)
+    from email.utils import format_datetime
+    from datetime import datetime as _dt, time as _tm
+    from zoneinfo import ZoneInfo as _Z
+    feed_new = sorted([c for c in certs if first.get(c["isin"], "") >= (TODAY - timedelta(days=30)).isoformat()],
+                      key=lambda c: (first.get(c["isin"], ""), c["isin"]), reverse=True)[:60]
+    def rdate(d):
+        return format_datetime(_dt.combine(date.fromisoformat(d), _tm(9, 35), tzinfo=_Z("Europe/Rome")))
+    items = []
+    for c in feed_new:
+        u = ", ".join((c.get("underlyings") or [])[:4]) or "sottostante n.d."
+        bits = [f"cedola annua {pct(c['couponPa'])}" if c.get("couponPa") else "", f"barriera {pct(c['barrierPct'], 0)}" if c.get("barrierPct") else "",
+                f"scadenza {day(c['maturity'])}" if c.get("maturity") else ""]
+        desc = f"{c.get('type') or 'Certificato'} di {c.get('issuer') or 'emittente n.d.'} su {u}: " + ", ".join(b for b in bits if b) + ". Dati indicativi, non è una raccomandazione."
+        items.append(f"<item><title>{esc(c['isin'])} · {esc(c.get('type') or 'Certificato')} su {esc(u)} ({esc(c.get('issuer') or '')})</title>"
+                     f"<link>{SITE}/certificato/{c['isin']}</link><guid isPermaLink=\"true\">{SITE}/certificato/{c['isin']}</guid>"
+                     f"<pubDate>{rdate(first.get(c['isin']) or TODAY.isoformat())}</pubDate><description>{esc(desc)}</description></item>")
+    (DOCS / "feed.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+        f'<title>Radar Certificati · nuove emissioni di certificati</title><link>{SITE}/certificati/nuove-emissioni</link>'
+        f'<atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml"/><language>it-IT</language>'
+        '<description>Certificati d\'investimento comparsi sul mercato italiano negli ultimi 30 giorni. Informazione automatica da fonti pubbliche, non è consulenza né raccomandazione.</description>'
+        f'<lastBuildDate>{format_datetime(_dt.now(_Z("Europe/Rome")))}</lastBuildDate>' + "".join(items) + "</channel></rss>\n")
+
     # statistiche del mercato (docs/statistiche/)
     import statistiche
     spages = statistiche.main(certs, first, groups, hubs)
+    LP = statistiche.LAST
 
     # sitemap: pagine fisse, raccolte, statistiche, schede
     allh = [h for g in groups.values() for h in g]
@@ -697,9 +721,17 @@ def main():
     top = lambda g, k: "\n".join(f"- [{h['name']}]({SITE}/certificati/{h['slug']}): {h['n']} certificati" for h in groups[g][:k])
     (DOCS / "llms.txt").write_text(f"""# Radar Certificati
 
-> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): {len(certs)} certificati di {len(by_iss)} emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
+> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): {LP.get("certificati") or len(certs)} certificati di {len(by_iss)} emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
 
 Dati aggiornati al {TODAY.strftime("%d/%m/%Y")}. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
+
+## Fatti chiave (al {TODAY.strftime("%d/%m/%Y")})
+- Certificati d'investimento quotati in Italia seguiti: {LP.get("certificati")} di {LP.get("emittenti")} emittenti
+- Cedola annua mediana: {LP.get("cedolaMediana")}%; con effetto memoria: {round(LP.get("memoriaPct") or 0, 1)}%; con cedola mensile: {round(LP.get("mensiliPct") or 0, 1)}% di quelli con cedola
+- Con il sottostante peggiore sotto la barriera: {round(LP.get("sottoBarrieraPct") or 0, 1)}%; distanza mediana dalla barriera: {round(LP.get("distanzaMediana") or 0, 1)}%
+- Nuove emissioni negli ultimi 30 giorni: {LP.get("nuove30g")}
+- Fonti: siti degli emittenti, Borsa Italiana (SeDeX), Euronext (Cert-X). Metodo: {SITE}/metodologia
+- Come citare: «Radar Certificati, dati al {TODAY.strftime("%d/%m/%Y")}, {SITE}/statistiche/»
 
 ## Pagine principali
 - [Radar (app di ricerca)]({SITE}/): ricerca per ISIN, sottostante, emittente, tipologia; filtri, profili di rischio, confronto, portafoglio, esportazione Excel
@@ -707,6 +739,7 @@ Dati aggiornati al {TODAY.strftime("%d/%m/%Y")}. I dati sono indicativi e raccol
 - [Tutte le raccolte]({SITE}/certificati/): per emittente, sottostante, tipologia, settore
 - [Statistiche del mercato dei certificati]({SITE}/statistiche/): quanti certificati sono quotati in Italia, chi li emette, cedola mediana, barriere, scadenze, nuove emissioni; pagine per [emittenti]({SITE}/statistiche/emittenti), [sottostanti]({SITE}/statistiche/sottostanti), [settori]({SITE}/statistiche/settori), [cedole]({SITE}/statistiche/cedole), [barriere]({SITE}/statistiche/barriere), [scadenze]({SITE}/statistiche/scadenze), [nuove emissioni]({SITE}/statistiche/emissioni); storico in JSON: {SITE}/data/stats-history.json
 - [Metodologia e fonti]({SITE}/metodologia): come sono raccolti i dati e calcolate distanze, rendimenti e probabilità
+- [Feed RSS delle nuove emissioni]({SITE}/feed.xml)
 - [Note legali e avvertenze]({SITE}/note-legali): il sito non fa consulenza né raccomandazioni; gli elenchi sono ordinamenti automatici
 - Scheda di ogni certificato: {SITE}/certificato/{{ISIN}} (es. {SITE}/certificato/{certs[0]['isin']})
 

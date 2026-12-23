@@ -2,6 +2,7 @@
 # anche dagli assistenti IA. I file di dati grezzi (data/, api/) non servono ai motori: c'è /llms.txt.
 User-agent: *
 Allow: /
+Allow: /data/stats-history.json
 Disallow: /data/
 Disallow: /api/
 
@@ -22,6 +23,7 @@ User-agent: DuckAssistBot
 Allow: /
 Allow: /api/v1/meta.json
 Allow: /api/v1/schema.json
+Allow: /data/stats-history.json
 Disallow: /data/
 
 Sitemap: https://radarcertificati.com/sitemap.xml

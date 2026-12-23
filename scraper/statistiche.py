@@ -13,6 +13,7 @@ from seo import SITE, TODAY, OGGI, MESE, WARN, esc, pct, page
 
 OUT = seo.DOCS / "statistiche"
 HIST = seo.DOCS / "data" / "stats-history.json"
+LAST = {}
 LEVA = "Leva"
 
 
@@ -136,6 +137,8 @@ def main(certs, first, groups, hubs):
     hist = sorted(hist, key=lambda h: h["date"])[-3650:]
     HIST.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")))
 
+    global LAST
+    LAST = point
     pages = []
     # ---------- panoramica ----------
     kv = [("Certificati seguiti", it(n)), ("Emittenti", it(len(iss))), ("Sottostanti diversi", it(n_und)),
@@ -171,8 +174,10 @@ def main(certs, first, groups, hubs):
                    "Elenco completo: <a href=\"/statistiche/sottostanti\">sottostanti</a>."))
     pages.append(write("", "Statistiche del mercato dei certificati in Italia",
                        f"Quanti certificati sono quotati in Italia, chi li emette, cedola mediana, barriere, scadenze e nuove emissioni: {it(n)} certificati di {len(iss)} emittenti, dati al {OGGI}.",
-                       f"I numeri del mercato italiano dei certificati d'investimento, calcolati ogni giorno sui {it(n)} certificati seguiti dal radar: "
-                       "quanti sono, chi li emette, quanto pagano, quanto sono lontani dalla barriera e quando scadono.", body, qs))
+                       f"Al {OGGI} in Italia sono quotati {it(n)} certificati d'investimento di {len(iss)} emittenti seguiti dal radar: la cedola annua mediana è "
+                       f"{pct(point['cedolaMediana'])}, il {pct(point['sottoBarrieraPct'], 1)} ha il sottostante peggiore sotto la barriera e negli ultimi 30 giorni "
+                       f"sono stati emessi {it(len(new30))} nuovi certificati (Radar Certificati, su dati SeDeX ed Euronext Cert-X). Sotto: chi li emette, "
+                       "quanto pagano, quanto sono lontani dalla barriera e quando scadono.", body, qs))
 
     # ---------- emittenti ----------
     rows = []
