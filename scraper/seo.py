@@ -186,7 +186,7 @@ def page(title, desc, canonical, body, ld=None):
 <main>{body}</main>
 <footer class="foot"><div><p>Radar Certificati è uno screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX, Cert-X/EuroTLX), aggiornato ogni giorno di borsa alle 09:35 e alle 16:15. Pagina aggiornata il {OGGI}.</p>
 <p><b>Avvertenze.</b> Il sito ha solo scopo informativo: non offre consulenza, non fa raccomandazioni d'investimento e non sollecita l'acquisto o la vendita di strumenti finanziari. Elenchi e classifiche sono ordinamenti automatici di dati, uguali per tutti. I dati sono indicativi, raccolti da fonti pubbliche, e possono essere incompleti, in ritardo o errati; le probabilità sono stime statistiche, non previsioni. I certificati sono strumenti complessi che possono far perdere tutto il capitale investito: fanno fede solo KID, prospetto e quotazioni ufficiali. Il sito non è collegato agli emittenti e non riceve compensi da loro.</p>
-<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/dati-aperti">Dati aperti</a> · <a href="/settimana/">La settimana dei certificati</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/glossario/">Glossario</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/statistiche/">Statistiche del mercato</a> · <a href="/">Cerca nel radar</a></p></div></footer>
+<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/dati-aperti">Dati aperti</a> · <a href="/gratis">Tutto gratis</a> · <a href="/settimana/">La settimana dei certificati</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/glossario/">Glossario</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/statistiche/">Statistiche del mercato</a> · <a href="/">Cerca nel radar</a></p></div></footer>
 </body></html>"""
 
 
@@ -719,6 +719,32 @@ def main():
         '<description>Certificati d\'investimento comparsi sul mercato italiano negli ultimi 30 giorni. Informazione automatica da fonti pubbliche, non è consulenza né raccomandazione.</description>'
         f'<lastBuildDate>{format_datetime(_dt.now(_Z("Europe/Rome")))}</lastBuildDate>' + "".join(items) + "</channel></rss>\n")
 
+    live = [c for c in certs if not c.get("expired")]
+    # pagina «tutto gratis»: cosa offre il radar senza registrazione né abbonamento
+    feats = [("Screener di tutto il mercato", f"{len(live)} certificati quotati su SeDeX e Cert-X, con filtri per cedola, barriera, distanza, scadenza (1, 2, 3 anni), emittente, sottostante e settore."),
+             ("Distanza dalla barriera e probabilità stimata", "Per ogni certificato, aggiornate ogni giorno di borsa, con il sottostante peggiore indicato."),
+             ("Scenari a scadenza", "Quanto rimborserebbe il certificato se il sottostante peggiore scendesse o salisse, rispetto al prezzo di oggi."),
+             ("Calendario cedole e rimborsi anticipati", "Le prossime date di cedola e di osservazione autocall, con i livelli di rimborso."),
+             ("Portafoglio personale", "Si incolla l'elenco del dossier della banca e il radar trova da solo gli ISIN: cedole attese, esposizione per emittente, sottostante e settore. Nessun limite di certificati o di tempo, i dati restano sul dispositivo."),
+             ("Confronto fianco a fianco", "Fino a quattro certificati affiancati: cedola, barriera, distanza, scadenza, emittente."),
+             ("Certificati simili", "In ogni scheda, gli altri certificati sugli stessi sottostanti."),
+             ("Esportazione in Excel e dati aperti", "Ogni ricerca si scarica in Excel; tutto il mercato in CSV e via API gratuita."),
+             ("Resoconto settimanale e statistiche", "Nuove emissioni, emittenti più attivi, cedole e barriere del mercato, ogni settimana."),
+             ("Guida e glossario", "Le regole dei certificati spiegate in parole semplici, con le domande più cercate.")]
+    gbody = ('<p class="crumbs"><a href="/">Radar Certificati</a> › Tutto gratis</p><h1>Tutto gratis, senza registrazione</h1>'
+             '<p class="lead">Radar Certificati è gratuito: niente account, niente abbonamenti, niente funzioni a pagamento, niente cookie di profilazione. '
+             'Le informazioni che altrove sono spesso riservate agli abbonati qui sono aperte a tutti.</p>'
+             + "".join(f"<h2>{esc(t)}</h2><p>{esc(d)}</p>" for t, d in feats)
+             + '<div class="btns"><a class="btn primary" href="/">Apri il radar</a><a class="btn" href="/guida-certificati">Guida ai certificati</a></div>'
+             '<p class="note">Il sito è un servizio informativo indipendente, non collegato agli emittenti e non offre consulenza: le informazioni non sono raccomandazioni. '
+             '<a href="/note-legali">Note legali</a> · <a href="/metodologia">Metodologia</a></p>')
+    (DOCS / "gratis.html").write_text(page("Screener certificati gratis, senza registrazione | Radar Certificati",
+        f"Screener gratuito di {len(live)} certificati quotati in Italia: distanza dalla barriera, scenari, calendario cedole, portafoglio e confronto. Senza registrazione né abbonamento.",
+        SITE + "/gratis", gbody,
+        [{"@context": "https://schema.org", "@type": "WebApplication", "name": "Radar Certificati", "url": SITE + "/", "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Web", "inLanguage": "it-IT", "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+          "featureList": [t for t, _ in feats]}]))
+
     # dati aperti: CSV di tutti i certificati + pagina con la descrizione (Google Dataset Search)
     import csv, io
     buf = io.StringIO()
@@ -781,7 +807,7 @@ def main():
     allh = [h for g in groups.values() for h in g]
     urls = [(SITE + "/", TODAY.isoformat(), "1.0"), (SITE + "/certificati/", TODAY.isoformat(), "0.9"),
             (SITE + "/guida-certificati", TODAY.isoformat(), "0.9"),
-            (SITE + "/metodologia", TODAY.isoformat(), "0.5"), (SITE + "/dati-aperti", TODAY.isoformat(), "0.6"), (SITE + "/note-legali", None, "0.3")]
+            (SITE + "/metodologia", TODAY.isoformat(), "0.5"), (SITE + "/dati-aperti", TODAY.isoformat(), "0.6"), (SITE + "/gratis", TODAY.isoformat(), "0.7"), (SITE + "/note-legali", None, "0.3")]
     urls += [(u, TODAY.isoformat(), "0.8") for u in spages]
     urls += [(u, TODAY.isoformat(), "0.7") for u in wpages]
     urls += [(u, None, "0.7") for u in gpages]

@@ -2,15 +2,15 @@
 
 > Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14712 certificati di 35 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
 
-Dati aggiornati al 23/12/2026. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
+Dati aggiornati al 24/12/2026. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
 
-## Fatti chiave (al 23/12/2026)
+## Fatti chiave (al 24/12/2026)
 - Certificati d'investimento quotati in Italia seguiti: 14712 di 35 emittenti
 - Cedola annua mediana: 10.2%; con effetto memoria: 27.0%; con cedola mensile: 53.7% di quelli con cedola
 - Con il sottostante peggiore sotto la barriera: 22.6%; distanza mediana dalla barriera: 34.0%
-- Nuove emissioni negli ultimi 30 giorni: 699
+- Nuove emissioni negli ultimi 30 giorni: 661
 - Fonti: siti degli emittenti, Borsa Italiana (SeDeX), Euronext (Cert-X). Metodo: https://radarcertificati.com/metodologia
-- Come citare: «Radar Certificati, dati al 23/12/2026, https://radarcertificati.com/statistiche/»
+- Come citare: «Radar Certificati, dati al 24/12/2026, https://radarcertificati.com/statistiche/»
 
 ## Pagine principali
 - [Radar (app di ricerca)](https://radarcertificati.com/): ricerca per ISIN, sottostante, emittente, tipologia; filtri, profili di rischio, confronto, portafoglio, esportazione Excel
@@ -26,7 +26,7 @@ Dati aggiornati al 23/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN} (es. https://radarcertificati.com/certificato/CH0587328193)
 
 ## Liste
-- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2819 certificati
+- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2818 certificati
 - [Certificati con barriera lontana e cedola](https://radarcertificati.com/certificati/difensivi): 1726 certificati
 - [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3247 certificati
 - [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3972 certificati

@@ -62,6 +62,18 @@ function spark(hist) {
 <p class="note">Prezzo medio tra denaro e lettera, ${pts.length} rilevazioni dal ${day(pts[0][0])} al ${day(pts.at(-1)[0])}: minimo ${num(lo)}, massimo ${num(hi)}, ultimo ${num(pts.at(-1)[1])}.</p></div>`;
 }
 
+// calendario delle prossime date di possibile rimborso anticipato (dal prospetto, come raccolto dalle fonti)
+function calHtml(c) {
+  const t = new Date().toISOString().slice(0, 10);
+  const all = (c.callSchedule || []).filter(r => Array.isArray(r) && r[0]);
+  const fut = all.filter(r => r[0] >= t);
+  if (!fut.length) return "";
+  const show = fut.slice(0, 12);
+  return `<h2>Calendario dei possibili rimborsi anticipati</h2><p>${fut.length} date future di osservazione${all.length > fut.length ? ` (${all.length - fut.length} già passate)` : ""}: in ognuna il certificato può essere rimborsato in anticipo se il sottostante peggiore è pari o sopra il livello indicato.</p>
+<div class="tw"><table><thead><tr><th>Data di osservazione</th><th class="r">Livello di rimborso</th></tr></thead><tbody>${show.map(r => `<tr><td>${day(r[0])}</td><td class="r">${r[1] != null ? pct(r[1], 0) : "–"}</td></tr>`).join("")}</tbody></table></div>
+${fut.length > show.length ? `<p class="note">Mostrate le prime ${show.length} su ${fut.length}.</p>` : ""}<p class="note">Date e livelli indicativi: fanno fede le condizioni definitive dell'emittente.</p>`;
+}
+
 function certPage(isin, c, hist, hubs, sim) {
   const unds = c.underlyings || [];
   const undTxt = unds.length > 3 ? unds.slice(0, 3).join(", ") + ` e altri ${unds.length - 3}` : unds.join(", ") || "sottostanti non indicati";
@@ -149,6 +161,7 @@ ${sc.map(([ch, lv, rb]) => `<tr><td>${ch > 0 ? "+" : ""}${ch}%</td><td class="r"
 <h2>Dati principali</h2><div class="card"><dl class="kv">${kv.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
 ${unds.length ? `<h2>Sottostanti</h2><div class="tw"><table><thead><tr><th>Sottostante</th><th class="r">Strike</th><th class="r">Distanza barriera</th><th class="r">Volatilità 1 anno</th></tr></thead><tbody>${undRows}</tbody></table></div>` : ""}
 ${scen}
+${calHtml(c)}
 ${spark(hist)}
 ${qa.length ? `<h2>Domande frequenti su ${esc(isin)}</h2>${qa.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}` : ""}
 ${sim?.length ? `<h2>Altri certificati sugli stessi sottostanti</h2><div class="tw"><table><thead><tr><th>ISIN</th><th>Tipologia</th><th class="r">Cedola annua</th><th class="r">Barriera</th><th class="r">Scadenza</th></tr></thead><tbody>${sim.map(([i, t, e, cp, b, m]) => `<tr><td><a href="/certificato/${esc(i)}">${esc(i)}</a> <span class="note">${esc(e)}</span></td><td>${esc(t)}</td><td class="r">${cp ? pct(cp) : "–"}</td><td class="r">${b ? pct(b, 0) : "–"}</td><td class="r">${esc(day(m) || "–")}</td></tr>`).join("")}</tbody></table></div><p class="note">Prima quelli con gli stessi sottostanti, poi in ordine di scadenza: non è una classifica né un suggerimento.</p>` : ""}
