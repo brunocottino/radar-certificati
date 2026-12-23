@@ -254,7 +254,7 @@ SPLIT_UND = re.compile(r",\s+(?!(?:inc|corp|ltd|co|plc|llc|s\.?a|n\.?v|s\.?p\.?a
 
 
 # nomi dei sottostanti scritti in modi diversi dagli emittenti ("ENEL", "Enel SpA", "Enel S.p.A."): un solo nome mostrato
-UND_FIX = {"eurostoxx50": "EURO STOXX 50", "eurostoxxbanks": "EURO STOXX Banks", "eurostoxxbanksindex": "EURO STOXX Banks", "estoxx50": "EURO STOXX 50",
+UND_FIX = {"bancamontedeipaschidisien": "Banca Monte dei Paschi di Siena", "montedeipaschidisiena": "Banca Monte dei Paschi di Siena", "eurostoxx50": "EURO STOXX 50", "eurostoxxbanks": "EURO STOXX Banks", "eurostoxxbanksindex": "EURO STOXX Banks", "estoxx50": "EURO STOXX 50",
            "ftsemib": "FTSE MIB", "ftsemibindex": "FTSE MIB", "sp500": "S&P 500", "nikkei225": "Nikkei 225", "nasdaq100": "Nasdaq 100",
            "unicredit": "UniCredit", "stmicroelectronics": "STMicroelectronics", "bancomontedeipaschidisiena": "Banca Monte dei Paschi di Siena",
            "bperbanca": "BPER Banca", "intesasanpaolo": "Intesa Sanpaolo", "bancobpm": "Banco BPM", "bnpparibas": "BNP Paribas", "nvidia": "Nvidia",

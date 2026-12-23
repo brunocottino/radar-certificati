@@ -4,3 +4,4 @@ __pycache__/
 explore/
 smoke/
 .wrangler/
+.claude/worktrees/

@@ -786,6 +786,9 @@ td{font-weight:500}
 .inst-b{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
 .inst-b button{padding:8px 14px}
 @media (min-width:820px){.inst{display:none!important}}
+body:has(#cmpbar:not([hidden])) .inst{display:none!important}
+@media (max-width:819px){.info{min-width:36px;min-height:36px}}
+[data-open][tabindex]:focus-visible{outline:2px solid var(--hot,#ff7a1a);outline-offset:-2px}
 
 .chg{font-size:.72em;font-weight:600;margin-left:4px;font-family:var(--f-num);white-space:nowrap}
 .chg.up{color:var(--good)}.chg.dn{color:var(--bad)}
@@ -1561,7 +1564,7 @@ const cmpBox=c=>`<label class="check" title="Confronta"><input type="checkbox" c
 /* ---------- tabella virtualizzata ---------- */
 const COLS=[["","",null],["Pt.","","score"],["ISIN / emittente","l",null],["Sottostanti","l",null],["Settore","l",null],["Peggiore","l",null],["Dist. barr.","","dist"],["Rend. annuo","","ytm"],["Scadenza","","mat"],["vs simili","","xr"],["Cedola","","coupon"],["Prob. tenuta","","prob"],["Rend. atteso","","er"],["Vol pegg.","","vol"],["Dist. trigger","","trig"],["Barr.","",null],["Lettera %","","price"],["Spread","","spread"],["Rend. ced.","","cy"],["Rend. rich.","","ytc"],["Richiamo","","call"]];
 function rowHtml(c){
-  return `<tr class="r" data-open="${esc(c.isin)}">
+  return `<tr class="r" tabindex="0" data-open="${esc(c.isin)}">
 <td class="t">${starBtn(c)}${cmpBox(c)}</td><td class="pt ${c.score>=70?"pos":c.score>=50?"ca":"neg"}" title="${esc(scoreTitle(c))}">${c.score}</td>
 <td class="l"><span class="num" style="font-size:.82rem">${esc(c.isin)}</span>${c.call?`<span class="cw ${c.call.lvl==="alto"?"hot":""}" title="${esc(callTxt(c).replace(/<[^>]+>/g,""))}">⚠</span>`:""}<span class="note"> ${esc(c.issuer||"")}</span></td>
 <td class="l t unds-cell" title="${esc(c.unds.join(", "))}">${esc(c.unds.join(", "))}</td>
@@ -1614,7 +1617,7 @@ function keyBadges(c){const b=[];if(c.call)b.push(callBadge(c));if(c.isNew)b.pus
   if(c.callKind==="autocall"&&!c.call)b.push(`<span class="b${c.callDate&&(c.callDate-today)/864e5<=14?" ca":""}" title="${c.callDate?"Prossima data di possibile rimborso anticipato":"Autocall: date non lette dal radar, controlla il KID"}">Autocall${c.callDate?" "+dshort(c.callDate):" · date n.d."}</span>`);
   return b.slice(0,3).join("")}
 function cardHtml(c,i){const sp=pcol(c.prob);
-  return `<article class="card${(i||0)<8?" anim":""}" data-open="${esc(c.isin)}" style="--i:${i||0};--spine:${sp==="none"?"var(--line)":sp}">
+  return `<article class="card${(i||0)<8?" anim":""}" tabindex="0" data-open="${esc(c.isin)}" style="--i:${i||0};--spine:${sp==="none"?"var(--line)":sp}">
 <div class="c-head"><div class="who"><div class="c-iss"><b>${esc(c.issuer||"Emittente n.d.")}</b>${c.type?" · "+esc(c.type):""}</div><div class="c-unds">${undsHtml(c)}</div></div>
 <div class="c-side">${starBtn(c)}<span class="ring ${scls(c.score)}" style="--s:${c.score||0}" title="Punteggio · ${esc(scoreTitle(c))}">${c.score}</span></div></div>
 <div class="kpis">
@@ -1766,7 +1769,7 @@ ${mine?myEditor(L):`<div class="pfin">
 <label>Da<select id="pf-src">${opt("rows",`Risultati filtrati (${ROWS.length.toLocaleString("it-IT")})`,PF.src)}${opt("all","Tutto il radar",PF.src)}${opt("fav",`Preferiti (${Object.keys(FAV).length})`,PF.src)}</select></label>
 <label class="check" style="align-self:end"><input type="checkbox" id="pf-uniq" ${PF.uniq?"checked":""}> Un sottostante una volta sola</label>
 </div>`}
-${L.some(x=>x.c.call)?`<div class="verdict v-ca"><div class="cap">Richiami in arrivo</div>${L.filter(x=>x.c.call).sort((a,b)=>a.c.callDate-b.c.callDate).map(x=>`<p><button class="isin" data-open="${esc(x.c.isin)}">${esc(x.c.isin)}</button> ${esc(x.c.unds.join(", "))}: ${callTxt(x.c)}</p>`).join("")}<p class="note">Se rimborsano, il capitale torna disponibile: il capitale torna disponibile prima della scadenza.</p></div>`:""}
+${L.some(x=>x.c.call)?`<div class="verdict v-ca"><div class="cap">Richiami in arrivo</div>${L.filter(x=>x.c.call).sort((a,b)=>a.c.callDate-b.c.callDate).map(x=>`<p><button class="isin" data-open="${esc(x.c.isin)}">${esc(x.c.isin)}</button> ${esc(x.c.unds.join(", "))}: ${callTxt(x.c)}</p>`).join("")}<p class="note">Se rimborsano, il capitale torna disponibile prima della scadenza.</p></div>`:""}
 ${L.length?`<div class="stats">
 <div><div class="k">Investito</div><div class="v">${fmt(inv,0)} €</div><div class="s">${L.length} certificati · profilo ${esc(state.profile)}</div></div>
 <div><div class="k">Rendimento annuo</div><div class="v hi">${pct(w(c=>c.ytm))}</div><div class="s">medio pesato, se le barriere tengono</div></div>
@@ -1778,7 +1781,7 @@ ${L.length?`<div class="stats">
 <div class="panel"><div class="cap" style="margin-bottom:6px">Cedole attese nei prossimi 12 mesi · ≈ ${fmt(cal12,0)} € se i trigger vengono rispettati</div><div class="cal">${calSvg(M)}</div>
 <p class="note" style="margin:6px 0 0">Stima dalle frequenze e dalle prossime date di pagamento note; un richiamo anticipato chiude prima i flussi (e rimborsa il capitale).</p></div>
 <div class="panel pftab-wrap"><table class="pftab"><thead><tr><th class="l">Certificato</th><th>Rend.</th><th>Cedola</th><th>Dist.</th><th>Prob.</th><th>Lettera</th><th>Scadenza</th><th>Pezzi</th><th>Investito</th><th>Peso</th><th>Cedole/anno</th></tr></thead><tbody>
-${L.map(x=>`<tr class="r" data-open="${esc(x.c.isin)}"><td class="l t"><b>${esc(x.c.issuer||"")}</b> <span class="num note">${esc(x.c.isin)}</span><br><span class="note">${esc(x.c.unds.join(", "))}</span></td><td class="hi">${pct(x.c.ytm)}</td><td>${pct(x.c.couponPa,1)}</td><td class="${cls(x.c.dist)}">${pct(x.c.dist,0)}</td><td class="${pcls(x.c.prob)}">${probTxt(x.c)}</td><td>${fmt(x.unit)}</td><td>${dshort(x.c.matDate)}</td><td>${x.mine?fmt(x.q,x.q<10?1:0):x.q}</td><td>${fmt(x.inv,0)}</td><td>${pct(inv?x.inv/inv*100:null,1)}</td><td>${fmt(x.inc,0)}</td></tr>`).join("")}
+${L.map(x=>`<tr class="r" tabindex="0" data-open="${esc(x.c.isin)}"><td class="l t"><b>${esc(x.c.issuer||"")}</b> <span class="num note">${esc(x.c.isin)}</span><br><span class="note">${esc(x.c.unds.join(", "))}</span></td><td class="hi">${pct(x.c.ytm)}</td><td>${pct(x.c.couponPa,1)}</td><td class="${cls(x.c.dist)}">${pct(x.c.dist,0)}</td><td class="${pcls(x.c.prob)}">${probTxt(x.c)}</td><td>${fmt(x.unit)}</td><td>${dshort(x.c.matDate)}</td><td>${x.mine?fmt(x.q,x.q<10?1:0):x.q}</td><td>${fmt(x.inv,0)}</td><td>${pct(inv?x.inv/inv*100:null,1)}</td><td>${fmt(x.inc,0)}</td></tr>`).join("")}
 <tr class="tot"><td class="l"><b>Totale</b></td><td class="hi">${pct(w(c=>c.ytm))}</td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>${fmt(inv,0)}</b></td><td>100%</td><td><b>${fmt(inc,0)}</b></td></tr></tbody></table></div>
 <div id="pf-ana" data-tag="${pfTag(L)}"></div>
 <div class="panel" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${expoHtml("Esposizione per settore",bySec,inv)}${expoHtml("Esposizione per emittente",byIss,inv)}${expoHtml("Esposizione per sottostante",byUnd,inv)}</div>
@@ -1786,7 +1789,7 @@ ${L.map(x=>`<tr class="r" data-open="${esc(x.c.isin)}"><td class="l t"><b>${esc(
 <p class="note">${mine?"Analisi indicativa dei certificati aggiunti":"Selezione automatica e indicativa sui dati del radar"}: non è una raccomandazione d'investimento. Verifica sempre KID, term sheet e rischio emittente.</p>`;
   window._PF=L;window._PFX={mine,inv,inc,yld:w(c=>c.ytm),prob:w(c=>c.prob),allP,minD,M,byIss,bySec,byUnd};clearTimeout(renderPf._t);renderPf._t=setTimeout(()=>analyzePf(L,pfTag(L)),60);
 }
-function openPf(){$("#pf").hidden=false;document.body.style.overflow="hidden";renderPf();$("#pfbody").scrollTop=0}
+function openPf(){if(!history.state?.rc)try{history.pushState({rc:1},"",location.href)}catch(e){}$("#pf").hidden=false;document.body.style.overflow="hidden";renderPf();$("#pfbody").scrollTop=0}
 function printPf(){const th=ls.get("rc-theme","auto");applyTheme("light");const back=()=>{applyTheme(th);removeEventListener("afterprint",back)};addEventListener("afterprint",back);
   // l'analisi globale arriva dopo un attimo: si stampa quando è pronta
   setTimeout(()=>{window.print();setTimeout(back,1500)},$("#pf-ana")?.textContent.includes("Calcolo")?900:50)}
@@ -2391,7 +2394,7 @@ async function openCmp(){
   const R=[["Emittente",c=>esc(c.issuer)],["Sottostanti",c=>esc(c.unds.join(", "))],["Categoria",c=>esc(c.cat)],["Prob. tenuta",c=>`<span class="${pcls(c.prob)}">${probTxt(c)}</span>`,c=>c.prob,1],["Dist. barriera peggiore",c=>`<span class="${cls(c.dist)}">${pct(c.dist)}</span>`,c=>c.dist,1],["Dist. trigger",c=>pct(c.trigDist),c=>c.trigDist,1],["Barriera / trigger",c=>`${pct(c.barrierPct,0)} / ${pct(c.triggerPct,0)}`],["Cedola p.a.",c=>pct(c.couponPa,2)+" "+freqTxt(c.freq),c=>c.couponPa,1],["Memoria",c=>c.memory?"Sì":"No"],["Richiamo",c=>esc(c.callable||"—")],["Denaro / lettera",c=>`${fmt(c.bid)} / ${fmt(c.ask)}`],["Prezzo %",c=>pct(c.pricePct,2)],["Spread",c=>pct(c.spread,2),c=>c.spread,-1],["Rend. a scadenza",c=>pct(c.ytm),c=>c.ytmHigh?null:c.ytm,1],["Rend. a richiamo",c=>pct(c.ytc)],["Vol peggiore",c=>pct(c.wvol,0),c=>c.wvol,-1],["Prossima cedola",c=>dshort(c.couponDate)],["Prossimo richiamo",c=>c.call?`<span class="${c.call.lvl==="alto"?"neg":"ca"}">${dshort(c.callDate)} · ${fmt(c.call.p*100,0)}%</span>`:dshort(c.callDate)],["Se richiamato, in tutto",c=>c.call?pct(c.call.tot):"—"],["Scadenza",c=>dshort(c.matDate)],["Punteggio",c=>c.score,c=>c.score,1]];
   $("#cmpbody").innerHTML=`<div class="dhead"><b>Confronto</b><button data-close aria-label="Chiudi">✕</button></div><p class="note" style="margin:0">In verde il valore più favorevole di ogni riga secondo il criterio numerico (non un giudizio complessivo).</p><div class="tbl-wrap" style="overflow:auto"><table class="cmp-table"><thead><tr><th></th>${cs.map(c=>`<th><button class="isin" data-open="${esc(c.isin)}">${esc(c.isin)}</button></th>`).join("")}</tr></thead><tbody>${R.map(([l,f,v,dir])=>{const vals=v?cs.map(c=>v(c)):[];const ok=vals.filter(x=>x!=null);const best=ok.length>1&&new Set(ok).size>1?(dir>0?Math.max(...ok):Math.min(...ok)):null;
     return `<tr><td>${l}</td>${cs.map((c,i)=>`<td${best!=null&&vals[i]===best?' class="best" title="Valore più favorevole della riga"':""}>${f(c)}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`;
-  $("#cmp").hidden=false;document.body.style.overflow="hidden";
+  if(!history.state?.rc)try{history.pushState({rc:1},"",location.href)}catch(e){}$("#cmp").hidden=false;document.body.style.overflow="hidden";
 }
 
 /* ---------- cursori con istogramma (valori numerici) ---------- */
@@ -2463,7 +2466,7 @@ function renderQuick(){
     return `<div><div class="qlab">${esc(lab)}</div><div class="qopts">${opts.map(v=>`<button class="${v===null||v===""||SELF.includes(k)?"txt":""}" data-q="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${v===cur}">${v===null||v===""?"Qualsiasi":esc(f(v))}</button>`).join("")}</div></div>`}).join("")+
     `<div><div class="qlab">Caratteristiche</div><div class="qopts">${QT.map(([k,t])=>`<button class="txt" data-qt="${k}" aria-pressed="${!!state.f[k]}">${esc(t)}</button>`).join("")}</div></div>`;
 }
-function fsumText(n){const R=`${ROWS.length.toLocaleString("it-IT")} risultati`;if(!n)return R+" · nessun filtro";const P=[];
+function fsumText(n){const R=`${ROWS.length.toLocaleString("it-IT")} ${ROWS.length===1?"risultato":"risultati"}`;if(!n)return R+" · nessun filtro";const P=[];
   if(state.f.y!=null)P.push(`rend ≥${fmt(state.f.y,0)}%`);if(state.f.b!=null)P.push(`dist ≥${fmt(state.f.b,0)}%`);if(state.f.prob!=null)P.push(`prob ≥${fmt(state.f.prob,0)}%`);if(state.f.sp!=null)P.push(`spread ≤${fmt(state.f.sp,state.f.sp%1?1:0)}%`);
   if(state.f.cmin!=null)P.push(`cedola ≥${fmt(state.f.cmin,state.f.cmin%1?1:0)}%`);
   if(state.f.acall)P.push(state.f.acall==="no"||state.f.acall==="far"||state.f.acall==="near"?ACALL[state.f.acall].toLowerCase():`autocall ≤${ACALL[state.f.acall].replace("entro ","")}`);
@@ -2612,7 +2615,7 @@ function suggest(){
     const li=(s,i)=>`<li role="option" id="sg${i}" data-i="${i}"><span class="v">${s.kind==="recente"?"🕘 ":""}${esc(s.label)}</span><span class="k">${esc(s.kind)}</span></li>`;
     ul.innerHTML=(H.length?`<li class="sg-h">Ricerche recenti</li>`+SG.slice(0,H.length).map((s,i)=>li(s,i)).join(""):"")+`<li class="sg-h">Prova a cercare (anche come parli)</li>`+SG.slice(H.length).map((s,i)=>li(s,i+H.length)).join("");
     ul.hidden=false;return}
-  if(!INDEX||!last||/\s$/.test(raw)){ul.hidden=true;SG=[];return}
+  if(!INDEX||!last||/\s$/.test(raw)||/^\d|%$|^(anni|anno|mesi|mese|barriera|cedola|memoria|distanza|entro|oltre|sotto|sopra|pari)$/i.test(last)){ul.hidden=true;SG=[];return}
   const out=[];const up=raw.trim().toUpperCase();
   if(/^[A-Z]{2}\d?[A-Z0-9]*$/.test(up)&&up.length>=3&&CC.has(up.slice(0,2)))for(const c of CERTS){if(c.isin.startsWith(up)){out.push({label:c.isin,kind:"ISIN · "+(c.issuer||""),rep:c.isin,whole:true});if(out.length>=8)break}}
   if(out.length<8){
@@ -2765,7 +2768,7 @@ $("#cmp").addEventListener("click",e=>{if(e.target.id==="cmp")closeDrawers()});
 $("#pf").addEventListener("click",e=>{if(e.target.id==="pf")closeDrawers()});
 $("#b-pf").addEventListener("click",openPf);
 $("#cmpgo").addEventListener("click",openCmp);$("#cmpclr").addEventListener("click",()=>{CMP.clear();renderCmpBar();render(false)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawers();openSheet(false);return}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawers();openSheet(false);return}if(e.key==="Enter"&&e.target.matches?.("[data-open][tabindex]")){e.preventDefault();openDetail(e.target.dataset.open);return}
   if($("#drawer").hidden||e.altKey||e.ctrlKey||e.metaKey||e.target.closest("input,select,textarea"))return;
   const tb=e.target.closest("[data-dtab]");
   if(tb&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){const all=[...tb.parentNode.querySelectorAll("[data-dtab]")],n=all[(all.indexOf(tb)+(e.key==="ArrowRight"?1:-1)+all.length)%all.length];n.click();n.focus();e.preventDefault();return}
