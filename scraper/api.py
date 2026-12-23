@@ -110,6 +110,33 @@ HIST_DAYS = 250
 # prima data in cui il radar ha visto ogni ISIN: "nuove emissioni" = comparsi da poco, dopo l'avvio dell'archivio
 FIRST = ROOT / "history" / "_first_seen.json"
 
+def add_similar(groups):
+    """Per ogni scheda, fino a 6 certificati sugli stessi sottostanti (stessa cesta prima, poi almeno uno in comune):
+    link diretti tra le schede, così i motori di ricerca le trovano tutte e chi legge confronta. Ordine neutro (scadenza vicina)."""
+    allc = [e["certificate"] for items in groups.values() for e in items.values()]
+    live = [c for c in allc if not c.get("expired") and c.get("underlyings")]
+    by_und = {}
+    for c in live:
+        for u in c["underlyings"]:
+            by_und.setdefault(u, []).append(c)
+    def key(c):
+        m = c.get("maturity") or "9999"
+        return (0 if (c.get("bid") or c.get("ask")) else 1, m, c["isin"])
+    for items in groups.values():
+        for isin, e in items.items():
+            c = e["certificate"]; us = c.get("underlyings") or []
+            if not us:
+                continue
+            same = frozenset(us); pool = {}
+            for u in us:
+                for o in by_und.get(u, ()):
+                    if o["isin"] != isin:
+                        pool[o["isin"]] = o
+            ranked = sorted(pool.values(), key=lambda o: (0 if frozenset(o["underlyings"]) == same else 1, key(o)))[:6]
+            e["similar"] = [[o["isin"], o.get("type") or o.get("category") or "Certificato", o.get("issuer") or "",
+                             o.get("couponPa"), o.get("barrierPct"), (o.get("maturity") or "")[:10]] for o in ranked]
+
+
 # colonne del file leggero per la lista del sito (docs/data/list.json): il dettaglio è in api/v1/isin/<gruppo>.json
 LIST_COLS = ["isin", "issuer", "platform", "type", "typeMarket", "category", "underlyings", "worstName", "distBarrier", "distAt",
              "barrierPct", "barrierType", "triggerPct", "autocallPct", "couponPa", "freq", "memory", "callable",
@@ -295,6 +322,7 @@ def main():
                 c["chg1d"] = round((m1 / m0 - 1) * 100, 2) if m0 else None
             groups.setdefault(isin_bucket(c["isin"]), {})[c["isin"]] = {"certificate": c, "history": hist}
     dump(FIRST, dict(sorted(first.items())))
+    add_similar(groups)
     for g, items in groups.items():
         dump(OUT / "isin" / f"{g}.json", {"version": 2, "updatedAt": updated, "disclaimer": DISCLAIMER, "certificates": items})
     # file leggero per la lista del sito: colonne + righe (niente chiavi ripetute)

@@ -62,7 +62,7 @@ function spark(hist) {
 <p class="note">Prezzo medio tra denaro e lettera, ${pts.length} rilevazioni dal ${day(pts[0][0])} al ${day(pts.at(-1)[0])}: minimo ${num(lo)}, massimo ${num(hi)}, ultimo ${num(pts.at(-1)[1])}.</p></div>`;
 }
 
-function certPage(isin, c, hist, hubs) {
+function certPage(isin, c, hist, hubs, sim) {
   const unds = c.underlyings || [];
   const undTxt = unds.length > 3 ? unds.slice(0, 3).join(", ") + ` e altri ${unds.length - 3}` : unds.join(", ") || "sottostanti non indicati";
   const type = c.type || c.category || "Certificato";
@@ -135,8 +135,9 @@ function certPage(isin, c, hist, hubs) {
 ${unds.length ? `<h2>Sottostanti</h2><div class="tw"><table><thead><tr><th>Sottostante</th><th class="r">Strike</th><th class="r">Distanza barriera</th><th class="r">Volatilità 1 anno</th></tr></thead><tbody>${undRows}</tbody></table></div>` : ""}
 ${spark(hist)}
 ${qa.length ? `<h2>Domande frequenti su ${esc(isin)}</h2>${qa.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}` : ""}
-${links.length ? `<h2>Certificati simili</h2><ul class="tags">${links.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
-<p class="note">Fonte: ${esc(c.source || "fonti pubbliche")}${c.priceSource ? `; prezzi: ${esc(c.priceSource)}` : ""}. Le informazioni possono essere incomplete o non aggiornate: verificare sempre KID e term sheet.</p>
+${sim?.length ? `<h2>Altri certificati sugli stessi sottostanti</h2><div class="tw"><table><thead><tr><th>ISIN</th><th>Tipologia</th><th class="r">Cedola annua</th><th class="r">Barriera</th><th class="r">Scadenza</th></tr></thead><tbody>${sim.map(([i, t, e, cp, b, m]) => `<tr><td><a href="/certificato/${esc(i)}">${esc(i)}</a> <span class="note">${esc(e)}</span></td><td>${esc(t)}</td><td class="r">${cp ? pct(cp) : "–"}</td><td class="r">${b ? pct(b, 0) : "–"}</td><td class="r">${esc(day(m) || "–")}</td></tr>`).join("")}</tbody></table></div><p class="note">Prima quelli con gli stessi sottostanti, poi in ordine di scadenza: non è una classifica né un suggerimento.</p>` : ""}
+${links.length ? `<h2>Raccolte collegate</h2><ul class="tags">${links.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
+<p class="note">Fonte: ${esc(!c.source ? "fonti pubbliche" : /^[a-z0-9_]+$/.test(c.source) ? `sito dell'emittente ${c.issuer || ""}`.trim() : c.source)}${c.priceSource ? `; prezzi: ${esc(c.priceSource)}` : ""}. Le informazioni possono essere incomplete o non aggiornate: verificare sempre KID e term sheet.</p>
 <p class="warn"><b>Non è una raccomandazione.</b> Questa scheda descrive il certificato con dati pubblici e calcoli automatici; non dice se è adatto a chi legge. I certificati sono strumenti complessi: si può perdere anche tutto il capitale investito. <a href="/note-legali">Avvertenze complete</a> · <a href="/metodologia">Come sono calcolati i dati</a> · <a href="/guida-certificati">Guida ai certificati</a></p>`;
   return page({ title, desc, canonical: url, body, ld });
 }
@@ -360,7 +361,7 @@ async function handle(request, env, ctx) {
     const [g, hubs] = await Promise.all([asset(env, `/api/v1/isin/${bucket(isin)}.json`), asset(env, "/certificati/hubs.json").catch(() => null)]);
     const e = g?.certificates?.[isin];
     if (!e) return notFound(isin);
-    return new Response(certPage(isin, e.certificate, e.history, hubs), {
+    return new Response(certPage(isin, e.certificate, e.history, hubs, e.similar), {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=1800" },
     });
 }
