@@ -35,7 +35,7 @@ MESI = "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre otto
 MESE = f"{MESI[TODAY.month - 1]} {TODAY.year}"
 OGGI = TODAY.strftime("%d/%m/%Y")
 # Avvertenza mostrata in ogni raccolta: gli elenchi sono ordinamenti meccanici, non consigli.
-WARN = ('<p class="warn"><b>Non è una raccomandazione.</b> Questo elenco è ordinato in modo automatico secondo il criterio indicato e non tiene conto '
+WARN = ('<p class="warn" id="avvertenze"><b>Non è una raccomandazione.</b> Questo elenco è ordinato in modo automatico secondo il criterio indicato e non tiene conto '
         "della situazione di chi legge. I certificati sono strumenti complessi: si può perdere anche tutto il capitale investito. Prima di ogni decisione "
         'leggere KID e documentazione dell\'emittente. <a href="/note-legali">Avvertenze complete</a> · <a href="/metodologia">Come sono calcolati i dati</a></p>')
 MIN_UND = 3  # raccolta per sottostante solo con almeno 3 certificati
@@ -160,7 +160,12 @@ def cut(t, n):
     return t if len(t) <= n else t[:n - 1].rsplit(" ", 1)[0].rstrip(",;:·-") + "…"
 
 
+SHORTWARN = '<p class="note">Ordine automatico secondo il criterio indicato: non è una raccomandazione. <a href="#avvertenze">Avvertenze</a></p>'
+
+
 def page(title, desc, canonical, body, ld=None):
+    # avvertenza completa sempre in fondo al contenuto, ben visibile prima del piè di pagina
+    body = body.replace(WARN, "").replace(SHORTWARN, SHORTWARN) + WARN
     # Google aggiunge già il nome del sito: il suffisso resta solo se il titolo è corto
     if len(title) > 65 and title.endswith(" | Radar Certificati"):
         title = title[: -len(" | Radar Certificati")]
@@ -284,7 +289,7 @@ def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", o
     q = crumb or ""
     body = (f'<p class="crumbs"><a href="/">Radar Certificati</a> › <a href="/certificati/">Raccolte</a> › {esc(h1)}</p>'
             f'<h1>{esc(h1)}</h1><p class="sub">Aggiornato il {OGGI} · dati di mercato due volte al giorno</p>'
-            + (f'<p class="lead">{intro}</p>' if intro else "") + f'<p class="lead">{stats(certs, what)}</p>' + WARN
+            + (f'<p class="lead">{intro}</p>' if intro else "") + f'<p class="lead">{stats(certs, what)}</p>' + SHORTWARN
             + (f'<div class="btns"><a class="btn primary" href="{esc(radar or "/#q=" + q)}">Filtra e confronta tutti nel radar</a></div>' if q or radar else "")
             + f"<h2>Certificati {esc(what)} {order}</h2>" + table(certs, col) + extra
             + "<h2>Domande frequenti</h2>" + "".join(f"<details open><summary>{esc(a)}</summary><p>{esc(b)}</p></details>" for a, b in qs)
