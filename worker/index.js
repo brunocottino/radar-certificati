@@ -224,102 +224,197 @@ async function clockTick(env, when) {
 }
 
 /* ---------- contatore delle visite (Durable Object "Visite", SQLite) ----------
-   Conta le pagine viste dalle persone, i visitatori unici del giorno (impronta anonima: hash di IP + browser + giorno, mai salvati in chiaro),
-   da dove arrivano (Google, Bing, ChatGPT…), paese, telefono o computer, e a parte i passaggi dei robot dei motori e delle IA.
-   Niente cookie. La pagina con i numeri è /visite-2onz6a5vtf (noindex): solo per il proprietario. */
+   Una PERSONA si conta solo quando la pagina si apre davvero in un browser: il worker aggiunge a ogni pagina un piccolo script che,
+   dopo un secondo con la pagina visibile, manda un segnale a /api/v. I robot che leggono solo l'HTML (anche quelli travestiti da browser)
+   non lo mandano; i browser automatici (navigator.webdriver) e le connessioni da data center (Amazon, Google Cloud, Azure…) vanno tra i robot.
+   Visitatori unici del giorno: impronta anonima (hash di IP + browser + giorno), mai salvata in chiaro e cancellata il giorno dopo.
+   Le richieste dei robot dichiarati (Googlebot, Bingbot, ChatGPT…) si contano a parte. Niente cookie.
+   La pagina con i numeri è /visite-2onz6a5vtf (noindex): solo per il proprietario. */
 import { DurableObject } from "cloudflare:workers";
 const VISITE_PATH = "/visite-2onz6a5vtf";
-const BOT_NAMES = [["Googlebot", /googlebot|google-inspectiontool|googleother/i], ["Bingbot", /bingbot|bingpreview/i],
-  ["ChatGPT", /gptbot|chatgpt-user|oai-searchbot/i], ["Claude", /claudebot|claude-user|claude-searchbot/i], ["Perplexity", /perplexity/i],
-  ["Applebot", /applebot/i], ["DuckDuckGo", /duckduckbot|duckassist/i], ["Yandex", /yandex/i], ["Meta", /meta-external|facebookexternalhit/i]];
-const IS_BOT = /bot|crawl|spider|slurp|preview|lighthouse|headless|curl|wget|python|httpclient|axios|node-fetch|go-http|java\/|scrapy|monitor|uptime|check|facebookexternalhit|whatsapp|telegram/i;
+const BOT_NAMES = [["Googlebot", /googlebot|google-inspectiontool|googleother|adsbot-google|storebot-google/i], ["Bingbot", /bingbot|bingpreview|msnbot/i],
+  ["ChatGPT", /gptbot|chatgpt-user|oai-searchbot/i], ["Claude", /claudebot|claude-user|claude-searchbot|anthropic/i], ["Perplexity", /perplexity/i],
+  ["Applebot", /applebot/i], ["DuckDuckGo", /duckduckbot|duckassist/i], ["Yandex", /yandex/i], ["Meta", /meta-external|facebookexternalhit|facebookbot/i],
+  ["Altri motori e SEO", /ahrefs|semrush|mj12|dotbot|petalbot|seznam|qwant|ecosia|bytespider|amazonbot|ccbot|mistral|cohere|you\.com|diffbot|timpibot|imagesift/i]];
+const IS_BOT = /bot|crawl|spider|slurp|preview|lighthouse|headless|phantom|puppeteer|playwright|selenium|curl|wget|python|httpclient|axios|node-fetch|undici|go-http|java\/|okhttp|scrapy|monitor|uptime|check|whatsapp|telegram|discord|slack/i;
+const DATACENTER = /amazon|aws|google llc|google cloud|microsoft|azure|digitalocean|ovh|hetzner|linode|akamai|alibaba|tencent|huawei cloud|oracle|vultr|contabo|leaseweb|choopa|m247|scaleway|cloudflare|fastly|datacamp|hostinger|ionos|zenlayer|psychz|quadranet|colocrossing|g-core|byteplus|bytedance/i;
 const romeDay = (d = new Date()) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(d);
+const romeTime = (d = new Date()) => new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" }).format(d);
+const romeHour = (d = new Date()) => +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", hourCycle: "h23" }).format(d);
 function refSource(ref, host) {
   if (!ref) return "Diretto (link salvato, app, email)";
   let h; try { h = new URL(ref).hostname.replace(/^www\./, ""); } catch { return "Altro"; }
   if (h === host || h.endsWith("radarcertificati.com") || h.endsWith(".workers.dev")) return null;  // navigazione interna: non è una fonte
-  if (/(^|\.)google\./.test(h)) return "Google"; if (/bing\.com$/.test(h)) return "Bing"; if (/chatgpt\.com$|openai\.com$/.test(h)) return "ChatGPT";
+  if (/(^|\.)google\./.test(h) || h === "android-app") return "Google"; if (/bing\.com$/.test(h)) return "Bing"; if (/chatgpt\.com$|openai\.com$/.test(h)) return "ChatGPT";
   if (/perplexity\.ai$/.test(h)) return "Perplexity"; if (/claude\.ai$/.test(h)) return "Claude"; if (/duckduckgo\.com$/.test(h)) return "DuckDuckGo";
+  if (/copilot\.microsoft\.com$/.test(h)) return "Copilot"; if (/gemini\.google\.com$/.test(h)) return "Gemini";
   if (/facebook\.com$|fb\.me$|instagram\.com$/.test(h)) return "Facebook / Instagram"; if (/linkedin\.com$|lnkd\.in$/.test(h)) return "LinkedIn";
   if (/t\.co$|twitter\.com$|x\.com$/.test(h)) return "X (Twitter)"; if (/whatsapp|wa\.me/.test(h)) return "WhatsApp"; if (/yahoo\./.test(h)) return "Yahoo";
+  if (/ecosia|qwant|libero|virgilio/.test(h)) return h.split(".").slice(-2, -1)[0].replace(/^./, c => c.toUpperCase());
   return h;
 }
 const pageGroup = p => p === "/" || p === "/index.html" ? "Radar (home)" : p.startsWith("/certificato/") ? "Schede certificato"
-  : p.startsWith("/statistiche") ? "Statistiche" : p.startsWith("/certificati/") ? (p === "/certificati/" ? "Indice raccolte" : "Raccolte")
-  : p.replace(/\.html$/, "");
+  : p.startsWith("/statistiche") ? "Statistiche" : p.startsWith("/certificati/") ? (p === "/certificati/" || p === "/certificati/index.html" ? "Indice raccolte" : "Raccolte")
+  : p.startsWith("/guida") ? "Guida" : p.replace(/\.html$/, "");
 async function sha(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0, 10).map(x => x.toString(16).padStart(2, "0")).join(""); }
-async function countVisit(request, env, u) {
+const stubOf = env => env.VISITE.get(env.VISITE.idFromName("sito"));
+// richiesta di una pagina HTML: si contano solo i robot (dichiarati e no); le persone arrivano dal segnale /api/v
+async function countRequest(request, env, u) {
   if (!env.VISITE) return;
   const ua = request.headers.get("user-agent") || "", day = romeDay();
-  const stub = env.VISITE.get(env.VISITE.idFromName("sito"));
   const bot = BOT_NAMES.find(([, r]) => r.test(ua));
-  if (bot || IS_BOT.test(ua) || !ua) {
-    if (bot) await stub.add(day, [["bot", bot[0]], ["botpage", pageGroup(u.pathname)]], null);
-    return;
-  }
-  const items = [["tot", "pagine"], ["page", pageGroup(u.pathname)], ["path", u.pathname.slice(0, 120)],
-    ["country", request.cf?.country || "?"], ["dev", /mobile|android|iphone|ipad/i.test(ua) ? "Telefono / tablet" : "Computer"]];
-  const src = refSource(request.headers.get("referer"), u.hostname);
-  if (src) items.push(["ref", src]);
-  const h = await sha(`${request.headers.get("cf-connecting-ip") || ""}|${ua}|${day}|radar`);
-  await stub.add(day, items, h);
+  const items = [["req", "pagine"]];
+  if (bot) items.push(["bot", bot[0]], ["botpage", pageGroup(u.pathname)]);
+  await stubOf(env).add(day, items, null, null);
 }
+// segnale dal browser: è una persona (salvo data center e browser automatici)
+async function countBeacon(request, env) {
+  if (!env.VISITE) return new Response(null, { status: 204 });
+  let d = {}; try { d = await request.json(); } catch {}
+  const ua = request.headers.get("user-agent") || "", cf = request.cf || {}, day = romeDay();
+  const path = String(d.p || "/").slice(0, 120).replace(/[?#].*$/, "");
+  const site = new URL(request.url).hostname;
+  if (!ua || IS_BOT.test(ua) || BOT_NAMES.some(([, r]) => r.test(ua)) || d.wd || DATACENTER.test(cf.asOrganization || "")) {
+    await stubOf(env).add(day, [["auto", cf.asOrganization ? String(cf.asOrganization).slice(0, 40) : "sconosciuto"]], null, null);
+    return new Response(null, { status: 204 });
+  }
+  const dev = /ipad|tablet/i.test(ua) ? "Tablet" : /mobile|android|iphone/i.test(ua) ? "Telefono" : "Computer";
+  const src = refSource(d.r || "", site);
+  const country = cf.country || "?";
+  const items = [["tot", "pagine"], ["page", pageGroup(path)], ["path", path], ["hour", String(romeHour()).padStart(2, "0")]];
+  const h = await sha(`${request.headers.get("cf-connecting-ip") || ""}|${ua}|${day}|radar`);
+  const first = { country, dev, src: src || null, city: cf.country === "IT" && cf.city ? String(cf.city).slice(0, 40) : null };
+  await stubOf(env).add(day, items, h, { t: Date.now(), path, src: src || "", country, dev, city: first.city || "" }, first);
+  return new Response(null, { status: 204 });
+}
+// script aggiunto a ogni pagina: un solo segnale per pagina aperta, dopo 1 secondo visibile
+const BEACON = `<script>(()=>{try{if(navigator.webdriver||localStorage.getItem("rc-noc"))return;let s=0;const go=()=>{if(s||document.visibilityState!=="visible")return;s=1;
+const b=JSON.stringify({p:location.pathname,r:document.referrer,wd:!!navigator.webdriver});
+navigator.sendBeacon?navigator.sendBeacon("/api/v",new Blob([b],{type:"application/json"})):fetch("/api/v",{method:"POST",body:b,keepalive:true})};
+const t=()=>setTimeout(go,1000);document.visibilityState==="visible"?t():document.addEventListener("visibilitychange",t,{once:true})}catch(e){}})()</script>`;
 export class Visite extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS hits(day TEXT, kind TEXT, key TEXT, n INTEGER, PRIMARY KEY(day, kind, key))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS uv(day TEXT, h TEXT, PRIMARY KEY(day, h))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS recent(id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, path TEXT, src TEXT, country TEXT, dev TEXT, city TEXT)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT)");
+    // versione 2 del conteggio: i numeri «persone» dei primi giorni erano gonfiati dai robot travestiti, si ripartono da zero
+    if (!this.sql.exec("SELECT v FROM meta WHERE k='v2'").toArray().length) {
+      this.sql.exec("DELETE FROM hits WHERE kind IN ('tot','page','path','country','dev','ref')");
+      this.sql.exec("DELETE FROM uv");
+      this.sql.exec("INSERT INTO meta VALUES('v2', ?)", new Date().toISOString());
+    }
   }
-  add(day, items, h) {
-    if (Math.random() < 0.02) this.sql.exec("DELETE FROM uv WHERE day < ?", day);  // pulizia delle impronte dei giorni passati
-    for (const [k, v] of items) this.sql.exec("INSERT INTO hits VALUES(?,?,?,1) ON CONFLICT(day,kind,key) DO UPDATE SET n=n+1", day, k, v);
-    // visitatore nuovo del giorno: l'impronta non c'era ancora
-    if (h && this.sql.exec("INSERT OR IGNORE INTO uv VALUES(?,?)", day, h).rowsWritten)
-      this.sql.exec("INSERT INTO hits VALUES(?,?,?,1) ON CONFLICT(day,kind,key) DO UPDATE SET n=n+1", day, "tot", "visitatori");
+  inc(day, k, v) { this.sql.exec("INSERT INTO hits VALUES(?,?,?,1) ON CONFLICT(day,kind,key) DO UPDATE SET n=n+1", day, k, v); }
+  add(day, items, h, rec, first) {
+    if (Math.random() < 0.02) {
+      this.sql.exec("DELETE FROM uv WHERE day < ?", day);  // pulizia delle impronte dei giorni passati
+      this.sql.exec("DELETE FROM recent WHERE id < (SELECT MAX(id) - 300 FROM recent)");
+    }
+    for (const [k, v] of items) this.inc(day, k, v);
+    // visitatore nuovo del giorno: l'impronta non c'era ancora → paese, dispositivo e fonte si contano una volta per persona
+    if (h && this.sql.exec("INSERT OR IGNORE INTO uv VALUES(?,?)", day, h).rowsWritten) {
+      this.inc(day, "tot", "visitatori");
+      if (first) { this.inc(day, "country", first.country); this.inc(day, "dev", first.dev); if (first.src) this.inc(day, "ref", first.src); if (first.city) this.inc(day, "city", first.city); }
+    } else if (first?.src && first.src !== "Diretto (link salvato, app, email)") this.inc(day, "ref", first.src);
+    if (rec) this.sql.exec("INSERT INTO recent(t,path,src,country,dev,city) VALUES(?,?,?,?,?,?)", rec.t, rec.path, rec.src, rec.country, rec.dev, rec.city);
   }
   report(from) {
-    const rows = this.sql.exec("SELECT day, kind, key, n FROM hits WHERE day >= ? ORDER BY day", from).toArray();
-    this.sql.exec("DELETE FROM uv WHERE day < ?", romeDay());  // le impronte servono solo per il giorno: dal giorno dopo si cancellano
-    return rows;
+    return { rows: this.sql.exec("SELECT day, kind, key, n FROM hits WHERE day >= ? ORDER BY day", from).toArray(),
+      recent: this.sql.exec("SELECT t, path, src, country, dev, city FROM recent ORDER BY id DESC LIMIT 40").toArray(),
+      since: this.sql.exec("SELECT v FROM meta WHERE k='v2'").toArray()[0]?.v || null };
   }
 }
-async function visitePage(env) {
+async function visitePage(env, u) {
   const H = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" };
   if (!env.VISITE) return new Response("Contatore non attivo", { status: 503, headers: H });
-  const today = romeDay(), from = romeDay(new Date(Date.now() - 90 * 864e5)), from30 = romeDay(new Date(Date.now() - 30 * 864e5));
-  const rows = await env.VISITE.get(env.VISITE.idFromName("sito")).report(from);
-  const days = {}, sum = (kind, since) => { const o = {}; for (const r of rows) if (r.kind === kind && r.day >= since) o[r.key] = (o[r.key] || 0) + r.n; return Object.entries(o).sort((a, b) => b[1] - a[1]); };
-  for (const r of rows) if (r.kind === "tot") (days[r.day] ||= { pagine: 0, visitatori: 0 })[r.key] = r.n;
-  const botDay = {}; for (const r of rows) if (r.kind === "bot") (botDay[r.day] ||= {})[r.key] = r.n;
-  const t = days[today] || { pagine: 0, visitatori: 0 }, tot = k => Object.entries(days).filter(([d]) => d >= from30).reduce((a, [, v]) => a + (v[k] || 0), 0);
+  const span = [1, 7, 30, 90].includes(+u.searchParams.get("g")) ? +u.searchParams.get("g") : 30;
+  const today = romeDay(), from = romeDay(new Date(Date.now() - 90 * 864e5)), fromN = romeDay(new Date(Date.now() - (span - 1) * 864e5));
+  const { rows, recent, since } = await stubOf(env).report(from);
   const it = n => (n || 0).toLocaleString("it-IT");
-  const tbl = (title, list, k = 15, col = "Visite") => `<h2>${title}</h2>` + (list.length ? `<div class="tw"><table><thead><tr><th></th><th class="r">${col}</th></tr></thead><tbody>${list.slice(0, k).map(([a, b]) => `<tr><td>${esc(a)}</td><td class="r">${it(b)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">Ancora nessun dato.</p>`);
-  const dl = Object.keys(days).sort().reverse().slice(0, 30), mx = Math.max(1, ...dl.map(d => days[d].visitatori || 0));
-  const bots = BOT_NAMES.map(b => b[0]).filter(b => Object.values(botDay).some(v => v[b]));
-  const body = `<p class="crumbs">Pagina privata · non compare su Google</p><h1>Visite al sito</h1>
-<p class="sub">Aggiornata a ogni apertura · giorni secondo l'ora di Roma · conteggio senza cookie, persone (i robot sono a parte)</p>
-<div class="card"><dl class="kv"><div><dt>Visitatori oggi</dt><dd>${it(t.visitatori)}</dd></div><div><dt>Pagine viste oggi</dt><dd>${it(t.pagine)}</dd></div>
-<div><dt>Visitatori ultimi 30 giorni</dt><dd>${it(tot("visitatori"))}</dd></div><div><dt>Pagine viste ultimi 30 giorni</dt><dd>${it(tot("pagine"))}</dd></div>
-<div><dt>Passaggi di Googlebot (30 g)</dt><dd>${it(sum("bot", from30).find(x => x[0] === "Googlebot")?.[1])}</dd></div></dl></div>
-<h2>Giorno per giorno</h2><div class="tw"><table class="st"><thead><tr><th>Giorno</th><th>Visitatori</th><th class="r">Pagine viste</th>${bots.map(b => `<th class="r">${b}</th>`).join("")}</tr></thead><tbody>
-${dl.map(d => `<tr><td>${d.slice(8)}/${d.slice(5, 7)}</td><td class="bw"><span class="bar" style="width:${Math.max(2, Math.round((days[d].visitatori || 0) / mx * 100))}%"></span><b>${it(days[d].visitatori)}</b></td><td class="r">${it(days[d].pagine)}</td>${bots.map(b => `<td class="r">${it(botDay[d]?.[b])}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="3">Ancora nessun dato: il conteggio parte da oggi.</td></tr>`}
-</tbody></table></div><p class="note">Le colonne a destra sono i passaggi dei robot di motori e IA: se Googlebot passa, Google sta leggendo il sito.</p>
-${tbl("Da dove arrivano (30 giorni)", sum("ref", from30))}${tbl("Sezioni più viste (30 giorni)", sum("page", from30))}${tbl("Pagine più viste (30 giorni)", sum("path", from30), 25)}
-${tbl("Paesi (30 giorni)", sum("country", from30).map(([c, n]) => { try { return [new Intl.DisplayNames(["it"], { type: "region" }).of(c) || c, n]; } catch { return [c, n]; } }), 10)}${tbl("Dispositivi (30 giorni)", sum("dev", from30), 5)}${tbl("Cosa leggono i robot (30 giorni)", sum("botpage", from30), 10, "Passaggi")}
-<p class="note">Per i numeri ufficiali di Google (ricerche, posizioni, clic) serve Google Search Console. Cloudflare mostra altre statistiche nel pannello: Analytics &amp; Logs → Web Analytics.</p>`;
+  const country = c => { try { return new Intl.DisplayNames(["it"], { type: "region" }).of(c) || c; } catch { return c; } };
+  const sum = (kind, a = fromN) => { const o = {}; for (const r of rows) if (r.kind === kind && r.day >= a) o[r.key] = (o[r.key] || 0) + r.n; return Object.entries(o).sort((x, y) => y[1] - x[1]); };
+  const days = {}; for (const r of rows) (days[r.day] ||= {})[r.kind + ":" + r.key] = r.n;
+  const g = (d, k) => days[d]?.[k] || 0;
+  const tot = (k, a = fromN) => Object.keys(days).filter(d => d >= a).reduce((s, d) => s + g(d, k), 0);
+  const yest = romeDay(new Date(Date.now() - 864e5));
+  const delta = (a, b) => !b ? "" : `<small class="${a >= b ? "up" : "dn"}">${a >= b ? "▲" : "▼"} ${Math.abs(Math.round((a / b - 1) * 100))}% su ieri</small>`;
+  const live = recent.filter(r => Date.now() - r.t < 5 * 60e3).length;
+  // grafico giorno per giorno (ultimi 30 giorni, anche a zero)
+  const dl = []; for (let i = 29; i >= 0; i--) dl.push(romeDay(new Date(Date.now() - i * 864e5)));
+  const mx = Math.max(1, ...dl.map(d => g(d, "tot:visitatori")));
+  const chart = `<div class="vchart">${dl.map(d => { const v = g(d, "tot:visitatori"), pv = g(d, "tot:pagine");
+    return `<div class="vc" title="${d.slice(8)}/${d.slice(5, 7)}: ${v} persone, ${pv} pagine"><span style="height:${Math.max(v ? 4 : 1, Math.round(v / mx * 100))}%"></span><i>${+d.slice(8)}</i></div>`; }).join("")}</div>`;
+  const hours = sum("hour", today), hmx = Math.max(1, ...hours.map(x => x[1])), hm = Object.fromEntries(hours);
+  const hchart = `<div class="vchart h">${Array.from({ length: 24 }, (_, h) => { const k = String(h).padStart(2, "0"), v = hm[k] || 0;
+    return `<div class="vc" title="ore ${k}: ${v} pagine"><span style="height:${Math.max(v ? 4 : 1, Math.round(v / hmx * 100))}%"></span><i>${h % 3 ? "" : h}</i></div>`; }).join("")}</div>`;
+  const bars = (title, list, k = 12, fmt = x => x) => { const t = list.reduce((s, x) => s + x[1], 0) || 1, m = Math.max(1, ...list.map(x => x[1]));
+    return `<section class="vbox"><h2>${title}</h2>${list.length ? list.slice(0, k).map(([a, b]) => `<div class="vrow"><span class="vl">${esc(fmt(a))}</span><span class="vb"><span style="width:${Math.max(2, Math.round(b / m * 100))}%"></span></span><b>${it(b)}</b><small>${Math.round(b / t * 100)}%</small></div>`).join("") : `<p class="note">Ancora nessun dato.</p>`}</section>`; };
+  const bots = BOT_NAMES.map(b => b[0]).filter(b => tot("bot:" + b, from) > 0);
+  const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? "ora" : m < 60 ? `${m} min fa` : romeTime(new Date(t)); };
+  const tabs = [[1, "Oggi"], [7, "7 giorni"], [30, "30 giorni"], [90, "90 giorni"]].map(([n, l]) => `<a href="?g=${n}" class="${n === span ? "on" : ""}">${l}</a>`).join("");
+  const body = `<style>
+.vk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.vk div{background:var(--surface,#f4f6fa);border:1px solid var(--line,#e3e6ee);border-radius:16px;padding:14px}
+.vk dt{font-size:.8rem;color:var(--muted,#5d6478)}.vk dd{margin:4px 0 0;font:700 1.9rem/1.1 Outfit,system-ui,sans-serif}.vk small{display:block;font-size:.75rem;margin-top:4px}.up{color:#1a7f37}.dn{color:#c2410c}
+.vlive{display:inline-flex;align-items:center;gap:6px;font-weight:600}.vlive:before{content:"";width:9px;height:9px;border-radius:50%;background:${live ? "#22c55e" : "#9ca3af"};box-shadow:0 0 0 4px ${live ? "#22c55e33" : "transparent"}}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}.vtabs a{padding:6px 14px;border-radius:999px;border:1px solid var(--line,#e3e6ee);text-decoration:none;color:inherit;font-size:.9rem}.vtabs a.on{background:#1240e0;color:#fff;border-color:#1240e0}
+.vchart{display:flex;align-items:flex-end;gap:3px;height:140px;padding:8px 0 18px;position:relative}.vchart .vc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.vchart .vc span{display:block;background:#1240e0;border-radius:5px 5px 2px 2px;min-height:1px}.vchart.h .vc span{background:#ff7a1a}.vchart i{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:.65rem;font-style:normal;color:var(--muted,#5d6478)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.vbox{background:var(--surface,#f4f6fa);border:1px solid var(--line,#e3e6ee);border-radius:16px;padding:12px 14px}.vbox h2{margin:0 0 8px;font-size:1rem}
+.vrow{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto 34px;gap:8px;align-items:center;font-size:.85rem;padding:3px 0}.vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb{background:#1240e01a;border-radius:99px;height:8px;overflow:hidden}.vb span{display:block;height:100%;background:#1240e0;border-radius:99px}.vrow small{color:var(--muted,#5d6478);text-align:right}
+.vwide{grid-column:1/-1}.vrec{width:100%;border-collapse:collapse;font-size:.85rem}.vrec td{padding:5px 6px;border-top:1px solid var(--line,#e3e6ee)}.vrec td:first-child{white-space:nowrap;color:var(--muted,#5d6478)}
+</style>
+<p class="crumbs">Pagina privata · non compare su Google · aggiornata a ogni apertura (<a href="">ricarica</a>)</p>
+<h1>Visite al sito</h1><script>try{localStorage.setItem("rc-noc","1")}catch(e){}</script>
+<p class="sub"><span class="vlive">${live ? `${live} ${live === 1 ? "pagina aperta" : "pagine aperte"} negli ultimi 5 minuti` : "Nessuno sul sito negli ultimi 5 minuti"}</span></p>
+<div class="vtabs">${tabs}</div>
+<dl class="vk">
+<div><dt>Persone oggi</dt><dd>${it(g(today, "tot:visitatori"))}</dd>${delta(g(today, "tot:visitatori"), g(yest, "tot:visitatori"))}</div>
+<div><dt>Pagine viste oggi</dt><dd>${it(g(today, "tot:pagine"))}</dd>${delta(g(today, "tot:pagine"), g(yest, "tot:pagine"))}</div>
+<div><dt>Persone · ${span === 1 ? "oggi" : span + " giorni"}</dt><dd>${it(tot("tot:visitatori"))}</dd><small>somma delle persone di ogni giorno</small></div>
+<div><dt>Pagine per persona</dt><dd>${(tot("tot:pagine") / Math.max(1, tot("tot:visitatori"))).toLocaleString("it-IT", { maximumFractionDigits: 1 })}</dd></div>
+<div><dt>Dall'Italia</dt><dd>${Math.round((sum("country").find(x => x[0] === "IT")?.[1] || 0) / Math.max(1, tot("tot:visitatori")) * 100)}%</dd></div>
+<div><dt>Googlebot · ${span === 1 ? "oggi" : span + " g"}</dt><dd>${it(tot("bot:Googlebot"))}</dd><small>pagine lette da Google</small></div>
+</dl>
+<section class="vbox"><h2>Persone al giorno · ultimi 30 giorni</h2>${chart}</section>
+<div class="vgrid" style="margin-top:12px">
+<section class="vbox"><h2>Oggi ora per ora (pagine viste)</h2>${hchart}</section>
+<section class="vbox vwide"><h2>Ultime visite</h2>${recent.length ? `<table class="vrec">${recent.slice(0, 15).map(r => `<tr><td>${ago(r.t)}</td><td>${esc(r.path)}</td><td>${esc(r.src || "")}</td><td>${esc(r.city || country(r.country))} · ${esc(r.dev)}</td></tr>`).join("")}</table>` : `<p class="note">Ancora nessuna visita registrata col nuovo conteggio.</p>`}</section>
+${bars("Da dove arrivano", sum("ref"))}
+${bars("Sezioni più viste", sum("page"))}
+${bars("Pagine più viste", sum("path"), 15)}
+${bars("Paesi", sum("country"), 10, country)}
+${bars("Città italiane", sum("city"), 10)}
+${bars("Dispositivi", sum("dev"), 4)}
+${bars("Robot dei motori e delle IA (pagine lette)", bots.map(b => [b, tot("bot:" + b)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), 12)}
+${bars("Cosa leggono i robot", sum("botpage"), 8)}
+${bars("Robot non dichiarati scartati (rete di provenienza)", sum("auto"), 8)}
+</div>
+<p class="note">Come si conta: una persona è un browser vero che apre la pagina e la tiene visibile almeno un secondo; ogni persona si conta una volta al giorno.
+Sono esclusi i robot (anche quelli che si fingono browser), i browser automatici e le connessioni da data center. Richieste totali di pagine, robot compresi:
+${it(tot("req:pagine"))} nel periodo. ${since ? `Nuovo conteggio attivo dal ${new Date(since).toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}: i numeri «persone» precedenti erano gonfiati dai robot e sono stati azzerati.` : ""}
+Le tue visite non si contano: aprendo questa pagina il tuo browser viene escluso (vale per ogni telefono o computer da cui la apri).
+Per ricerche, posizioni e clic su Google: <a href="https://search.google.com/search-console" rel="noopener">Google Search Console</a> · Bing: <a href="https://www.bing.com/webmasters" rel="noopener">Bing Webmaster Tools</a>.</p>`;
   return new Response(page({ title: "Visite al sito | Radar Certificati", desc: "Pagina privata", body, noindex: true }), { headers: H });
 }
 
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(clockTick(env, new Date(event.scheduledTime))); },
   async fetch(request, env, ctx) {
-    const r = await handle(request, env, ctx);
+    const u = new URL(request.url);
+    if (u.pathname === "/api/v" && request.method === "POST") {
+      if (u.hostname.endsWith(".workers.dev")) return new Response(null, { status: 204 });
+      return countBeacon(request, env).catch(() => new Response(null, { status: 204 }));
+    }
+    let r = await handle(request, env, ctx);
     try {
-      const u = new URL(request.url);
       if (request.method === "GET" && r.status === 200 && (r.headers.get("content-type") || "").includes("text/html")
-          && !u.hostname.endsWith(".workers.dev") && u.pathname !== VISITE_PATH)
-        ctx.waitUntil(countVisit(request, env, u).catch(() => {}));
+          && !u.hostname.endsWith(".workers.dev") && u.pathname !== VISITE_PATH) {
+        ctx.waitUntil(countRequest(request, env, u).catch(() => {}));
+        r = new HTMLRewriter().on("body", { element(e) { e.append(BEACON, { html: true }); } }).transform(r);
+      }
     } catch (e) { /* il contatore non deve mai bloccare il sito */ }
     return r;
   },
@@ -327,7 +422,7 @@ export default {
 
 async function handle(request, env, ctx) {
     const u = new URL(request.url);
-    if (u.pathname === VISITE_PATH) return visitePage(env);
+    if (u.pathname === VISITE_PATH) return visitePage(env, u);
     // Un solo indirizzo per i motori di ricerca: www rimanda al dominio principale (prima erano due copie dello stesso sito).
     if (u.hostname === "www.radarcertificati.com") return Response.redirect(SITE + u.pathname + u.search, 301);
     if (u.pathname === "/api/orologio") {  // diagnosi dell'orologio: la chiave c'è e GitHub la accetta? (non avvia nulla)
