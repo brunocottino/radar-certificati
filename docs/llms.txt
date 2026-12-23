@@ -15,7 +15,7 @@ Dati aggiornati al 23/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 
 ## Liste
 - [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2817 certificati
-- [Certificati difensivi con cedola](https://radarcertificati.com/certificati/difensivi): 1724 certificati
+- [Certificati con barriera lontana e cedola](https://radarcertificati.com/certificati/difensivi): 1724 certificati
 - [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3244 certificati
 - [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3968 certificati
 - [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 482 certificati

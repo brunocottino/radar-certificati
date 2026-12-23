@@ -35,8 +35,8 @@ MESI = "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre otto
 MESE = f"{MESI[TODAY.month - 1]} {TODAY.year}"
 OGGI = TODAY.strftime("%d/%m/%Y")
 # Avvertenza mostrata in ogni raccolta: gli elenchi sono ordinamenti meccanici, non consigli.
-WARN = ('<p class="warn" id="avvertenze"><b>Non è una raccomandazione.</b> Questo elenco è ordinato in modo automatico secondo il criterio indicato e non tiene conto '
-        "della situazione di chi legge. I certificati sono strumenti complessi: si può perdere anche tutto il capitale investito. Prima di ogni decisione "
+WARN = ('<p class="warn" id="avvertenze"><b>Non è una raccomandazione.</b> Le informazioni di questa pagina hanno solo scopo informativo: dati pubblici e '
+        "calcoli automatici, uguali per tutti, che non tengono conto della situazione di chi legge e non sono consulenza né un invito a comprare o vendere. I certificati sono strumenti complessi: si può perdere anche tutto il capitale investito. Prima di ogni decisione "
         'leggere KID e documentazione dell\'emittente. <a href="/note-legali">Avvertenze complete</a> · <a href="/metodologia">Come sono calcolati i dati</a></p>')
 MIN_UND = 3  # raccolta per sottostante solo con almeno 3 certificati
 
@@ -359,7 +359,7 @@ LEGAL = [
         "non può dire se uno strumento è adatto o adeguato a una persona. Ogni decisione d'investimento è presa in autonomia da chi la compie, "
         "che ne resta il solo responsabile. Chi non è sicuro dovrebbe rivolgersi a un consulente finanziario abilitato o al proprio intermediario."]),
     ("Elenchi, classifiche, punteggi e profili", [
-        "Raccolte, classifiche (per esempio «cedole più alte» o «difensivi»), punteggi, certificati in evidenza e portafogli d'esempio sono il "
+        "Raccolte, classifiche (per esempio «cedole più alte» o «barriera lontana»), punteggi, certificati in evidenza e portafogli d'esempio sono il "
         "risultato di ordinamenti e filtri automatici su criteri numerici dichiarati (cedola, distanza dalla barriera, scadenza, probabilità "
         "stimata e simili). Non esprimono un giudizio sul singolo strumento né sul suo emittente e non sono un consiglio a comprarlo.",
         "I profili «prudente», «bilanciato» e «aggressivo» sono soltanto filtri preimpostati che chiunque può modificare: non sono una "
@@ -404,7 +404,14 @@ LEGAL = [
         "Il sito non usa cookie, non ha pubblicità né strumenti di profilazione, e non chiede registrazione. Per sapere quante pagine vengono "
         "viste usa Cloudflare Web Analytics, che conta le visite in forma aggregata senza cookie e senza identificare chi naviga, e un proprio contatore anonimo: per sapere quanti visitatori ci sono in un giorno usa un'impronta cifrata (non reversibile) di indirizzo e browser, che non viene mai salvata in chiaro e si cancella il giorno dopo. Preferiti, profilo, "
         "tema e impostazioni restano solo nel browser di chi lo usa (memoria locale) e non vengono inviati a nessuno. Il sito è ospitato da "
-        "Cloudflare, che tratta i dati tecnici delle connessioni (per esempio l'indirizzo IP) per erogarlo."]),
+        "Cloudflare, che tratta i dati tecnici delle connessioni (per esempio l'indirizzo IP) per erogarlo.",
+        "Base giuridica: legittimo interesse a far funzionare il sito, proteggerlo e misurarne l'uso in forma aggregata (art. 6, par. 1, lett. f del "
+        "Regolamento (UE) 2016/679). Non si raccolgono nomi, email né altri dati che identifichino chi naviga e nulla viene ceduto a terzi o usato "
+        "per pubblicità. Chi ritiene che un suo dato sia trattato ha i diritti previsti dagli articoli 15-22 del Regolamento (accesso, cancellazione, "
+        "opposizione) e può presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it)."]),
+    ("Errori e segnalazioni", [
+        "I dati sono raccolti in automatico e possono contenere errori, che vengono corretti appena individuati. In ogni caso fanno fede "
+        "i documenti ufficiali dell'emittente e del mercato."]),
 ]
 
 
@@ -555,9 +562,9 @@ def main():
     sp.append(hub("cedole-piu-alte", "Certificati con le cedole più alte", "con le cedole più alte (barriera ad almeno il 25%, scadenza oltre 6 mesi)",
                   [c for c in certs if c.get("couponPa") and (c.get("distBarrier") or -1) >= 25 and (c.get("maturity") or "") >= soon],
                   intro="Classifica per cedola annua dei certificati con il sottostante peggiore ad almeno il 25% dalla barriera e scadenza oltre 6 mesi. Non è una raccomandazione: a cedole più alte corrispondono rischi più alti."))
-    sp.append(hub("difensivi", "Certificati difensivi con cedola", "difensivi (barriera ad almeno il 40%)",
+    sp.append(hub("difensivi", "Certificati con barriera lontana e cedola", "con barriera lontana (peggiore ad almeno il 40% dalla barriera)",
                   [c for c in certs if c.get("couponPa") and (c.get("distBarrier") or -1) >= 40],
-                  intro="Certificati a cedola con il sottostante peggiore ad almeno il 40% sopra la barriera capitale: un margine ampio prima di rischiare il capitale."))
+                  intro="Certificati a cedola con il sottostante peggiore ad almeno il 40% sopra la barriera capitale: un margine ampio prima della barriera, che però non elimina il rischio di perdere il capitale né il rischio emittente."))
     sp.append(hub("cedola-mensile", "Certificati con cedola mensile", "con cedola mensile", [c for c in certs if c.get("freq") == "1m"], crumb="mensile"))
     sp.append(hub("effetto-memoria", "Certificati con effetto memoria", "con effetto memoria", [c for c in certs if c.get("memory")],
                   intro="Con l'effetto memoria le cedole non pagate in una data di osservazione vengono recuperate alla prima data successiva in cui la condizione è rispettata."))

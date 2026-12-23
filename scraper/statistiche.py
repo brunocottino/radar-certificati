@@ -272,7 +272,7 @@ def main(certs, first, groups, hubs):
                                                      "Barriera più bassa = il sottostante può scendere di più prima di intaccare il rimborso del capitale.")
             + "<h2>Distanza del sottostante peggiore dalla barriera</h2>" + bars(rows2, ["Distanza oggi", "Certificati", "Quota"],
                                                                                  f"Su {it(len(dist))} certificati con la distanza nota. Liste: "
-                                                                                 '<a href="/certificati/barriera-bassa">barriera bassa</a> · <a href="/certificati/difensivi">difensivi</a>.'))
+                                                                                 '<a href="/certificati/barriera-bassa">barriera bassa</a> · <a href="/certificati/difensivi">barriera lontana</a>.'))
     qs = [("Qual è la barriera tipica dei certificati?", f"La barriera mediana è al {med(bp, 0)} del valore iniziale: il sottostante può perdere circa il "
            f"{pct(100 - median(bp), 0) if bp else '–'} prima che il capitale sia a rischio a scadenza. Il {share(sum(1 for v in bp if v <= 50), len(bp))} ha la barriera al 50% o più in basso."),
           ("Quanti certificati sono vicini alla barriera?", f"{it(sum(1 for d in dist if 0 <= d < 10))} certificati ({share(sum(1 for d in dist if 0 <= d < 10), len(dist))}) "

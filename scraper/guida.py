@@ -149,7 +149,7 @@ SECTIONS = [
          "Non esiste un certificato migliore in assoluto: dipende da quanto rischio si accetta. Nel radar si sceglie un profilo (prudente, "
          "bilanciato, aggressivo) e i certificati vengono ordinati per un punteggio che bilancia cedola, distanza dalla barriera, "
          "probabilità di tenuta e scadenza. Le liste <a href=\"/certificati/cedole-piu-alte\">cedole più alte</a> e "
-         "<a href=\"/certificati/difensivi\">difensivi</a> sono un punto di partenza."),
+         "<a href=\"/certificati/difensivi\">barriera lontana</a> sono un punto di partenza."),
         ("Come si calcola la probabilità di tenuta della barriera?",
          "Con una simulazione Monte Carlo: migliaia di scenari dei sottostanti, con la volatilità storica (la maggiore tra 1 anno e 3 mesi) "
          "e le correlazioni dell'ultimo anno, senza drift. La probabilità è la quota di scenari in cui la barriera tiene fino a scadenza. "
