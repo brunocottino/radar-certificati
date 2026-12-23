@@ -178,15 +178,15 @@ def page(title, desc, canonical, body, ld=None):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
-<link rel="icon" href="/icon.svg?v=10" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=10"><link rel="preload" href="/fonts/geist-400-800-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/seo.css?v=4">
+<link rel="icon" href="/icon.svg?v=10" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=10"><link rel="preload" href="/fonts/geist-400-800-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/seo.css?v=5">
 {ldj}
 </head><body>
 <header class="top"><div><a class="brand" href="/"><img src="/icon-64.png" alt="" width="32" height="32">Radar Certificati</a>
-<nav><a href="/">Cerca nel radar</a><a href="/certificati/">Raccolte</a><a href="/statistiche/">Statistiche</a><a href="/guida-certificati">Guida</a></nav></div></header>
+<nav><a href="/">Cerca nel radar</a><a href="/certificati/">Raccolte</a><a href="/statistiche/">Statistiche</a><a href="/guida-certificati">Guida</a><a href="/glossario/">Glossario</a></nav></div></header>
 <main>{body}</main>
 <footer class="foot"><div><p>Radar Certificati è uno screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX, Cert-X/EuroTLX), aggiornato ogni giorno di borsa alle 09:35 e alle 16:15. Pagina aggiornata il {OGGI}.</p>
 <p><b>Avvertenze.</b> Il sito ha solo scopo informativo: non offre consulenza, non fa raccomandazioni d'investimento e non sollecita l'acquisto o la vendita di strumenti finanziari. Elenchi e classifiche sono ordinamenti automatici di dati, uguali per tutti. I dati sono indicativi, raccolti da fonti pubbliche, e possono essere incompleti, in ritardo o errati; le probabilità sono stime statistiche, non previsioni. I certificati sono strumenti complessi che possono far perdere tutto il capitale investito: fanno fede solo KID, prospetto e quotazioni ufficiali. Il sito non è collegato agli emittenti e non riceve compensi da loro.</p>
-<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/statistiche/">Statistiche del mercato</a> · <a href="/">Cerca nel radar</a></p></div></footer>
+<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/glossario/">Glossario</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/statistiche/">Statistiche del mercato</a> · <a href="/">Cerca nel radar</a></p></div></footer>
 </body></html>"""
 
 
@@ -499,11 +499,16 @@ def main():
         if c.get("issuer"):
             by_iss[c["issuer"]].append(c)
     hubs = {"issuers": {}, "families": [], "tickers": {}, "sectors": {}}
+    full_lists = []
     for name, cs in sorted(by_iss.items(), key=lambda x: -len(x[1])):
         if len(cs) < MIN_UND or name.startswith(("Emittente n.d.", "codice ")):
             continue
         slug = "emittente-" + slugify(name)
-        groups["issuers"].append(hub(slug, f"Certificati {name}", f"emessi da {name}", cs, crumb=name))
+        extra = ""
+        if len(cs) > ROWS:  # la tabella mostra i primi ROWS: l'elenco completo porta a tutte le schede
+            full_lists.append((slug, name, cs))
+            extra = f'<p class="btns"><a class="btn" href="/certificati/{slug}-elenco">Elenco completo dei {len(cs)} certificati {esc(name)}</a></p>'
+        groups["issuers"].append(hub(slug, f"Certificati {name}", f"emessi da {name}", cs, crumb=name, extra=extra))
         hubs["issuers"][name] = slug
     groups["combo"] = []
 
@@ -650,7 +655,23 @@ def main():
                       sort=lambda cs: sorted(cs, key=lambda c: first.get(c["isin"], ""), reverse=True),
                       intro="Certificati comparsi sul mercato italiano negli ultimi 30 giorni, dal più recente."))
 
+    # elenchi completi per emittente: un link a ogni scheda (anche quelle oltre le prime righe delle tabelle)
+    elenchi = []
+    for slug, name, cs in full_lists:
+        cs = sorted(cs, key=lambda c: (c.get("maturity") or "9999", c["isin"]))
+        li = "".join(f'<li><a href="/certificato/{c["isin"]}">{c["isin"]}</a> {esc(c.get("type") or "")} · '
+                     f'{esc(", ".join((c.get("underlyings") or [])[:3]))}{" · scad. " + day(c["maturity"]) if c.get("maturity") else ""}</li>' for c in cs)
+        body = (f'<p class="crumbs"><a href="/">Radar Certificati</a> › <a href="/certificati/">Raccolte</a> › <a href="/certificati/{slug}">{esc(name)}</a> › Elenco</p>'
+                f'<h1>Tutti i certificati {esc(name)}: elenco completo</h1><p class="lead">I {len(cs)} certificati emessi da {esc(name)} seguiti dal radar, '
+                f'in ordine di scadenza, con il link alla scheda di ciascuno. Per confrontarli con filtri e ordinamenti: <a href="/certificati/{slug}">raccolta {esc(name)}</a> '
+                'o il <a href="/">radar</a>.</p>' + SHORTWARN + f'<ul class="isinlist">{li}</ul>')
+        (OUT / f"{slug}-elenco.html").write_text(page(f"Tutti i certificati {name}: elenco completo ({len(cs)})",
+            f"Elenco completo dei {len(cs)} certificati d'investimento emessi da {name} quotati in Italia, con ISIN, tipologia, sottostanti e scadenza.",
+            f"{SITE}/certificati/{slug}-elenco", body))
+        elenchi.append({"slug": f"{slug}-elenco", "name": f"Elenco {name}", "n": len(cs)})
+
     flush(groups)
+    groups["elenchi"] = elenchi
     (OUT / "hubs.json").write_text(json.dumps(hubs, ensure_ascii=False, separators=(",", ":")))
 
     # indice delle raccolte
@@ -702,6 +723,9 @@ def main():
     import statistiche
     spages = statistiche.main(certs, first, groups, hubs)
     LP = statistiche.LAST
+    # glossario dei certificati (docs/glossario/)
+    import glossario
+    gpages = glossario.main()
 
     # sitemap: pagine fisse, raccolte, statistiche, schede
     allh = [h for g in groups.values() for h in g]
@@ -709,8 +733,10 @@ def main():
             (SITE + "/guida-certificati", TODAY.isoformat(), "0.9"),
             (SITE + "/metodologia", TODAY.isoformat(), "0.5"), (SITE + "/note-legali", None, "0.3")]
     urls += [(u, TODAY.isoformat(), "0.8") for u in spages]
+    urls += [(u, None, "0.7") for u in gpages]
     urls += [(f"{SITE}/certificati/{h['slug']}", TODAY.isoformat(), "0.8") for h in allh]
-    urls += [(f"{SITE}/certificato/{c['isin']}", (c.get("updatedAt") or "")[:10] or None, "0.6") for c in certs]
+    # data dell'ultimo prezzo rilevato (non quella del giro del robot, uguale per tutti)
+    urls += [(f"{SITE}/certificato/{c['isin']}", (c.get("priceAt") or c.get("firstSeen") or first.get(c["isin"]) or "")[:10] or None, "0.6") for c in certs]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, lm, p in urls:
         sm.append(f"<url><loc>{u}</loc>" + (f"<lastmod>{lm}</lastmod>" if lm else "") + f"<priority>{p}</priority></url>")
@@ -736,6 +762,7 @@ Dati aggiornati al {TODAY.strftime("%d/%m/%Y")}. I dati sono indicativi e raccol
 ## Pagine principali
 - [Radar (app di ricerca)]({SITE}/): ricerca per ISIN, sottostante, emittente, tipologia; filtri, profili di rischio, confronto, portafoglio, esportazione Excel
 - [Guida ai certificati]({SITE}/guida-certificati): cosa sono i certificati, Cash Collect, Phoenix, Express, barriera, trigger, effetto memoria, autocall, fiscalità, rischio emittente, come si calcola la probabilità di tenuta
+- [Glossario dei certificati]({SITE}/glossario/): definizioni con esempi di barriera, trigger, effetto memoria, autocall, worst of, KID, rischio emittente, tassazione
 - [Tutte le raccolte]({SITE}/certificati/): per emittente, sottostante, tipologia, settore
 - [Statistiche del mercato dei certificati]({SITE}/statistiche/): quanti certificati sono quotati in Italia, chi li emette, cedola mediana, barriere, scadenze, nuove emissioni; pagine per [emittenti]({SITE}/statistiche/emittenti), [sottostanti]({SITE}/statistiche/sottostanti), [settori]({SITE}/statistiche/settori), [cedole]({SITE}/statistiche/cedole), [barriere]({SITE}/statistiche/barriere), [scadenze]({SITE}/statistiche/scadenze), [nuove emissioni]({SITE}/statistiche/emissioni); storico in JSON: {SITE}/data/stats-history.json
 - [Metodologia e fonti]({SITE}/metodologia): come sono raccolti i dati e calcolate distanze, rendimenti e probabilità
