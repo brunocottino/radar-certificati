@@ -145,7 +145,7 @@ details summary::after{content:" ▾";color:var(--muted)}
 }
 @media (min-width:820px){.only-narrow{display:none!important}}
 .scrim{position:fixed;inset:0;background:rgb(0 0 0 / .35);z-index:35}
-.ov{margin:0 0 12px}
+.ov{margin:0 0 12px}#vt.ess th:nth-child(5),#vt.ess td:nth-child(5){display:none}#vt.ess th:nth-child(10),#vt.ess td:nth-child(10){display:none}#vt.ess th:nth-child(13),#vt.ess td:nth-child(13){display:none}#vt.ess th:nth-child(14),#vt.ess td:nth-child(14){display:none}#vt.ess th:nth-child(15),#vt.ess td:nth-child(15){display:none}#vt.ess th:nth-child(17),#vt.ess td:nth-child(17){display:none}#vt.ess th:nth-child(18),#vt.ess td:nth-child(18){display:none}#vt.ess th:nth-child(19),#vt.ess td:nth-child(19){display:none}#vt.ess th:nth-child(20),#vt.ess td:nth-child(20){display:none}#vt.ess th:nth-child(21),#vt.ess td:nth-child(21){display:none}.vtt{display:flex;justify-content:flex-end;margin:-4px 0 4px}.lnk{border:none;background:none;color:var(--accent);font-size:.82rem;text-decoration:underline;padding:2px 4px;cursor:pointer}
 .ov>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:.9rem}
 .ov>summary::-webkit-details-marker{display:none}
 .ov>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
@@ -788,7 +788,7 @@ td{font-weight:500}
 .inst-b button{padding:8px 14px}
 @media (min-width:820px){.inst{display:none!important}}
 body:has(#cmpbar:not([hidden])) .inst{display:none!important}
-@media (max-width:819px){.info{min-width:36px;min-height:36px}}
+@media (max-width:819px){.info{min-width:36px;min-height:36px}#ov{display:none}.objs{margin-top:-2px}.objs button{padding:5px 11px!important;font-size:.8rem!important}.objs .lab{display:none}}
 [data-open][tabindex]:focus-visible{outline:2px solid var(--hot,#ff7a1a);outline-offset:-2px}
 
 .chg{font-size:.72em;font-weight:600;margin-left:4px;font-family:var(--f-num);white-space:nowrap}
@@ -815,7 +815,7 @@ body:has(#cmpbar:not([hidden])) .inst{display:none!important}
 .seg .lab{padding:0 8px 0 9px}
 .chip.more{padding:3px 10px;border:1px dashed var(--accent);background:none;cursor:pointer}
 /* guida rapida */
-.howto{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 44px 12px 14px}
+.howto{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 40px 8px 12px}.howto-l{margin:0;font-size:.84rem;line-height:1.35;color:var(--muted)}.howto-l b{color:var(--ink,inherit)}
 .howto ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:st}
 .howto li{counter-increment:st;display:grid;grid-template-columns:26px 1fr;column-gap:10px;font-size:.86rem;line-height:1.35}
 .howto li::before{content:counter(st);grid-row:span 2;width:26px;height:26px;border-radius:99px;background:var(--accent-fill,var(--accent));color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem}
@@ -952,11 +952,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
 <main class="wrap">
   <div id="mobbar" class="only-narrow"></div>
   <section class="howto" id="howto" hidden aria-label="Come si usa"><script>try{if(!JSON.parse(localStorage.getItem("rc-howto")))document.currentScript.parentNode.hidden=false}catch(e){document.currentScript.parentNode.hidden=false}</script>
-    <ol>
-      <li><b>Scegli il profilo</b><span>Prudente, Bilanciato o Aggressivo: imposta da solo rendimento minimo, distanza dalla barriera e scadenza.</span></li>
-      <li><b>Restringi</b><span>Cerca un ISIN, un sottostante o un emittente, anche scrivendo come parli: «enel cedola 8% 2 anni», «barriera 50 memoria».</span></li>
-      <li><b>Apri un certificato</b><span>Il punteggio 0–100 ordina i certificati con i criteri dei filtri impostati (non è un consiglio); la scheda mostra grafico, rischi e cedole.</span></li>
-    </ol>
+    <p class="howto-l"><b>Come si usa:</b> scegli profilo e durata, scrivi come parli («enel cedola 8% 2 anni») e tocca un certificato.<span class="only-wide"> Il punteggio ordina con i filtri impostati, non è un consiglio.</span></p>
     <button class="howto-x" id="howto-x" aria-label="Chiudi la guida">✕</button>
   </section>
   <section class="panel alerts" id="alerts" hidden></section>
@@ -1588,7 +1584,8 @@ let vt=null;
 function renderTable(){
   const res=$("#results");
   const head=COLS.map(([t,k,s])=>`<th class="${k} ${s&&state.sort.key===s?"sorted":""}" ${s?`data-sort="${s}"`:""}>${t}${s&&state.sort.key===s?(state.sort.dir<0?" ↓":" ↑"):""}</th>`).join("");
-  res.innerHTML=`<div class="vt" id="vt"><table><thead><tr>${head}</tr></thead><tbody id="vtb"></tbody></table></div>`;
+  const HIDE=[5,10,13,14,15,17,18,19,20,21],full=ls.get("rc-tfull",false)||HIDE.some(i=>COLS[i-1][2]&&COLS[i-1][2]===state.sort.key);
+  res.innerHTML=`<div class="vtt only-wide"><button id="tcols" class="lnk">${full?"Meno colonne":`Più colonne (${COLS.length-1-HIDE.length} su ${COLS.length-1})`}</button></div><div class="vt ${full?"":"ess"}" id="vt"><table><thead><tr>${head}</tr></thead><tbody id="vtb"></tbody></table></div>`;
   vt=$("#vt");vt.addEventListener("scroll",paintRows,{passive:true});paintRows();
 }
 let lastPaint="";
@@ -1967,6 +1964,7 @@ document.addEventListener("click",e=>{
   const pa=e.target.closest("[data-pfadd]");if(pa){MYP.push({isin:pa.dataset.pfadd,amt:PF.amt||5000});saveMyp();renderPf();setTimeout(()=>$("#pfq")?.focus(),0);return}
   const sw=e.target.closest("[data-swap]");if(sw){const it=MYP.find(x=>x.isin===sw.dataset.swap);if(it&&!inMyp(sw.dataset.to)){const old=it.isin;it.isin=sw.dataset.to;saveMyp();renderPf();toast(`Sostituito ${old} con ${it.isin}`)}return}
   if(e.target.id==="pf-imp"){const n=pfImport($("#pf-imptxt").value);toast(n?`Aggiunti ${n} certificati`:"Nessun ISIN nuovo trovato nel testo");if(n)renderPf();return}
+  if(e.target.id==="tcols"){ls.set("rc-tfull",!$("#vt").classList.contains("ess")?false:true);render();return}
   const pr=e.target.closest("[data-myp-rm]");if(pr){MYP=MYP.filter(x=>x.isin!==pr.dataset.mypRm);saveMyp();renderPf();return}
   const mb=e.target.closest("[data-myp]");if(mb){PF.mode="mine";ls.set("rc-pf",PF);toggleMyp(mb.dataset.myp);return}
   if(e.target.id==="pf-adopt"){(window._PF||[]).forEach(x=>{if(!inMyp(x.c.isin))MYP.push({isin:x.c.isin,amt:Math.round(x.inv)})});saveMyp();PF.mode="mine";ls.set("rc-pf",PF);renderPf();toast("Copiato nel tuo portafoglio");return}
