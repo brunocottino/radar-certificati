@@ -93,6 +93,8 @@ button:disabled{opacity:.55;cursor:default}
 .status{font-size:.8rem;color:var(--muted)}
 .status b{color:var(--ink);font-weight:600}
 .search{position:relative}
+.legalbar{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--hot,#ff7a1a);font-size:.8rem;line-height:1.45;color:var(--muted)}
+.legalbar b{color:var(--ink)}.legalbar a{color:var(--accent)}.dlegal{margin:16px 0 8px}
 .qint{margin:6px 2px 0;font-size:.88rem;color:var(--muted)}.qint b{color:var(--ink,inherit);font-weight:600}.qint .qc{display:inline-block;background:var(--accent-soft);border-radius:999px;padding:1px 9px;margin:2px 3px 0 0;color:inherit}
 .search input{font-size:1.15rem;padding:13px 44px 13px 44px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line)}
 .search input:focus{border-color:var(--accent)}
@@ -904,7 +906,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
       <div class="tools">
         <button id="b-fav" aria-pressed="false" title="Mostra solo i preferiti">★ Preferiti <span class="num" id="n-fav">0</span></button>
         <button id="b-filters" aria-expanded="false">Filtri <span class="num" id="n-filt"></span></button>
-        <button id="b-pf" title="Costruisci un portafoglio dai risultati">Portafoglio</button>
+        <button id="b-pf" title="Simula un portafoglio con i risultati (non è una raccomandazione)">Portafoglio</button>
         <div class="seg only-wide" id="view"><button data-v="table">Tabella</button><button data-v="cards">Schede</button><button data-v="map">Mappa</button></div>
         <button class="info" data-theme-btn aria-label="Tema"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
         <button class="info" id="b-gloss" popovertarget="gloss" title="Glossario" aria-label="Glossario">i</button>
@@ -1020,9 +1022,11 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
   <section class="panel pre" id="daily">
     <h2>In evidenza oggi · profilo <span id="daily-prof"></span></h2>
     <div id="dailybody" class="daily-row"></div>
+    <p class="note" style="margin:8px 0 0">Selezione automatica in base ai numeri del giorno e al profilo scelto: non è una raccomandazione né un invito all'acquisto.</p>
   </section>
   </details>
 
+  <p class="legalbar" id="legalbar"><span>⚖︎</span><span><b>Solo informazione, non consulenza.</b> Punteggi, profili, ordinamenti e portafogli sono calcoli automatici, uguali per tutti: non sono raccomandazioni d'investimento né valutazioni della tua situazione. I certificati sono prodotti complessi e si può perdere anche tutto il capitale (rischio di mercato e dell'emittente). Dati indicativi, possono essere in ritardo o errati: fanno fede KID, prospetto e quotazioni ufficiali. <a href="/note-legali">Avvertenze complete</a></span></p>
   <section id="results" style="min-width:0" aria-busy="true"><div class="list" aria-label="Caricamento dei certificati"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></section>
   <div class="only-narrow" style="display:grid"><button id="export2">Esporta i risultati in Excel</button></div>
 
@@ -1787,7 +1791,7 @@ const pfTag=L=>L.map(x=>x.c.isin+":"+Math.round(x.inv)).join("|");
 /* nel tuo portafoglio: se sullo stesso peggiore c'è un certificato che rende di più con più distanza, lo propone */
 function swapHtml(c){const A=altsOf(c),b=A?.better.find(x=>!inMyp(x.isin));if(!b)return "";
   const dy=b.ytm-c.ytm,dd=b.dist-c.dist;
-  return `<div class="swap noprint"><span>↑ <b>C'è di meglio</b> su ${esc(A.name)}: ${esc(b.issuer||"")} <span class="num">${esc(b.isin)}</span>${dy>=.5?`, <b class="pos">+${fmt(dy,1)} pt</b> di rendimento`:""}${dd>=.5?`, <b class="pos">+${fmt(dd,0)} pt</b> di distanza`:""}</span><span class="row"><button data-open="${esc(b.isin)}">Vedi</button><button data-swap="${esc(c.isin)}" data-to="${esc(b.isin)}">Sostituisci</button></span></div>`}
+  return `<div class="swap noprint"><span>↑ <b>Simile, con numeri più alti</b> su ${esc(A.name)}: ${esc(b.issuer||"")} <span class="num">${esc(b.isin)}</span>${dy>=.5?`, <b class="pos">+${fmt(dy,1)} pt</b> di rendimento`:""}${dd>=.5?`, <b class="pos">+${fmt(dd,0)} pt</b> di distanza`:""}</span><span class="row"><button data-open="${esc(b.isin)}">Vedi</button><button data-swap="${esc(c.isin)}" data-to="${esc(b.isin)}">Sostituisci</button></span></div>`}
 function myEditor(L){
   return `<div class="myp">
 <div class="search myp-add"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -2283,7 +2287,7 @@ function clientText(c){const L=[];
   if(c.prob!=null)L.push(`• Probabilità stimata che la barriera tenga: ${probTxt(c)}.`);
   if(c.call)L.push(`• ${callTxt(c).replace(/<[^>]+>/g,"")}`);
   L.push(`• Rischio emittente: ${(c.issuer||"n.d.").replace(/\.$/,"")}.`);L.push("");
-  L.push("Stime statistiche, non una raccomandazione: leggere KID e term sheet.");L.push(`https://radarcertificati.com/certificato/${c.isin}`);
+  L.push("Avvertenza: informazione indicativa tratta da dati pubblici, non è consulenza né una raccomandazione personalizzata. Probabilità e rendimenti sono stime, non previsioni. I certificati sono prodotti complessi: si può perdere anche tutto il capitale (rischio di mercato e dell'emittente). Prima di ogni decisione leggere KID, prospetto e term sheet: fanno fede i documenti dell'emittente.");L.push(`https://radarcertificati.com/certificato/${c.isin}`);
   return L.join("\n")}
 function printCert(){const th=ls.get("rc-theme","auto");applyTheme("light");document.body.classList.add("pcert");
   const back=()=>{document.body.classList.remove("pcert");applyTheme(th);removeEventListener("afterprint",back)};addEventListener("afterprint",back);setTimeout(()=>print(),60)}
@@ -2328,6 +2332,7 @@ ${calendar1(c,full)}
 <nav class="dtabs" role="tablist">${[["o","Panoramica"],["u","Sottostanti"],["p","Prezzo"],["d","Dettagli"]].map(([k,t],i)=>`<button role="tab" data-dtab="${k}" aria-selected="${!i}">${t}</button>`).join("")}</nav></div>
 <div class="dtitle">${undsHtml(c)}</div>${sub.length?`<div class="dsub">${sub.map(esc).join(" · ")}</div>`:""}
 ${pane("o",ov,1)}${pane("u",und)}${pane("p",pr)}${pane("d",det)}
+<p class="legalbar dlegal"><span>⚖︎</span><span><b>Solo informazione, non consulenza.</b> Punteggi, profili, ordinamenti e portafogli sono calcoli automatici, uguali per tutti: non sono raccomandazioni d'investimento né valutazioni della tua situazione. I certificati sono prodotti complessi e si può perdere anche tutto il capitale (rischio di mercato e dell'emittente). Dati indicativi, possono essere in ritardo o errati: fanno fede KID, prospetto e quotazioni ufficiali. <a href="/note-legali" target="_blank" rel="noopener">Avvertenze complete</a></span></p>
 <div class="dact"><button data-myp="${esc(c.isin)}" class="${inMyp(c.isin)?"on":""}">${inMyp(c.isin)?"✓ Portafoglio":"+ Portafoglio"}</button><button data-fav="${esc(c.isin)}" class="${FAV[c.isin]?"on":""}">${FAV[c.isin]?"★ Preferito":"☆ Preferito"}</button><button data-cmpbtn="${esc(c.isin)}" class="${CMP.has(c.isin)?"on":""}">${CMP.has(c.isin)?"✓ Confronto":"Confronta"}</button><a href="${esc(own?full.url:bi(c))}" target="_blank" rel="noopener">Borsa ↗</a></div></div>`;
 }
 // prezzo di borsa del momento (Worker /api/live, book di Borsa Italiana con 15 min di ritardo): se non risponde non si vede nulla
@@ -2669,6 +2674,11 @@ $("#export").addEventListener("click",()=>{
   if(!window.XLSX){toast("Preparo l'Excel…");loadXLSX().then(()=>$("#export").click()).catch(()=>toast("Esportazione non disponibile"));return}
   const data=ROWS.map(c=>({ISIN:c.isin,Emittente:c.issuer||"",Tipo:c.type||"",Categoria:c.cat,Settore:c.sector==="Misto"?"Misto ("+c.secU.join(", ")+")":(c.sector||""),Sottostanti:c.unds.join(", "),Peggiore:c.worst||"","Dist. barriera peggiore %":c.dist,"Prob. tenuta barriera %":c.prob==null?null:+c.prob.toFixed(1),"Rend. atteso %":c.retProxy==null?null:+c.retProxy.toFixed(2),"Classe emittente":c.tier||"","Metodo prob.":c.probMethod||"","Vol peggiore %":c.wvol==null?null:+c.wvol.toFixed(1),"Dist. trigger %":c.trigDist==null?null:+c.trigDist.toFixed(2),"Barriera %":c.barrierPct??null,"Trigger %":c.triggerPct??null,"Cedola p.a. %":c.couponPa,Frequenza:freqTxt(c.freq),Memoria:c.memory?"Sì":"No",Richiamo:c.callable||"",Denaro:c.bid,Lettera:c.ask,"Prezzo del":c.priceAt||"","Prezzo %":c.pricePct==null?null:+c.pricePct.toFixed(2),"Spread %":c.spread==null?null:+c.spread.toFixed(2),"Rend. a scadenza %":c.ytm==null?null:+c.ytm.toFixed(2),"Rend. vs simili (punti)":c.xr==null?null:+c.xr.toFixed(2),"Dist. vs simili (punti)":c.xd==null?null:+c.xd.toFixed(1),"Rend. a richiamo %":c.ytc==null?null:+c.ytc.toFixed(2),"Prossima cedola":c.nextCouponDate||"","Prossimo richiamo":c.nextCallDate||"","Prob. richiamo %":c.call?+(c.call.p*100).toFixed(0):null,"Se richiamato, in tutto %":c.call?+c.call.tot.toFixed(2):null,Scadenza:c.maturity||"",Punteggio:c.score,Mercato:c.market||""}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),"Certificati");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["Avvertenze"],["Dati di Radar Certificati (radarcertificati.com) estratti il "+new Date().toLocaleString("it-IT")+"."],
+    ["Solo informazione, non consulenza: punteggi, profili e ordinamenti sono calcoli automatici, non raccomandazioni d'investimento."],
+    ["Dati indicativi da fonti pubbliche, possono essere in ritardo, incompleti o errati. Probabilità e rendimenti sono stime, non previsioni."],
+    ["I certificati sono prodotti complessi: si può perdere anche tutto il capitale (rischio di mercato e dell'emittente)."],
+    ["Fanno fede KID, prospetto, term sheet e quotazioni ufficiali. Avvertenze complete: https://radarcertificati.com/note-legali"]]),"Avvertenze");
   const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=`radar-certificati-${new Date().toISOString().slice(0,10)}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast(`Esportati ${ROWS.length} certificati`);
