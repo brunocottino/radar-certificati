@@ -145,7 +145,7 @@ details summary::after{content:" ▾";color:var(--muted)}
 }
 @media (min-width:820px){.only-narrow{display:none!important}}
 .scrim{position:fixed;inset:0;background:rgb(0 0 0 / .35);z-index:35}
-.ov{margin:0 0 12px}#vt.ess th:nth-child(5),#vt.ess td:nth-child(5){display:none}#vt.ess th:nth-child(10),#vt.ess td:nth-child(10){display:none}#vt.ess th:nth-child(13),#vt.ess td:nth-child(13){display:none}#vt.ess th:nth-child(14),#vt.ess td:nth-child(14){display:none}#vt.ess th:nth-child(15),#vt.ess td:nth-child(15){display:none}#vt.ess th:nth-child(17),#vt.ess td:nth-child(17){display:none}#vt.ess th:nth-child(18),#vt.ess td:nth-child(18){display:none}#vt.ess th:nth-child(19),#vt.ess td:nth-child(19){display:none}#vt.ess th:nth-child(20),#vt.ess td:nth-child(20){display:none}#vt.ess th:nth-child(21),#vt.ess td:nth-child(21){display:none}.vtt{display:flex;justify-content:flex-end;margin:-4px 0 4px}.lnk{border:none;background:none;color:var(--accent);font-size:.82rem;text-decoration:underline;padding:2px 4px;cursor:pointer}
+#b-filters{display:none!important}.ov{margin:0 0 12px}#vt.ess th:nth-child(5),#vt.ess td:nth-child(5){display:none}#vt.ess th:nth-child(10),#vt.ess td:nth-child(10){display:none}#vt.ess th:nth-child(13),#vt.ess td:nth-child(13){display:none}#vt.ess th:nth-child(14),#vt.ess td:nth-child(14){display:none}#vt.ess th:nth-child(15),#vt.ess td:nth-child(15){display:none}#vt.ess th:nth-child(17),#vt.ess td:nth-child(17){display:none}#vt.ess th:nth-child(18),#vt.ess td:nth-child(18){display:none}#vt.ess th:nth-child(19),#vt.ess td:nth-child(19){display:none}#vt.ess th:nth-child(20),#vt.ess td:nth-child(20){display:none}#vt.ess th:nth-child(21),#vt.ess td:nth-child(21){display:none}.vtt{display:flex;justify-content:flex-end;margin:-4px 0 4px}.lnk{border:none;background:none;color:var(--accent);font-size:.82rem;text-decoration:underline;padding:2px 4px;cursor:pointer}
 .ov>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:.9rem}
 .ov>summary::-webkit-details-marker{display:none}
 .ov>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
@@ -960,7 +960,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
   <section class="panel fpanel" id="fpanel" aria-label="Filtri">
     <div class="sheet-head"><b>Filtri</b><button id="sheet-close" aria-label="Chiudi filtri">✕</button></div>
     <details id="fbox">
-      <summary>Tutti i filtri <span class="note">cursori, emittenti, settori e valori esatti</span></summary>
+      <summary>Tutti i filtri <b class="num" id="n-filt2"></b> <span class="note">cursori, emittenti, settori e valori esatti</span></summary>
       <div style="display:grid;gap:14px;margin-top:12px">
         <div class="row">
           <span class="note">Profilo</span>
@@ -2509,7 +2509,7 @@ function chips(){
   $("#chips").innerHTML=(out.length?`<span class="lab">Filtri attivi</span>`:"")+(cut?out.slice(0,MAXC):out).join("")
     +(cut?`<button class="chip more" id="chips-more">+${more} altri</button>`:chipsOpen&&more>1?`<button class="linkbtn" id="chips-more">mostra meno</button>`:"")
     +(any?`<button class="linkbtn" id="reset">Azzera tutto</button>`:"");
-  $("#n-filt").textContent=out.length?`(${out.length})`:"";
+  $("#n-filt").textContent=out.length?`(${out.length})`:"";const nf2=$("#n-filt2");if(nf2)nf2.textContent=out.length?`(${out.length} attivi)`:"";
   $("#nb-filt").textContent=out.length||"";$("#fsum").textContent=fsumText(out.length);
 }
 const chip=(k,t)=>`<span class="chip">${esc(t)}<button data-rm="${esc(k)}" aria-label="Rimuovi filtro ${esc(t)}">×</button></span>`;
