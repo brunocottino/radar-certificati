@@ -448,7 +448,27 @@ async function visitePage(env, u) {
   const dl = []; for (let i = 29; i >= 0; i--) dl.push(romeDay(new Date(Date.now() - i * 864e5)));
   const mx = Math.max(1, ...dl.map(d => g(d, "tot:visitatori")));
   const chart = `<div class="vchart">${dl.map(d => { const v = g(d, "tot:visitatori"), pv = g(d, "tot:pagine");
-    return `<div class="vc" title="${d.slice(8)}/${d.slice(5, 7)}: ${v} persone, ${pv} pagine"><span style="height:${Math.max(v ? 4 : 1, Math.round(v / mx * 100))}%"></span><i>${+d.slice(8)}</i></div>`; }).join("")}</div>`;
+    return `<div class="vc" title="${d.slice(8)}/${d.slice(5, 7)}: ${v} persone, ${pv} pagine">${v ? `<em>${v}</em>` : ""}<span style="height:${Math.max(v ? 4 : 1, Math.round(v / mx * 88))}%"></span><i>${+d.slice(8)}</i></div>`; }).join("")}</div>`;
+  // robot al giorno: motori di ricerca e assistenti IA (dicono se il sito viene letto e indicizzato)
+  const SE = ["Googlebot", "Bingbot", "Yandex", "DuckDuckGo", "Applebot"], AI = ["ChatGPT", "Claude", "Perplexity", "Meta"];
+  const gs = (d, l) => l.reduce((t, b) => t + g(d, "bot:" + b), 0);
+  const bmx = Math.max(1, ...dl.map(d => gs(d, SE) + gs(d, AI)));
+  const bchart = `<div class="vchart b">${dl.map(d => { const a = gs(d, SE), b = gs(d, AI);
+    return `<div class="vc" title="${d.slice(8)}/${d.slice(5, 7)}: motori ${a}, IA ${b}"><span class="ai" style="height:${b ? Math.max(2, Math.round(b / bmx * 92)) : 0}%"></span><span style="height:${a ? Math.max(2, Math.round(a / bmx * 92)) : 0}%"></span><i>${+d.slice(8)}</i></div>`; }).join("")}</div>`;
+  // ultimi 7 giorni contro i 7 precedenti
+  const w = (k, a, b) => { let t = 0; for (let i = a; i < b; i++) t += k(romeDay(new Date(Date.now() - i * 864e5))); return t; };
+  const p7 = w(d => g(d, "tot:visitatori"), 0, 7), p14 = w(d => g(d, "tot:visitatori"), 7, 14);
+  const ai7 = w(d => gs(d, AI), 0, 7), se7 = w(d => gs(d, SE), 0, 7);
+  const refs = sum("ref", romeDay(new Date(Date.now() - 6 * 864e5)));
+  const SRC_SE = ["Google", "Bing", "DuckDuckGo", "Yahoo"], SRC_AI = ["ChatGPT", "Perplexity", "Claude", "Gemini", "Copilot"];
+  const rs = l => refs.filter(x => l.includes(x[0])).reduce((t, x) => t + x[1], 0);
+  const topRef = refs.find(x => x[0] !== "Diretto (link salvato, app, email)");
+  const vs = (a, b) => !b ? "" : a >= b ? ` (<span class="up">+${Math.round((a / b - 1) * 100)}%</span> sulla settimana prima)` : ` (<span class="dn">−${Math.round((1 - a / b) * 100)}%</span> sulla settimana prima)`;
+  const recap = `<section class="vbox vsum"><h2>In breve · ultimi 7 giorni</h2><ul>
+<li><b>${it(p7)}</b> ${p7 === 1 ? "persona" : "persone"}${vs(p7, p14)}; oggi <b>${it(g(today, "tot:visitatori"))}</b>, ieri ${it(g(yest, "tot:visitatori"))}.</li>
+<li>Visite arrivate dai motori di ricerca: <b>${it(rs(SRC_SE))}</b> · da assistenti IA: <b>${it(rs(SRC_AI))}</b>${topRef ? ` · prima fonte: <b>${esc(topRef[0])}</b>` : ""}.</li>
+<li>Pagine lette dai motori di ricerca: <b>${it(se7)}</b> (Google ${it(w(d => g(d, "bot:Googlebot"), 0, 7))}) · dagli assistenti IA: <b>${it(ai7)}</b>.</li>
+</ul></section>`;
   const hours = sum("hour", today), hmx = Math.max(1, ...hours.map(x => x[1])), hm = Object.fromEntries(hours);
   const hchart = `<div class="vchart h">${Array.from({ length: 24 }, (_, h) => { const k = String(h).padStart(2, "0"), v = hm[k] || 0;
     return `<div class="vc" title="ore ${k}: ${v} pagine"><span style="height:${Math.max(v ? 4 : 1, Math.round(v / hmx * 100))}%"></span><i>${h % 3 ? "" : h}</i></div>`; }).join("")}</div>`;
@@ -466,11 +486,17 @@ async function visitePage(env, u) {
 .vchart .vc span{display:block;background:#1240e0;border-radius:5px 5px 2px 2px;min-height:1px}.vchart.h .vc span{background:#ff7a1a}.vchart i{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:.65rem;font-style:normal;color:var(--muted,#5d6478)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.vbox{background:var(--surface,#f4f6fa);border:1px solid var(--line,#e3e6ee);border-radius:16px;padding:12px 14px}.vbox h2{margin:0 0 8px;font-size:1rem}
 .vrow{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto 34px;gap:8px;align-items:center;font-size:.85rem;padding:3px 0}.vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb{background:#1240e01a;border-radius:99px;height:8px;overflow:hidden}.vb span{display:block;height:100%;background:#1240e0;border-radius:99px}.vrow small{color:var(--muted,#5d6478);text-align:right}
+.vchart em{font-style:normal;font-size:.62rem;text-align:center;color:var(--muted,#5d6478);line-height:1.2}.vchart.b .vc{flex-direction:column-reverse;justify-content:flex-start}.vchart.b .vc{display:flex;flex-direction:column;justify-content:flex-end}
+.vchart.b .vc span{border-radius:2px;background:#0f9d6b}.vchart.b .vc span.ai{background:#8b5cf6;border-radius:5px 5px 0 0}
+.lg{font-weight:500;font-size:.8rem;margin-left:6px}.lg:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.lg.se:before{background:#0f9d6b}.lg.ai:before{background:#8b5cf6}
+.vsum ul{margin:0;padding-left:18px;line-height:1.7}.vsum{margin:10px 0 4px}
+@media (max-width:600px){.vchart em{display:none}.vrec td:nth-child(4){display:none}.vk dd{font-size:1.5rem}}
 .vwide{grid-column:1/-1}.vrec{width:100%;border-collapse:collapse;font-size:.85rem}.vrec td{padding:5px 6px;border-top:1px solid var(--line,#e3e6ee)}.vrec td:first-child{white-space:nowrap;color:var(--muted,#5d6478)}
 </style>
-<p class="crumbs">Pagina privata · non compare su Google · aggiornata a ogni apertura (<a href="">ricarica</a>)</p>
-<h1>Visite al sito</h1><script>try{localStorage.setItem("rc-noc","1")}catch(e){}</script>
+<p class="crumbs">Pagina privata · non compare su Google · si aggiorna da sola ogni 2 minuti (<a href="">ricarica ora</a>)</p>
+<h1>Visite al sito</h1><script>try{localStorage.setItem("rc-noc","1")}catch(e){}setTimeout(()=>{if(document.visibilityState==="visible")location.reload()},120000)</script>
 <p class="sub"><span class="vlive">${live ? `${live} ${live === 1 ? "pagina aperta" : "pagine aperte"} negli ultimi 5 minuti` : "Nessuno sul sito negli ultimi 5 minuti"}</span></p>
+${recap}
 <div class="vtabs">${tabs}<a href="?formato=csv">⬇ Scarica (Excel)</a></div>
 <dl class="vk">
 <div><dt>Persone oggi</dt><dd>${it(g(today, "tot:visitatori"))}</dd>${delta(g(today, "tot:visitatori"), g(yest, "tot:visitatori"))}</div>
@@ -480,7 +506,8 @@ async function visitePage(env, u) {
 <div><dt>Dall'Italia</dt><dd>${Math.round((sum("country").find(x => x[0] === "IT")?.[1] || 0) / Math.max(1, tot("tot:visitatori")) * 100)}%</dd></div>
 <div><dt>Googlebot · ${span === 1 ? "oggi" : span + " g"}</dt><dd>${it(tot("bot:Googlebot"))}</dd><small>pagine lette da Google</small></div>
 </dl>
-<section class="vbox"><h2>Persone al giorno · ultimi 30 giorni</h2>${chart}</section>
+<section class="vbox" style="margin-top:12px"><h2>Persone al giorno · ultimi 30 giorni</h2>${chart}</section>
+<section class="vbox" style="margin-top:12px"><h2>Pagine lette dai robot al giorno · <span class="lg se">motori di ricerca</span> <span class="lg ai">assistenti IA</span></h2>${bchart}</section>
 <div class="vgrid" style="margin-top:12px">
 <section class="vbox"><h2>Oggi ora per ora (pagine viste)</h2>${hchart}</section>
 <section class="vbox vwide"><h2>Ultime visite</h2>${recent.length ? `<table class="vrec">${recent.slice(0, 15).map(r => `<tr><td>${ago(r.t)}</td><td>${esc(r.path)}</td><td>${esc(r.src || "")}</td><td>${esc(r.city || country(r.country))} · ${esc(r.dev)}</td></tr>`).join("")}</table>` : `<p class="note">Ancora nessuna visita registrata col nuovo conteggio.</p>`}</section>
