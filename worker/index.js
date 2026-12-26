@@ -36,7 +36,7 @@ function page({ title, desc, canonical, body, ld, noindex }) {
   title = cutw(title, 70); desc = cutw(desc, 160);
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
+${noindex ? '<meta name="robots" content="noindex">' : `<meta name="robots" content="max-snippet:-1,max-image-preview:large"><link rel="canonical" href="${canonical}">`}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Radar Certificati"><meta property="og:locale" content="it_IT">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canonical || SITE}">
 <meta property="og:image" content="${SITE}/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -130,7 +130,7 @@ ${sc.map(([ch, lv, rb]) => `<tr><td>${ch > 0 ? "+" : ""}${ch}%</td><td class="r"
   links.push(`<a href="/statistiche/">Statistiche del mercato dei certificati</a>`);
 
   const nums = [c.couponPa && `cedola ${pct(c.couponPa)}`, c.barrierPct && `barriera ${pct(c.barrierPct, 0)}`].filter(Boolean).join(", ");
-  const title = `${isin}: ${type} su ${undTxt}${nums ? ` · ${nums}` : ""} | Radar Certificati`;
+  const title = `${isin} ${type}${nums ? ` (${nums})` : ""} su ${undTxt} | Radar Certificati`;
   // domande in chiaro sotto la scheda: sono quelle che si scrivono cercando un ISIN
   const qa = [];
   if (c.couponPa) qa.push([`Quanto rende il certificato ${isin}?`, `Prevede una cedola${c.triggerPct ? " condizionata" : ""} del ${pct(c.couponPa)} annuo${freq ? ` con pagamento ${freq}` : ""}${c.memory ? " ed effetto memoria" : ""}. ${c.triggerPct ? "La cedola è pagata solo se alla data di osservazione i sottostanti sono sopra il livello trigger: non è garantita." : "Il rendimento effettivo dipende dal prezzo di acquisto e dal rimborso a scadenza."}`]);
@@ -143,7 +143,7 @@ ${sc.map(([ch, lv, rb]) => `<tr><td>${ch > 0 ? "+" : ""}${ch}%</td><td class="r"
   const url = `${SITE}/certificato/${isin}`;
   const ld = [{
     "@context": "https://schema.org", "@type": "FinancialProduct", name: `${type} ${isin}`, identifier: isin, url,
-    ...(c.updatedAt ? { dateModified: String(c.updatedAt).slice(0, 10) } : {}), publisher: { "@type": "Organization", name: "Radar Certificati", url: SITE + "/" },
+    ...(c.priceAt || c.firstSeen || c.updatedAt ? { dateModified: String(c.priceAt || c.firstSeen || c.updatedAt).slice(0, 10) } : {}), publisher: { "@type": "Organization", name: "Radar Certificati", url: SITE + "/" },
     description: desc, category: c.category || type, provider: c.issuer ? { "@type": "Organization", name: c.issuer } : undefined,
     ...(c.couponPa ? { annualPercentageRate: c.couponPa } : {}),
     additionalProperty: kv.map(([k, v]) => ({ "@type": "PropertyValue", name: k, value: String(v) })),
@@ -189,10 +189,15 @@ L'esito effettivo (rimborso, importo, ultime cedole) è negli avvisi ufficiali d
 <div class="btns"><a class="btn primary" href="/#q=${encodeURIComponent(unds[0] || c.issuer || "")}">Certificati simili oggi quotati</a>${iss ? `<a class="btn" href="/certificati/${iss}">Tutti i certificati ${esc(c.issuer)}</a>` : ""}<a class="btn" href="https://www.borsaitaliana.it/borsa/cw-e-certificates/scheda/${isin}-SEDX.html?lang=it" rel="nofollow noopener" target="_blank">Borsa Italiana</a></div>
 <h2>Ultimi dati noti</h2><div class="card"><dl class="kv">${kv.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
 <p class="warn"><b>Non è una raccomandazione.</b> Dati storici indicativi raccolti da fonti pubbliche, possono essere incompleti o errati. Fanno fede gli avvisi e i documenti ufficiali dell'emittente. <a href="/note-legali">Avvertenze complete</a></p>`;
-  return page({ title: `${isin}: ${type} su ${undTxt} (non più quotato) | Radar Certificati`,
-    desc: `${isin}, ${type} di ${c.issuer || ""} su ${undTxt}: non più quotato. Ultimi dati noti: cedola, barriera, scadenza e prezzo.`, canonical: url, body,
+  const desc = `${isin}, ${type} di ${c.issuer || ""} su ${undTxt}: non più quotato. Ultimi dati noti: cedola, barriera, scadenza e prezzo.`;
+  return page({ title: `${isin}: ${type} su ${undTxt} (non più quotato) | Radar Certificati`, desc, canonical: url, body,
     ld: [{ "@context": "https://schema.org", "@type": "FinancialProduct", name: `${type} ${isin}`, identifier: isin, url, ...(lastSeen ? { dateModified: lastSeen } : {}),
-      provider: c.issuer ? { "@type": "Organization", name: c.issuer } : undefined }] });
+      description: desc, publisher: { "@type": "Organization", name: "Radar Certificati", url: SITE + "/" },
+      provider: c.issuer ? { "@type": "Organization", name: c.issuer } : undefined }, {
+      "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Radar Certificati", item: SITE + "/" },
+        ...(iss ? [{ "@type": "ListItem", position: 2, name: c.issuer, item: `${SITE}/certificati/${iss}` }] : []),
+        { "@type": "ListItem", position: iss ? 3 : 2, name: isin, item: url }] }] });
 }
 
 function notFound(isin) {
@@ -335,9 +340,10 @@ async function countBeacon(request, env) {
   const src = refSource(d.r || "", site);
   const country = cf.country || "?";
   const items = [["tot", "pagine"], ["page", pageGroup(path)], ["path", path], ["hour", String(romeHour()).padStart(2, "0")]];
-  const h = await sha(`${request.headers.get("cf-connecting-ip") || ""}|${ua}|${day}|radar`);
+  const stub = stubOf(env);
+  const h = await sha(`${request.headers.get("cf-connecting-ip") || ""}|${ua}|${day}|${await stub.salt(day)}`);
   const first = { country, dev, src: src || null, city: cf.country === "IT" && cf.city ? String(cf.city).slice(0, 40) : null };
-  await stubOf(env).add(day, items, h, { t: Date.now(), path, src: src || "", country, dev, city: first.city || "" }, first);
+  await stub.add(day, items, h, { t: Date.now(), path, src: src || "", country, dev, city: first.city || "" }, first);
   return new Response(null, { status: 204 });
 }
 // script aggiunto a ogni pagina: un solo segnale per pagina aperta, dopo 1 secondo visibile
@@ -359,6 +365,16 @@ export class Visite extends DurableObject {
       this.sql.exec("DELETE FROM uv");
       this.sql.exec("INSERT INTO meta VALUES('v2', ?)", new Date().toISOString());
     }
+  }
+  // sale casuale del giorno per l'impronta dei visitatori: nuovo a ogni cambio di giorno, il vecchio si cancella
+  // (insieme alle impronte dei giorni passati), così l'impronta non si può ricalcolare dall'IP
+  salt(day) {
+    const row = this.sql.exec("SELECT v FROM meta WHERE k='salt'").toArray()[0];
+    if (row && String(row.v).startsWith(day + "|")) return row.v.slice(day.length + 1);
+    const v = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join("");
+    this.sql.exec("INSERT INTO meta VALUES('salt', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", `${day}|${v}`);
+    this.sql.exec("DELETE FROM uv WHERE day < ?", day);
+    return v;
   }
   inc(day, k, v) { this.sql.exec("INSERT INTO hits VALUES(?,?,?,1) ON CONFLICT(day,kind,key) DO UPDATE SET n=n+1", day, k, v); }
   add(day, items, h, rec, first) {
@@ -482,7 +498,7 @@ async function handle(request, env, ctx) {
     const u = new URL(request.url);
     if (u.pathname === VISITE_PATH) return visitePage(env, u);
     // Un solo indirizzo per i motori di ricerca: www rimanda al dominio principale (prima erano due copie dello stesso sito).
-    if (u.hostname === "www.radarcertificati.com") return Response.redirect(SITE + u.pathname + u.search, 301);
+    if (u.hostname === "www.radarcertificati.com") return Response.redirect(SITE + u.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "") + u.search, 301);
     // una sola copia del sito: http → https (definitivo)
     if (u.protocol === "http:" && u.hostname === "radarcertificati.com") return Response.redirect(SITE + u.pathname + u.search, 301);
     if (u.pathname === "/api/orologio") {  // diagnosi dell'orologio: la chiave c'è e GitHub la accetta? (non avvia nulla)
@@ -527,7 +543,11 @@ async function handle(request, env, ctx) {
       return new Response(archivedPage(isin, a.certificate, a.lastSeen, hubs), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
-    const lm = Date.parse(e.certificate.updatedAt || "");
+    const ce = e.certificate, lm = Date.parse(ce.priceAt || ce.firstSeen || ce.updatedAt || "");
+    const ims = Date.parse(request.headers.get("if-modified-since") || "");
+    // la pagina non è cambiata dall'ultima visita del motore di ricerca: 304 senza corpo (date al secondo, come nell'intestazione)
+    if (lm && ims && ims >= Math.floor(lm / 1000) * 1000) return new Response(null, { status: 304, headers: {
+      "cache-control": "public, max-age=1800", "last-modified": new Date(lm).toUTCString() } });
     return new Response(certPage(isin, e.certificate, e.history, hubs, e.similar), {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=1800",
         ...(lm ? { "last-modified": new Date(lm).toUTCString() } : {}) },
