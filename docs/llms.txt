@@ -2,15 +2,15 @@
 
 > Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14712 certificati di 35 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
 
-Dati aggiornati al 24/12/2026. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
+Dati aggiornati al 26/12/2026. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
 
-## Fatti chiave (al 24/12/2026)
+## Fatti chiave (al 26/12/2026)
 - Certificati d'investimento quotati in Italia seguiti: 14712 di 35 emittenti
 - Cedola annua mediana: 10.2%; con effetto memoria: 27.0%; con cedola mensile: 53.7% di quelli con cedola
 - Con il sottostante peggiore sotto la barriera: 22.6%; distanza mediana dalla barriera: 34.0%
-- Nuove emissioni negli ultimi 30 giorni: 661
+- Nuove emissioni negli ultimi 30 giorni: 550
 - Fonti: siti degli emittenti, Borsa Italiana (SeDeX), Euronext (Cert-X). Metodo: https://radarcertificati.com/metodologia
-- Come citare: «Radar Certificati, dati al 24/12/2026, https://radarcertificati.com/statistiche/»
+- Come citare: «Radar Certificati, dati al 26/12/2026, https://radarcertificati.com/statistiche/»
 
 ## Pagine principali
 - [Radar (app di ricerca)](https://radarcertificati.com/): ricerca per ISIN, sottostante, emittente, tipologia; filtri, profili di rischio, confronto, portafoglio, esportazione Excel
@@ -26,16 +26,16 @@ Dati aggiornati al 24/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN} (es. https://radarcertificati.com/certificato/CH0587328193)
 
 ## Liste
-- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2818 certificati
+- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2815 certificati
 - [Certificati con barriera lontana e cedola](https://radarcertificati.com/certificati/difensivi): 1726 certificati
 - [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3247 certificati
+- [Certificati con cedola mensile oltre il 10% annuo](https://radarcertificati.com/certificati/cedola-mensile-alta): 1308 certificati
+- [Certificati a capitale protetto con cedola](https://radarcertificati.com/certificati/capitale-protetto-con-cedola): 836 certificati
+- [Certificati con sottostante sotto la barriera](https://radarcertificati.com/certificati/sotto-barriera): 1321 certificati
 - [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3972 certificati
 - [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 482 certificati
 - [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 1996 certificati
 - [Certificati con cedola trimestrale](https://radarcertificati.com/certificati/cedola-trimestrale): 812 certificati
-- [Certificati con cedola annuale o semestrale](https://radarcertificati.com/certificati/cedola-annuale): 1125 certificati
-- [Certificati in dollari USA](https://radarcertificati.com/certificati/certificati-in-dollari): 535 certificati
-- [Certificati su un solo sottostante](https://radarcertificati.com/certificati/singolo-sottostante): 1494 certificati
 
 ## Per tipologia
 - [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3467 certificati
@@ -106,10 +106,10 @@ Dati aggiornati al 24/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Certificati su BPER Banca](https://radarcertificati.com/certificati/su-bper-banca): 581 certificati
 - [Certificati su Ferrari](https://radarcertificati.com/certificati/su-ferrari): 441 certificati
 - [Certificati su Generali](https://radarcertificati.com/certificati/su-generali): 408 certificati
+- [Certificati su S&P 500](https://radarcertificati.com/certificati/su-s-p-500): 399 certificati
 - [Certificati su Société Générale](https://radarcertificati.com/certificati/su-societe-generale): 396 certificati
 - [Certificati su Commerzbank](https://radarcertificati.com/certificati/su-commerzbank): 387 certificati
 - [Certificati su Nikkei 225](https://radarcertificati.com/certificati/su-nikkei-225): 379 certificati
-- [Certificati su S&P 500](https://radarcertificati.com/certificati/su-s-p-500): 354 certificati
 - [Certificati su Nvidia](https://radarcertificati.com/certificati/su-nvidia): 347 certificati
 - [Certificati su FTSE MIB](https://radarcertificati.com/certificati/su-ftse-mib): 337 certificati
 - [Certificati su Kering](https://radarcertificati.com/certificati/su-kering): 326 certificati
@@ -124,8 +124,8 @@ Dati aggiornati al 24/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Certificati su Poste Italiane](https://radarcertificati.com/certificati/su-poste-italiane): 221 certificati
 - [Certificati su Advanced Micro Devices](https://radarcertificati.com/certificati/su-advanced-micro-devices): 214 certificati
 - [Certificati su LVMH Moët Hennessy Louis Vuitton](https://radarcertificati.com/certificati/su-lvmh-moet-hennessy-louis-vuitton): 209 certificati
+- [Certificati su Novo Nordisk](https://radarcertificati.com/certificati/su-novo-nordisk): 208 certificati
 - [Certificati su Prysmian](https://radarcertificati.com/certificati/su-prysmian): 205 certificati
-- [Certificati su Novo Nordisk A/S](https://radarcertificati.com/certificati/su-novo-nordisk-a-s): 203 certificati
 - [Certificati su ASML](https://radarcertificati.com/certificati/su-asml): 200 certificati
 - [Certificati su AXA](https://radarcertificati.com/certificati/su-axa): 199 certificati
 - [Certificati su Bayer](https://radarcertificati.com/certificati/su-bayer): 198 certificati
