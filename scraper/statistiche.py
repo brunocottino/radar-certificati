@@ -61,7 +61,7 @@ CUR = ' aria-current="page"'
 
 def write(slug, h1, desc, lead, body, qs, extra_ld=None):
     url = f"{SITE}/statistiche/{slug}" if slug else f"{SITE}/statistiche/"
-    nav = '<nav class="stnav">' + "".join(
+    nav = '<nav class="stnav" aria-label="Sezioni statistiche">' + "".join(
         f'<a href="/statistiche/{s}"{CUR if s == slug else ""}>{esc(n)}</a>' for s, n in NAV) + "</nav>"
     crumbs = '<p class="crumbs"><a href="/">Radar Certificati</a> › ' + (
         f'<a href="/statistiche/">Statistiche</a> › {esc(h1)}' if slug else "Statistiche") + "</p>"
