@@ -238,6 +238,7 @@ tr.sp td{height:auto;border:none;padding:0}
 .inline-detail{border:2px solid var(--accent);border-radius:var(--r);background:var(--surface);padding:16px;display:grid;gap:14px}
 .cmp-table td,.cmp-table th{height:auto;padding:7px 10px;white-space:normal;vertical-align:top}
 .cmp-table th{position:static;cursor:default;text-align:left}
+.cmp-table th .cmp-rm{border:none;background:none;color:var(--muted);font-size:1rem;line-height:1;padding:2px 6px;margin-left:4px;cursor:pointer;vertical-align:middle}.cmp-table th .cmp-rm:hover{color:var(--bad)}
 .cmp-table td:first-child{color:var(--muted);text-align:left;font-family:var(--f-ui);font-size:.78rem}
 .cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;font-size:.88rem;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
 .cmpbar button{border-radius:99px}
@@ -847,12 +848,26 @@ body:has(#cmpbar:not([hidden])) .inst{display:none!important}
   .steprow .objs{flex:1}
   #chips .lab{margin-right:2px}
   .steprow{flex-wrap:nowrap}
-  .steprow .objs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent);padding-right:24px}
+  .steprow{flex-wrap:wrap;row-gap:6px}
+  .steprow .objs{flex:1 1 auto;flex-wrap:wrap;row-gap:4px}
   .steprow .objs button{flex:none}
   .resrow{flex-wrap:nowrap!important;align-items:center}
   .resrow>#chips{flex:1}
   .resrow>.row{flex:none;flex-wrap:nowrap}
+  /* filtri completi: pannello solo quando aperto (da «Tutti i filtri» o «+N altri») */
+  #fpanel:has(#fbox:not([open])){display:none}
+  #fpanel{scroll-margin-top:calc(var(--top-h,250px) + 8px)}
+  .ov>summary{padding:6px 12px;font-size:.82rem;gap:8px}
+  .ov:not([open]){margin-bottom:8px}
+  #tcols-slot .lnk{white-space:nowrap}
+  @media (max-width:1499px){#chips .lab{display:none}}
+  #chips .chip,#chips .linkbtn{white-space:nowrap}
+  @media (max-width:1199px){.resrow{flex-wrap:wrap!important}.resrow>#chips{flex:1 1 100%}}
 }
+body:not(:has(#vt)) #tcols-slot{display:none}
+#vtb td:first-child{white-space:nowrap;padding:0 4px 0 6px}
+#vtb td:first-child .star,#vtb td:first-child .check{display:inline-flex;vertical-align:middle;align-items:center}
+#vtb td:first-child .check{padding:4px}
 @media (max-width:819px){
   .howto{padding:10px 38px 10px 12px}
   .howto ol{gap:7px}
@@ -956,6 +971,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
           <option value="score">Punteggio</option><option value="xr">Rendimento extra a parità di distanza</option><option value="cd">Cedola e distanza</option><option value="ytm">Rend. lordo stimato</option><option value="er">Rendimento atteso</option>
           <option value="prob">Prob. tenuta barriera</option><option value="dist">Distanza del peggiore</option><option value="sigma">Margine in dev. std</option>
           <option value="coupon">Cedola</option><option value="new">Più recenti</option><option value="price">Prezzo (più basso)</option><option value="mat">Scadenza (più vicina)</option><option value="matfar">Scadenza (più lontana)</option><option value="spread">Spread (più stretto)</option></select></label>
+        <span id="tcols-slot" class="only-wide"></span>
         <button id="export" class="only-wide" title="Esporta in Excel esattamente i risultati filtrati">Esporta Excel</button>
       </div>
     </div>
@@ -1630,9 +1646,21 @@ function renderTable(){
   const res=$("#results");
   const head=COLS.map(([t,k,s],i)=>{const on=s&&state.sort.key===s;return `<th class="${k} ${on?"sorted":""}" ${s?`data-sort="${s}"`:""}${on?` aria-sort="${state.sort.dir<0?"descending":"ascending"}"`:""}>${s?`<button type="button" class="thb">${t}${on?(state.sort.dir<0?" ↓":" ↑"):""}</button>`:i?t:`<span class="sr">Preferiti e confronto</span>`}</th>`}).join("");
   const HIDE=[5,10,13,14,15,17,18,19,20,21],full=ls.get("rc-tfull",false)||HIDE.some(i=>COLS[i-1][2]&&COLS[i-1][2]===state.sort.key);
-  res.innerHTML=`<div class="vtt only-wide"><button id="tcols" class="lnk">${full?"Meno colonne":`Più colonne (${COLS.length-1-HIDE.length} su ${COLS.length-1})`}</button></div><div class="vt ${full?"":"ess"}" id="vt"><table><thead><tr>${head}</tr></thead><tbody id="vtb"></tbody></table></div>`;
-  vt=$("#vt");vt.addEventListener("scroll",paintRows,{passive:true});paintRows();
+  const slot=$("#tcols-slot");if(slot)slot.innerHTML=`<button id="tcols" class="lnk" title="Mostra o nasconde le colonne secondarie">${full?"Meno colonne":`Più colonne (${COLS.length-1-HIDE.length} su ${COLS.length-1})`}</button>`;
+  res.innerHTML=`<div class="vt ${full?"":"ess"}" id="vt"><table><thead><tr>${head}</tr></thead><tbody id="vtb"></tbody></table></div>`;
+  vt=$("#vt");vt.addEventListener("scroll",paintRows,{passive:true});vt.addEventListener("wheel",vtWheel,{passive:false});sizeVt();paintRows();if(ROWS.length<15)sizeVt();
 }
+/* altezza della tabella: sta tutta sotto la testata fissa; se c'entra, già nella prima schermata; con poche righe si accorcia */
+function sizeVt(){if(!vt||!document.contains(vt))return;const H=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--row-h"))||44;
+  const th=$("#top").offsetHeight,avail=innerHeight-th-16,first=innerHeight-(vt.getBoundingClientRect().top+scrollY)-12;
+  let h=first>=Math.min(260,avail)?Math.min(first,avail):avail;h=Math.min(h,40+ROWS.length*H+2);
+  const t=vt.querySelector("table");if(ROWS.length<15&&t&&vt.querySelector("#vtb tr.r"))h=Math.min(h,t.offsetHeight+2);vt.style.height=Math.max(80,Math.round(h))+"px";vt.style.minHeight="0"}
+/* rotella sulla tabella: prima porta la tabella tutta in vista (intestazione sotto la testata, fondo nello schermo), poi scorre le righe */
+function vtWheel(e){if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1),r=vt.getBoundingClientRect(),th=$("#top").offsetHeight;
+  let m=0;if(d>0&&r.bottom>innerHeight+1&&document.documentElement.scrollHeight-innerHeight-scrollY>1)m=Math.min(d,r.bottom-innerHeight+8);else if(d<0&&r.top<th-1)m=Math.max(d,r.top-th-8);
+  if(m){e.preventDefault();scrollBy({top:m,behavior:"instant"})}}
+["#ov","#fbox"].forEach(s=>$(s)?.addEventListener("toggle",()=>{sizeVt();$("#allf")?.setAttribute("aria-expanded",$("#fbox").open)}));
+$("#howto-x")?.addEventListener("click",()=>setTimeout(sizeVt,0));
 let lastPaint="";
 function paintRows(){
   if(!vt)return;const H=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--row-h"))||44;
@@ -2441,12 +2469,14 @@ function closeDrawers(){const was=!$("#drawer").hidden||!$("#cmp").hidden||!$("#
 addEventListener("popstate",()=>{if(BACKING){BACKING=false;toHash()}if(!$("#drawer").hidden||!$("#cmp").hidden||!$("#pf").hidden){$("#drawer").hidden=true;$("#cmp").hidden=true;$("#pf").hidden=true;document.body.style.overflow="";DSEQ++;if(DFOCUS&&document.contains(DFOCUS))try{DFOCUS.focus({preventScroll:true})}catch(e){}DFOCUS=null}});
 
 /* ---------- confronto ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cmp-rm]");if(!b)return;e.stopImmediatePropagation();CMP.delete(b.dataset.cmpRm);renderCmpBar();render(false);
+  if(CMP.size>=2)openCmp();else{closeDrawers();toast("Confronto chiuso: serve almeno 2 certificati")}});
 function renderCmpBar(){$("#cmpbar").hidden=!CMP.size;$("#cmptxt").textContent=`${CMP.size} da confrontare (max 4)`}
 async function openCmp(){
   const cs=[...CMP].map(i=>BYISIN.get(i)).filter(Boolean);if(cs.length<2){toast("Seleziona almeno 2 certificati");return}
   const js=await Promise.all(cs.map(c=>loadDetail(c.isin)));
-  const R=[["Emittente",c=>esc(c.issuer)],["Sottostanti",c=>esc(c.unds.join(", "))],["Categoria",c=>esc(c.cat)],["Prob. tenuta",c=>`<span class="${pcls(c.prob)}">${probTxt(c)}</span>`,c=>c.prob,1],["Dist. barriera peggiore",c=>`<span class="${cls(c.dist)}">${pct(c.dist)}</span>`,c=>c.dist,1],["Dist. trigger",c=>pct(c.trigDist),c=>c.trigDist,1],["Barriera / trigger",c=>`${pct(c.barrierPct,0)} / ${pct(c.triggerPct,0)}`],["Cedola p.a.",c=>pct(c.couponPa,2)+" "+freqTxt(c.freq),c=>c.couponPa,1],["Memoria",c=>c.memory?"Sì":"No"],["Richiamo",c=>esc(c.callable||"—")],["Denaro / lettera",c=>`${fmt(c.bid)} / ${fmt(c.ask)}`],["Prezzo %",c=>pct(c.pricePct,2)],["Spread",c=>pct(c.spread,2),c=>c.spread,-1],["Rend. a scadenza",c=>pct(c.ytm),c=>c.ytmHigh?null:c.ytm,1],["Rend. a richiamo",c=>pct(c.ytc)],["Vol peggiore",c=>pct(c.wvol,0),c=>c.wvol,-1],["Prossima cedola",c=>dshort(c.couponDate)],["Prossimo richiamo",c=>c.call?`<span class="${c.call.lvl==="alto"?"neg":"ca"}">${dshort(c.callDate)} · ${fmt(c.call.p*100,0)}%</span>`:dshort(c.callDate)],["Se richiamato, in tutto",c=>c.call?pct(c.call.tot):"—"],["Scadenza",c=>dshort(c.matDate)],["Punteggio",c=>c.score,c=>c.score,1]];
-  $("#cmpbody").innerHTML=`<div class="dhead"><b>Confronto</b><button data-close aria-label="Chiudi">✕</button></div><p class="note" style="margin:0">In verde il valore più favorevole di ogni riga secondo il criterio numerico (non un giudizio complessivo).</p><div class="tbl-wrap" style="overflow:auto"><table class="cmp-table"><thead><tr><th></th>${cs.map(c=>`<th><button class="isin" data-open="${esc(c.isin)}">${esc(c.isin)}</button></th>`).join("")}</tr></thead><tbody>${R.map(([l,f,v,dir])=>{const vals=v?cs.map(c=>v(c)):[];const ok=vals.filter(x=>x!=null);const best=ok.length>1&&new Set(ok).size>1?(dir>0?Math.max(...ok):Math.min(...ok)):null;
+  const R=[["Punteggio",c=>c.score,c=>c.score,1],["Emittente",c=>esc(c.issuer)],["Sottostanti",c=>esc(c.unds.join(", "))],["Categoria",c=>esc(c.cat)],["Prob. tenuta",c=>`<span class="${pcls(c.prob)}">${probTxt(c)}</span>`,c=>c.prob,1],["Dist. barriera peggiore",c=>`<span class="${cls(c.dist)}">${pct(c.dist)}</span>`,c=>c.dist,1],["Dist. trigger",c=>pct(c.trigDist),c=>c.trigDist,1],["Barriera / trigger",c=>`${pct(c.barrierPct,0)} / ${pct(c.triggerPct,0)}`],["Cedola p.a.",c=>pct(c.couponPa,2)+" "+freqTxt(c.freq),c=>c.couponPa,1],["Memoria",c=>c.memory?"Sì":"No"],["Richiamo",c=>esc(c.callable||"—")],["Prezzo %",c=>pct(c.pricePct,2)+(c.stale?` <span class="note" title="${esc(c.priceAt?"Prezzo del "+dtime(c.priceAt):"Prezzo non aggiornato")}">⚠ vecchio</span>`:"")],["Spread",c=>pct(c.spread,2),c=>c.spread,-1],["Rend. a scadenza",c=>pct(c.ytm),c=>c.ytmHigh?null:c.ytm,1],["Rend. a richiamo",c=>pct(c.ytc)],["Vol peggiore",c=>pct(c.wvol,0),c=>c.wvol,-1],["Prossima cedola",c=>dshort(c.couponDate)],["Prossimo richiamo",c=>c.call?`<span class="${c.call.lvl==="alto"?"neg":"ca"}">${dshort(c.callDate)} · ${fmt(c.call.p*100,0)}%</span>`:dshort(c.callDate)],["Se richiamato, in tutto",c=>c.call?pct(c.call.tot):"—"],["Scadenza",c=>dshort(c.matDate)]];
+  $("#cmpbody").innerHTML=`<div class="dhead"><b>Confronto</b><button data-close aria-label="Chiudi">✕</button></div><p class="note" style="margin:0">In verde il valore più favorevole di ogni riga secondo il criterio numerico (non un giudizio complessivo).</p><div class="tbl-wrap" style="overflow:auto"><table class="cmp-table"><thead><tr><th></th>${cs.map(c=>`<th><button class="isin" data-open="${esc(c.isin)}">${esc(c.isin)}</button><button class="cmp-rm" data-cmp-rm="${esc(c.isin)}" aria-label="Togli ${esc(c.isin)} dal confronto" title="Togli dal confronto">×</button></th>`).join("")}</tr></thead><tbody>${R.map(([l,f,v,dir])=>{const vals=v?cs.map(c=>v(c)):[];const ok=vals.filter(x=>x!=null);const best=ok.length>1&&new Set(ok).size>1?(dir>0?Math.max(...ok):Math.min(...ok)):null;
     return `<tr><td>${l}</td>${cs.map((c,i)=>`<td${best!=null&&vals[i]===best?' class="best" title="Valore più favorevole della riga"':""}>${f(c)}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`;
   if(!history.state?.rc)try{history.pushState({rc:1},"",location.href)}catch(e){}$("#cmp").hidden=false;document.body.style.overflow="hidden";
 }
@@ -2555,12 +2585,16 @@ function chips(){
     state.sec.forEach(i=>out.push(chip("sec:"+i,"Settore: "+i)));
   }
   const any=state.q||out.length;
-  const MAXC=3,more=out.length-MAXC,cut=!chipsOpen&&more>1&&innerWidth>=820;
+  // filtri che si scostano dal profilo scelto (cambiati, tolti o aggiunti): il profilo da solo non conta come «filtri»
+  const pre=PRESETS[state.profile]||{},nul=v=>v===""||v===false||v==null?null:v;
+  const ex=ISIN?0:Object.keys(pre).filter(k=>nul(state.f[k])!==nul(pre[k])).length+(state.f.illiq?1:0)+(state.f.lev?1:0)
+    +[...NUMF,...SELF,...BOOLF].filter(k=>!(k in pre)&&k!=="illiq"&&k!=="lev"&&nul(state.f[k])!=null).length+state.iss.size+state.sec.size;
+  const MAXC=innerWidth<1400?1:innerWidth<1700?2:3,more=out.length-MAXC,cut=more>1&&innerWidth>=820;
   $("#chips").innerHTML=(out.length?`<span class="lab">Filtri attivi</span>`:"")+(cut?out.slice(0,MAXC):out).join("")
-    +(cut?`<button class="chip more" id="chips-more">+${more} altri</button>`:chipsOpen&&more>1?`<button class="linkbtn" id="chips-more">mostra meno</button>`:"")
-    +(any?`<button class="linkbtn" id="reset">Azzera tutto</button>`:"");
-  $("#n-filt").textContent=out.length?`(${out.length})`:"";const nf2=$("#n-filt2");if(nf2)nf2.textContent=out.length?`(${out.length} attivi)`:"";
-  $("#nb-filt").textContent=out.length||"";$("#fsum").textContent=fsumText(out.length);
+    +(cut?`<button class="chip more" id="chips-more" title="Apre tutti i filtri">+${more} altri</button>`:"")
+    +(any?`<button class="linkbtn" id="reset">Azzera tutto</button>`:"")+`<button class="linkbtn" id="allf" aria-controls="fbox" aria-expanded="${$("#fbox").open}">Tutti i filtri${ex?` (${ex})`:""}</button>`;
+  $("#n-filt").textContent=out.length?`(${out.length})`:"";const nf2=$("#n-filt2");if(nf2)nf2.textContent=ex?`(${ex} oltre il profilo)`:"";
+  $("#nb-filt").textContent=ex||"";$("#fsum").textContent=fsumText(out.length);
 }
 const chip=(k,t)=>`<span class="chip">${esc(t)}<button data-rm="${esc(k)}" aria-label="Rimuovi filtro ${esc(t)}">×</button></span>`;
 function rmChip(k){if(k==="illiq-off")state.f.illiq=true;else if(k==="lev-off")state.f.lev=true;else if(k.startsWith("iss:"))state.iss.delete(k.slice(4));else if(k.startsWith("sec:"))state.sec.delete(k.slice(4));
@@ -2793,7 +2827,7 @@ $("#bnav").addEventListener("click",e=>{const b=e.target.closest("[data-nav]");i
   else if(n==="fav"){state.f.fav=!state.f.fav;update();scrollTo({top:0});toast(state.f.fav?"Solo preferiti":"Tutti i certificati")}});
 $("#view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.view=b.dataset.v;ls.set("rc-view",state.view);render(false)});
 $("#issuers").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=b.dataset.i;state.iss.has(i)?state.iss.delete(i):state.iss.add(i);update()});
-$("#chips").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){rmChip(r.dataset.rm);return}if(e.target.id==="reset")resetAll();if(e.target.id==="chips-more"){chipsOpen=!chipsOpen;chips()}});
+$("#chips").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){rmChip(r.dataset.rm);return}if(e.target.id==="reset")resetAll();if(e.target.id==="chips-more"||e.target.id==="allf")openSheet(!(e.target.id==="allf"&&$("#fbox").open))});
 $("#home").addEventListener("click",e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();goHome()});
 if(!ls.get("rc-howto",false))$("#howto").hidden=false;
 $("#howto-x").addEventListener("click",()=>{$("#howto").hidden=true;ls.set("rc-howto",true)});
