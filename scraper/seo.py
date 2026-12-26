@@ -8,6 +8,7 @@
 
 Le schede dei singoli certificati non sono file: le costruisce il worker da api/v1/isin/<gg>.json.
 """
+import hashlib
 import html
 import json
 import os
@@ -17,6 +18,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import quote
 from statistics import median
 from zoneinfo import ZoneInfo
 
@@ -38,7 +40,13 @@ OGGI = TODAY.strftime("%d/%m/%Y")
 WARN = ('<p class="warn" id="avvertenze"><b>Non è una raccomandazione.</b> Le informazioni di questa pagina hanno solo scopo informativo: dati pubblici e '
         "calcoli automatici, uguali per tutti, che non tengono conto della situazione di chi legge e non sono consulenza né un invito a comprare o vendere. I certificati sono strumenti complessi: si può perdere anche tutto il capitale investito. Prima di ogni decisione "
         'leggere KID e documentazione dell\'emittente. <a href="/note-legali">Avvertenze complete</a> · <a href="/metodologia">Come sono calcolati i dati</a></p>')
-MIN_UND = 3  # raccolta per sottostante solo con almeno 3 certificati
+MIN_UND = 3  # raccolte per emittente, tipologia, settore: almeno 3 certificati
+MIN_SOTT = 5  # raccolta per sottostante solo con almeno 5 certificati (sotto, pagine troppo povere)
+# stesso sottostante con ticker diversi (borse, classi di azioni, ADR, ETC) o ticker abbreviati dalle fonti: un'unica raccolta.
+# MRK (Barclays, Crédit Agricole) non è unito a Merck KGaA: dalle fonti non si capisce se sia Merck KGaA o Merck & Co.
+ALIAS = {"ADY.V": "Adyen", "ADYEN.AS": "Adyen", "^SPX": "S&P 500", "^GSPC": "S&P 500", "GOOG": "Alphabet", "GOOGL": "Alphabet",
+         "BABA": "Alibaba", "9988.HK": "Alibaba", "NOVO-B.CO": "Novo Nordisk", "NVO": "Novo Nordisk",
+         "STO.AX": "Banco Santander", "SAN.MC": "Banco Santander", "CL=F": "Petrolio grezzo", "CRUD.MI": "Petrolio grezzo"}
 
 # famiglie di prodotto: (nome, slug, regex su tipo/richiamo/tipologia di mercato). Un certificato può stare in più famiglie.
 # Le regex sono usate anche dal worker (JavaScript): solo sintassi comune.
@@ -178,7 +186,7 @@ def page(title, desc, canonical, body, ld=None):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
-<link rel="icon" href="/icon.svg?v=10" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=10"><link rel="preload" href="/fonts/geist-400-800-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/seo.css?v=5">
+<link rel="icon" href="/icon.svg?v=10" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=10"><link rel="preload" href="/fonts/geist-400-800-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/seo.css?v=6">
 {ldj}
 </head><body>
 <header class="top"><div><a class="brand" href="/"><img src="/icon-64.png" alt="" width="32" height="32">Radar Certificati</a>
@@ -294,7 +302,11 @@ def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", o
             + f"<h2>Certificati {esc(what)} {order}</h2>" + table(certs, col) + extra
             + "<h2>Domande frequenti</h2>" + "".join(f"<details open><summary>{esc(a)}</summary><p>{esc(b)}</p></details>" for a, b in qs)
             + "<!--REL-->")
-    title = f"{h1}: {len(certs)} a confronto ({MESE}) | Radar Certificati"
+    title = f"{h1}: {len(certs)} a confronto ({MESE})"
+    if len(title) <= 65:
+        title += " | Radar Certificati"
+    elif len(title := f"{h1}: {len(certs)} a confronto") > 70:
+        title = f"{h1} ({len(certs)})"
     PENDING.append((slug, title, desc, url, body, ld, list(parents)))
     return {"slug": slug, "name": h1, "n": len(certs)}
 
@@ -313,6 +325,36 @@ def flush(groups):
                 '<h3>Sottostanti più seguiti</h3><ul class="tags">' + links(groups["unds"][:24], slug) + "</ul>"
                 '<p class="note"><a href="/certificati/">Tutte le raccolte</a> · <a href="/guida-certificati">Guida ai certificati</a></p>')
         (OUT / f"{slug}.html").write_text(page(title, desc, url, body.replace("<!--REL-->", rel), ld))
+
+
+def redirects(old_hubs, old_pages, hubs):
+    """Raccolte pubblicate in passato e non più generate (unite a un'altra, scese sotto la soglia): pagina di rimando, così il link non dà 404.
+    Destinazione: la raccolta che ha preso gli stessi ticker/emittenti/settori, altrimenti la ricerca nel radar, altrimenti l'indice."""
+    live = {f.stem for f in OUT.glob("*.html")}
+    moved = {}
+    for kind in ("tickers", "issuers", "sectors"):
+        for k, old in (old_hubs.get(kind) or {}).items():
+            new = (hubs.get(kind) or {}).get(k)
+            if new and new != old and new in live:
+                moved.setdefault(old, new)
+    for slug, (what, val) in old_pages.items():
+        if slug in live:
+            continue
+        if slug in moved:
+            to = f"/certificati/{moved[slug]}"
+        elif what == "to" and (not val.startswith("/certificati/") or val == "/certificati/" or val.removeprefix("/certificati/") in live):
+            to = val
+        elif what == "name":
+            to = "/#q=" + quote(val)
+        else:
+            to = "/certificati/"
+        canon = SITE + (to if to.startswith("/certificati/") else "/")
+        body = (f'<h1>Questa raccolta è stata spostata</h1><p class="lead">La pagina ora è <a href="{esc(to)}">qui</a>. '
+                '<a href="/certificati/">Tutte le raccolte</a></p>')
+        out = page("Raccolta spostata | Radar Certificati", "Questa raccolta di certificati è stata spostata.", canon, body)
+        out = out.replace('<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">',
+                          f'<meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url={esc(to)}">')
+        (OUT / f"{slug}.html").write_text(out)
 
 
 def guide(n, n_iss):
@@ -405,12 +447,14 @@ LEGAL = [
         "a nessuno dei marchi citati; nomi di prodotto come Cash Collect, Phoenix o Express sono usati in senso descrittivo e possono essere marchi "
         "registrati dei rispettivi emittenti."]),
     ("Citazioni e riuso dei dati", [
-        "Testi, statistiche e calcoli del sito possono essere citati indicando la fonte (Radar Certificati, radarcertificati.com). Non possono essere "
-        "ripubblicati presentandoli come consulenza o raccomandazione d'investimento. L'API pubblica è fornita senza garanzie e può cambiare o "
+        "Si possono riusare, citando la fonte (Radar Certificati, radarcertificati.com), i calcoli del sito (distanze, settori, statistiche). "
+        "Prezzi e quotazioni restano dei rispettivi titolari (emittenti, Borsa Italiana, Euronext), con le loro condizioni, e non sono concessi in "
+        "licenza dal sito. Nulla può essere ripubblicato presentandolo come consulenza o raccomandazione d'investimento. L'API pubblica è fornita senza garanzie e può cambiare o "
         "essere sospesa in qualsiasi momento."]),
     ("Privacy e cookie", [
         "Il sito non usa cookie, non ha pubblicità né strumenti di profilazione, e non chiede registrazione. Per sapere quante pagine vengono "
-        "viste usa Cloudflare Web Analytics, che conta le visite in forma aggregata senza cookie e senza identificare chi naviga, e un proprio contatore anonimo: per sapere quanti visitatori ci sono in un giorno usa un'impronta cifrata (non reversibile) di indirizzo e browser, che non viene mai salvata in chiaro e si cancella il giorno dopo. Preferiti, profilo, "
+        "viste usa un proprio contatore anonimo, senza cookie: per sapere quanti visitatori ci sono in un giorno usa un'impronta cifrata (non reversibile) di indirizzo e browser, che non viene mai salvata in chiaro e si cancella il giorno dopo. "
+        "Il contatore tiene anche un elenco delle ultime 300 visite (ora, pagina, sito di provenienza, paese o città, tipo di dispositivo), senza indirizzo IP. Preferiti, profilo, "
         "tema e impostazioni restano solo nel browser di chi lo usa (memoria locale) e non vengono inviati a nessuno. Il sito è ospitato da "
         "Cloudflare, che tratta i dati tecnici delle connessioni (per esempio l'indirizzo IP) per erogarlo.",
         "Base giuridica: legittimo interesse a far funzionare il sito, proteggerlo e misurarne l'uso in forma aggregata (art. 6, par. 1, lett. f del "
@@ -479,16 +523,26 @@ def method(n, n_iss):
             + '<div class="btns"><a class="btn primary" href="/">Cerca nel radar</a><a class="btn" href="/guida-certificati">Guida ai certificati</a></div>')
     (DOCS / "metodologia.html").write_text(page("Metodologia e fonti: come Radar Certificati calcola distanze, rendimenti e probabilità",
         f"Da dove vengono i dati di {n} certificati, quando sono aggiornati e come sono calcolati distanza dalla barriera, rendimento e probabilità di tenuta (Monte Carlo), con i limiti del modello.",
-        url, body, [crumbs_ld("Metodologia", url), {"@context": "https://schema.org", "@type": "Dataset", "name": "Certificati d'investimento quotati in Italia",
-            "description": f"Dati giornalieri di {n} certificati d'investimento quotati su SeDeX, Cert-X/EuroTLX e Vorvel: emittente, tipologia, sottostanti, cedola, barriera, distanza dalla barriera, scadenza, prezzi, probabilità stimata di tenuta.",
-            "url": url, "inLanguage": "it", "isAccessibleForFree": True, "dateModified": TODAY.isoformat(),
-            "creator": {"@type": "Organization", "name": "Radar Certificati", "url": SITE + "/"},
-            "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": SITE + "/api/v1/certificates.json"}]}]))
+        url, body, [crumbs_ld("Metodologia", url)]))
 
 
 def main():
     certs = [c for c in json.loads(CERTS.read_text())["certificates"] if ISIN_RE.match(c.get("isin") or "")]
     first = json.loads(FIRST.read_text()) if FIRST.exists() else {}
+    # raccolte già pubblicate: quelle che spariscono (unite, troppo piccole) diventano rimandi, per non dare 404
+    old_hubs = {}
+    try:
+        old_hubs = json.loads((OUT / "hubs.json").read_text())
+    except (OSError, ValueError):
+        pass
+    old_pages = {}
+    for f in OUT.glob("*.html"):
+        if f.stem == "index":
+            continue
+        txt = f.read_text(errors="ignore")
+        m = re.search(r'http-equiv="refresh" content="0;url=([^"]+)"', txt)
+        h = re.search(r"<h1>Certificati su ([^<]+)</h1>", txt)
+        old_pages[f.stem] = ("to", html.unescape(m.group(1))) if m else ("name", html.unescape(h.group(1))) if h else (None, None)
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir(parents=True)
     groups = {"issuers": [], "families": [], "unds": [], "sectors": [], "special": []}
@@ -511,6 +565,7 @@ def main():
         groups["issuers"].append(hub(slug, f"Certificati {name}", f"emessi da {name}", cs, crumb=name, extra=extra))
         hubs["issuers"][name] = slug
     groups["combo"] = []
+    famhub = {}
 
     # famiglie di prodotto
     for label, slug, rx in FAMILIES:
@@ -521,6 +576,7 @@ def main():
         short = label.split(" (")[0]
         fam = hub(slug, h1, label, cs, intro=FAMILY_TEXT.get(slug, ""), crumb=short.replace("a capitale ", "").replace("a leva", "leva"), fam=(short, slug))
         groups["families"].append(fam)
+        famhub[slug] = (fam, cs)
         hubs["families"].append([label, slug, rx])
         # tipologia × emittente ("Cash Collect UniCredit"): le ricerche più frequenti dopo quelle per nome
         per = defaultdict(list)
@@ -543,23 +599,35 @@ def main():
     # stesso titolo con più ticker (borse diverse) o nomi troncati ("...Paschi di Sien"): si uniscono per inizio del nome
     merged, tick_of = {}, {}
     for t, cs in sorted(by_t.items(), key=lambda x: -len(x[1])):
-        key = slugify(und_name(names[t])).replace("-", "")[:22]  # "Euro Stoxx 50" e "Eurostoxx50" sono lo stesso indice
+        key = slugify(ALIAS.get(t) or und_name(names[t])).replace("-", "")[:22]  # "Euro Stoxx 50" e "Eurostoxx50" sono lo stesso indice
         g = merged.setdefault(key, {"certs": {}, "names": [], "tickers": []})
         g["certs"].update(cs)
         g["names"] += names[t]
         g["tickers"].append(t)
     used = set()
+    combo_fams = [famhub[f[1]] for f in FAMILIES[:2] if f[1] in famhub]  # Cash Collect, Phoenix
+    groups["combo_und"], groups["combo_sec"] = [], []
     for key, g in sorted(merged.items(), key=lambda x: -len(x[1]["certs"])):
-        if len(g["certs"]) < MIN_UND:
+        if len(g["certs"]) < MIN_SOTT:
             continue
-        name = und_name(g["names"])
+        name = next((ALIAS[t] for t in g["tickers"] if t in ALIAS), None) or und_name(g["names"])
         slug = "su-" + slugify(name)
         if slug in used:
             slug += "-" + slugify(g["tickers"][0])
         used.add(slug)
-        groups["unds"].append(hub(slug, f"Certificati su {name}", f"su {name}", list(g["certs"].values()), crumb=name))
+        uh = hub(slug, f"Certificati su {name}", f"su {name}", list(g["certs"].values()), crumb=name)
+        groups["unds"].append(uh)
         for t in g["tickers"]:
             hubs["tickers"][t] = slug
+        # tipologia × sottostante ("Cash Collect su Intesa Sanpaolo")
+        for fam, fcs in combo_fams:
+            fset = {c["isin"] for c in fcs}
+            ucs = [c for i, c in g["certs"].items() if i in fset]
+            if len(ucs) >= MIN_COMBO and len(ucs) < len(g["certs"]):
+                short = fam["name"].removeprefix("Certificati ")
+                groups["combo_und"].append(hub(f"{fam['slug']}-su-{slug[3:]}", f"Certificati {short} su {name}", f"{short} su {name}", ucs,
+                                               intro=FAMILY_TEXT.get(fam["slug"], ""), crumb=f"{short} {name}", fam=(short, fam["slug"]),
+                                               parents=[uh, fam]))
 
     # settori
     by_s = defaultdict(list)
@@ -570,8 +638,18 @@ def main():
         if len(cs) < MIN_UND:
             continue
         slug = "settore-" + slugify(s)
-        groups["sectors"].append(hub(slug, f"Certificati settore {s}", f"sul settore {s}", cs))
+        sh = hub(slug, f"Certificati settore {s}", f"sul settore {s}", cs)
+        groups["sectors"].append(sh)
         hubs["sectors"][s] = slug
+        # tipologia × settore ("certificati bancari Cash Collect")
+        for fam, fcs in combo_fams:
+            fset = {c["isin"] for c in fcs}
+            scs = [c for c in cs if c["isin"] in fset]
+            short = fam["name"].removeprefix("Certificati ")
+            if len(scs) >= MIN_COMBO and len(scs) < len(cs):
+                h1 = {"Banche": f"Certificati bancari {short}", "Indici": f"Certificati {short} su indici"}.get(s, f"Certificati {short} settore {s}")
+                groups["combo_sec"].append(hub(f"{fam['slug']}-{slugify(s)}", h1, f"{short} del settore {s}", scs,
+                                               intro=FAMILY_TEXT.get(fam["slug"], ""), fam=(short, fam["slug"]), parents=[sh, fam]))
 
     # liste speciali
     soon = (TODAY + timedelta(days=180)).isoformat()
@@ -583,6 +661,21 @@ def main():
                   [c for c in certs if c.get("couponPa") and (c.get("distBarrier") or -1) >= 40],
                   intro="Certificati a cedola con il sottostante peggiore ad almeno il 40% sopra la barriera capitale: un margine ampio prima della barriera, che però non elimina il rischio di perdere il capitale né il rischio emittente."))
     sp.append(hub("cedola-mensile", "Certificati con cedola mensile", "con cedola mensile", [c for c in certs if c.get("freq") == "1m"], crumb="mensile"))
+    sp.append(hub("cedola-mensile-alta", "Certificati con cedola mensile oltre il 10% annuo", "con cedola mensile oltre il 10% annuo (peggiore ad almeno il 20% dalla barriera)",
+                  [c for c in certs if c.get("freq") == "1m" and (c.get("couponPa") or 0) >= 10 and (c.get("distBarrier") or -1) >= 20],
+                  intro="Certificati con cedola mensile pari ad almeno il 10% annuo e il sottostante peggiore ad almeno il 20% sopra la barriera, ordinati per cedola. "
+                        "Cedole più alte significano rischi più alti: sottostanti più volatili, barriere più vicine nel tempo, rischio emittente."))
+    prot = re.compile(dict((f[1], f[2]) for f in FAMILIES)["capitale-protetto"], re.I)
+    sp.append(hub("capitale-protetto-con-cedola", "Certificati a capitale protetto con cedola", "a capitale protetto con cedola",
+                  [c for c in certs if c.get("couponPa") and prot.search(f"{c.get('type') or ''} {c.get('callable') or ''} {c.get('typeMarket') or ''}")],
+                  intro="Certificati della famiglia a capitale protetto che prevedono anche una cedola. La protezione vale a scadenza, nella misura "
+                        "indicata dall'emittente (non sempre il 100%), e dipende dalla solidità dell'emittente: prima della scadenza il prezzo può scendere."))
+    sp.append(hub("sotto-barriera", "Certificati con sottostante sotto la barriera", "con il sottostante peggiore sotto la barriera",
+                  [c for c in certs if c.get("distBarrier") is not None and c["distBarrier"] < 0],
+                  sort=lambda cs: sorted(cs, key=lambda c: -c["distBarrier"]), order="per distanza dalla barriera, dalla più piccola",
+                  intro="Certificati in cui il sottostante peggiore oggi quota sotto la barriera capitale. Con barriera a scadenza conta solo l'ultimo giorno; "
+                        "con barriera continua il tocco è definitivo e il rimborso a scadenza segue il sottostante peggiore. Le cedole condizionate si "
+                        "fermano finché il peggiore resta sotto il trigger."))
     sp.append(hub("effetto-memoria", "Certificati con effetto memoria", "con effetto memoria", [c for c in certs if c.get("memory")],
                   intro="Con l'effetto memoria le cedole non pagate in una data di osservazione vengono recuperate alla prima data successiva in cui la condizione è rispettata."))
     sp.append(hub("barriera-bassa", "Certificati con barriera bassa", "con barriera capitale al 40% o meno",
@@ -672,6 +765,7 @@ def main():
 
     flush(groups)
     groups["elenchi"] = elenchi
+    redirects(old_hubs, old_pages, hubs)
     (OUT / "hubs.json").write_text(json.dumps(hubs, ensure_ascii=False, separators=(",", ":")))
 
     # indice delle raccolte
@@ -683,7 +777,8 @@ def main():
             '<div class="btns"><a class="btn primary" href="/">Cerca e filtra nel radar</a><a class="btn" href="/statistiche/">Statistiche del mercato</a><a class="btn" href="/guida-certificati">Guida ai certificati</a></div>'
             + WARN + "<h2>Liste</h2>" + lst(sp) + "<h2>Per tipologia</h2>" + lst(groups["families"]) + "<h2>Per emittente</h2>" + lst(groups["issuers"])
             + "<h2>Per tipologia ed emittente</h2>" + lst(sorted(groups["combo"], key=lambda h: -h["n"]))
-            + "<h2>Per settore</h2>" + lst(groups["sectors"]) + "<h2>Per sottostante</h2>" + lst(groups["unds"], "cols"))
+            + "<h2>Per tipologia e sottostante</h2>" + lst(sorted(groups["combo_und"], key=lambda h: -h["n"]))
+            + "<h2>Per settore</h2>" + lst(groups["sectors"]) + "<h2>Per tipologia e settore</h2>" + lst(sorted(groups["combo_sec"], key=lambda h: -h["n"])) + "<h2>Per sottostante</h2>" + lst(groups["unds"], "cols"))
     (OUT / "index.html").write_text(page(f"Certificati d'investimento: {len(certs)} certificati per emittente, sottostante e tipologia | Radar Certificati",
                                          f"Elenco dei {len(certs)} certificati quotati in Italia per emittente, sottostante, tipologia (Cash Collect, Phoenix, Express, Credit Linked...) e settore.",
                                          SITE + "/certificati/", body,
@@ -733,7 +828,7 @@ def main():
              ("Guida e glossario", "Le regole dei certificati spiegate in parole semplici, con le domande più cercate.")]
     gbody = ('<p class="crumbs"><a href="/">Radar Certificati</a> › Tutto gratis</p><h1>Tutto gratis, senza registrazione</h1>'
              '<p class="lead">Radar Certificati è gratuito: niente account, niente abbonamenti, niente funzioni a pagamento, niente cookie di profilazione. '
-             'Le informazioni che altrove sono spesso riservate agli abbonati qui sono aperte a tutti.</p>'
+             'Tutte le funzioni sono aperte a tutti, senza account.</p>'
              + "".join(f"<h2>{esc(t)}</h2><p>{esc(d)}</p>" for t, d in feats)
              + '<div class="btns"><a class="btn primary" href="/">Apri il radar</a><a class="btn" href="/guida-certificati">Guida ai certificati</a></div>'
              '<p class="note">Il sito è un servizio informativo indipendente, non collegato agli emittenti e non offre consulenza: le informazioni non sono raccomandazioni. '
@@ -773,10 +868,10 @@ def main():
              '(dettaglio e storico prezzi), <code>/api/v1/underlyings.json</code>, descrizione dei campi in <a href="/api/v1/schema.json">schema.json</a> '
              'e <a href="/api/v1/meta.json">meta.json</a>. Esempio: <code>curl -s https://radarcertificati.com/api/v1/meta.json</code>. '
              'L\'API è gratuita, senza chiave e senza garanzie: può cambiare o essere sospesa.</p>'
-             '<h2>Come citare e riusare</h2><p>Si possono riusare citando la fonte: «Radar Certificati, dati al ' + TODAY.strftime("%d/%m/%Y")
-             + ', radarcertificati.com». I dati di mercato restano di proprietà dei rispettivi titolari (emittenti, Borsa Italiana, Euronext): '
-             'il sito li raccoglie da fonti pubbliche e calcola i valori derivati (distanze, settori). Non possono essere ripubblicati presentandoli '
-             'come consulenza o raccomandazione. Dati indicativi, possono contenere errori: fanno fede i documenti ufficiali. '
+             '<h2>Come citare e riusare</h2><p>Si possono riusare, citando la fonte («Radar Certificati, dati al ' + TODAY.strftime("%d/%m/%Y")
+             + ', radarcertificati.com»), i calcoli del sito (distanze, settori, statistiche). Prezzi e quotazioni restano dei rispettivi titolari '
+             '(emittenti, Borsa Italiana, Euronext), con le loro condizioni, e non sono concessi in licenza dal sito. Nulla può essere ripubblicato '
+             'presentandolo come consulenza o raccomandazione. Dati indicativi, possono contenere errori: fanno fede i documenti ufficiali. '
              '<a href="/metodologia">Metodologia</a> · <a href="/note-legali">Note legali</a></p>')
     (DOCS / "dati-aperti.html").write_text(page("Dati aperti sui certificati quotati in Italia (CSV e API) | Radar Certificati",
         f"Scarica gratis i dati di {len(live)} certificati quotati in Italia in CSV o via API: emittente, sottostanti, cedola, barriera, scadenza. Aggiornati ogni giorno.",
@@ -805,13 +900,35 @@ def main():
 
     # sitemap: pagine fisse, raccolte, statistiche, schede
     allh = [h for g in groups.values() for h in g]
-    urls = [(SITE + "/", TODAY.isoformat(), "1.0"), (SITE + "/certificati/", TODAY.isoformat(), "0.9"),
-            (SITE + "/guida-certificati", TODAY.isoformat(), "0.9"),
-            (SITE + "/metodologia", TODAY.isoformat(), "0.5"), (SITE + "/dati-aperti", TODAY.isoformat(), "0.6"), (SITE + "/gratis", TODAY.isoformat(), "0.7"), (SITE + "/note-legali", None, "0.3")]
-    urls += [(u, TODAY.isoformat(), "0.8") for u in spages]
-    urls += [(u, TODAY.isoformat(), "0.7") for u in wpages]
-    urls += [(u, None, "0.7") for u in gpages]
-    urls += [(f"{SITE}/certificati/{h['slug']}", TODAY.isoformat(), "0.8") for h in allh]
+    # lastmod delle pagine generate: cambia solo se cambia il contenuto (impronta del file senza le date del giorno)
+    lmf = DOCS / "data" / "lastmod.json"
+    try:
+        lmold = json.loads(lmf.read_text())
+    except (OSError, ValueError):
+        lmold = {}
+    lmnew = {}
+
+    def lm(u):
+        rel = u.removeprefix(SITE)
+        f = DOCS / (rel.lstrip("/") + "index.html" if rel.endswith("/") else rel.lstrip("/") + ".html")
+        if not f.exists():
+            return TODAY.isoformat()
+        txt = re.sub(r"\d{4}-\d{2}-\d{2}(T[\d:.+Z-]+)?|\d{1,2}/\d{1,2}/\d{4}", "", f.read_text(errors="ignore"))
+        h = hashlib.sha1(txt.encode()).hexdigest()[:16]
+        prev = lmold.get(rel)
+        d = prev[1] if prev and prev[0] == h else TODAY.isoformat()
+        lmnew[rel] = [h, d]
+        return d
+
+    urls = [(SITE + "/", TODAY.isoformat(), "1.0"), (SITE + "/certificati/", lm(SITE + "/certificati/"), "0.9"),
+            (SITE + "/guida-certificati", lm(SITE + "/guida-certificati"), "0.9"),
+            (SITE + "/metodologia", lm(SITE + "/metodologia"), "0.5"), (SITE + "/dati-aperti", lm(SITE + "/dati-aperti"), "0.6"),
+            (SITE + "/gratis", lm(SITE + "/gratis"), "0.7"), (SITE + "/note-legali", lm(SITE + "/note-legali"), "0.3")]
+    urls += [(u, lm(u), "0.8") for u in spages]
+    urls += [(u, lm(u), "0.7") for u in wpages]
+    urls += [(u, lm(u), "0.7") for u in gpages]
+    urls += [(f"{SITE}/certificati/{h['slug']}", lm(f"{SITE}/certificati/{h['slug']}"), "0.8") for h in allh]
+    lmf.write_text(json.dumps(lmnew, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
     # data dell'ultimo prezzo rilevato (non quella del giro del robot, uguale per tutti)
     urls += [(f"{SITE}/certificato/{c['isin']}", (c.get("priceAt") or c.get("firstSeen") or first.get(c["isin"]) or "")[:10] or None, "0.6") for c in certs]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

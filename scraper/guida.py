@@ -58,6 +58,16 @@ SECTIONS = [
          "Sono strumenti diversi. L'ETF replica un mercato e ne segue per intero salite e discese, con costi bassi e senza rischio emittente "
          "sul patrimonio. Il certificato ha un profilo costruito (cedole, barriera, protezione) e una scadenza, ma porta rischio emittente e "
          "regole più complesse. Dipende dall'obiettivo: non esiste una risposta valida per tutti."),
+        ("Certificati o conto deposito?",
+         "Sono strumenti molto diversi. Il conto deposito paga un interesse stabilito in anticipo e le somme sono tutelate dal Fondo "
+         "interbancario di tutela dei depositi (FITD) fino a 100.000 euro per depositante e per banca. Il certificato non ha un rendimento "
+         "garantito: cedole e rimborso dipendono dal sottostante, si può perdere anche tutto il capitale e, se l'emittente fallisce, non c'è "
+         "nessuna garanzia del FITD. Una cedola più alta paga questi rischi in più."),
+        ("Certificati o fondi comuni?",
+         "Anche qui le differenze sono di struttura. Nel fondo comune i costi sono commissioni di gestione esplicite, prelevate ogni anno dal "
+         "patrimonio; nel certificato i costi sono impliciti nel prezzo, già calcolati all'emissione. Cambia anche la tassazione: i proventi dei "
+         "certificati sono in genere redditi diversi, che si possono compensare con le minusvalenze, mentre quelli dei fondi sono redditi di "
+         "capitale, che non le compensano. Le regole dipendono dal caso: verificare con l'intermediario o il commercialista."),
     ]),
     ("Le caratteristiche da capire", [
         ("Cos'è la barriera di un certificato?",
@@ -110,6 +120,10 @@ SECTIONS = [
         ("Cos'è la cedola incondizionata?",
          "È una cedola pagata comunque, qualunque sia l'andamento dei sottostanti (certificati Fixed Cash Collect). La cedola condizionata, "
          "invece, è pagata solo se alla data di osservazione i sottostanti sono sopra il livello trigger."),
+        ("Cosa succede se il sottostante scende sotto la barriera?",
+         "Con barriera a scadenza conta solo l'ultimo giorno; con barriera continua il tocco è definitivo e il rimborso a scadenza segue il "
+         "sottostante peggiore. Le cedole condizionate si fermano finché il peggiore resta sotto il trigger. Elenco: "
+         "<a href=\"/certificati/sotto-barriera\">certificati con sottostante sotto la barriera</a>."),
     ]),
     ("Rischi e tasse", [
         ("I certificati sono sicuri?",
@@ -170,6 +184,12 @@ SECTIONS = [
          "Sono strumenti molto diversi. Un BTP è un titolo di Stato con cedola e rimborso a scadenza garantiti dallo Stato italiano e tassazione "
          "agevolata al 12,5%; un certificato è un derivato emesso da una banca, con cedole e rimborso che dipendono dal sottostante, rischio "
          "emittente e tassazione al 26%. Una cedola più alta dei certificati paga questi rischi in più."),
+        ("Sui certificati si paga l'imposta di bollo?",
+         "In genere sì: l'imposta di bollo dello 0,20% annuo si applica al controvalore dei prodotti finanziari nel deposito titoli, "
+         "certificati compresi. Verificare con il proprio intermediario."),
+        ("Quando vengono tassate le cedole dei certificati?",
+         "Dipende dall'intermediario e dal regime: nel regime amministrato la banca applica il 26% sulle cedole (o le compensa con le "
+         "minusvalenze disponibili); nel regime dichiarativo si indicano nella dichiarazione dei redditi. Verificare il proprio caso."),
     ]),
     ("Usare Radar Certificati", [
         ("Cos'è Radar Certificati?",

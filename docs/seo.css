@@ -75,7 +75,7 @@ h2{font-size:24px;letter-spacing:-.01em}
 .tags a,.stnav a{border-radius:999px}
 .bar{background:var(--accent);opacity:.85}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-@media (prefers-color-scheme:dark){.btn.primary{background:#3a5cff;border-color:#3a5cff}.bar{background:#6f8cff}}
+@media (prefers-color-scheme:dark){.btn.primary{background:#3a5cff;border-color:#3a5cff;color:#fff}.stnav a[aria-current]{color:#0b1520}.bar{background:#6f8cff}}
 .top nav{display:flex;flex-wrap:nowrap;white-space:nowrap}
 @media(max-width:600px){.top div{gap:4px;padding-top:10px;padding-bottom:8px}.top nav{width:100%;overflow-x:auto;scrollbar-width:none;margin-left:-12px}.top nav a{font-size:14px;margin-left:0;padding:6px 9px}}
 
