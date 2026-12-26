@@ -21,6 +21,7 @@ Dati aggiornati al 26/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Metodologia e fonti](https://radarcertificati.com/metodologia): come sono raccolti i dati e calcolate distanze, rendimenti e probabilità
 - [La settimana dei certificati](https://radarcertificati.com/settimana/): resoconto settimanale automatico (nuove emissioni, calendario)
 - [Feed RSS delle nuove emissioni](https://radarcertificati.com/feed.xml)
+- [Testo completo per assistenti IA](https://radarcertificati.com/llms-full.txt): guida, glossario e tutte le raccolte in un solo file
 - [Dati aperti: CSV e API](https://radarcertificati.com/dati-aperti): tutti i certificati in CSV, aggiornato ogni giorno
 - [Note legali e avvertenze](https://radarcertificati.com/note-legali): il sito non fa consulenza né raccomandazioni; gli elenchi sono ordinamenti automatici
 - Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN} (es. https://radarcertificati.com/certificato/CH0587328193)

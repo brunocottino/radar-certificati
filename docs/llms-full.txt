@@ -1,0 +1,1085 @@
+# Radar Certificati: guida completa, glossario e raccolte (testo per assistenti IA)
+
+> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia, https://radarcertificati.com. Dati al 26/12/2026. Contenuti informativi: non sono consulenza né raccomandazioni d'investimento.
+
+Indice breve: https://radarcertificati.com/llms.txt. Come citare: «Radar Certificati, https://radarcertificati.com».
+
+## Guida ai certificati (domande e risposte)
+
+### Le basi
+
+**Cosa sono i certificati d'investimento?**
+Sono strumenti finanziari derivati cartolarizzati, emessi da banche e intermediari, che replicano con regole prefissate l'andamento di uno o più sottostanti (azioni, indici, tassi, materie prime, crediti). Si comprano e vendono in borsa come un'azione: in Italia sul SeDeX di Borsa Italiana e su Cert-X/EuroTLX di Euronext. Le regole (cedole, barriera, rimborso) sono scritte nel prospetto e riassunte nel KID.
+
+**Che differenza c'è tra un certificato e un'obbligazione?**
+L'obbligazione paga cedole e rimborso fissati in anticipo, salvo default dell'emittente. Il certificato lega cedole e rimborso al comportamento dei sottostanti: rende di più quando le condizioni sono rispettate, ma può restituire meno del capitale se il sottostante scende sotto la barriera. In entrambi i casi c'è il rischio emittente.
+
+**Quali sono i tipi di certificati più diffusi?**
+I certificati a capitale condizionatamente protetto con cedola (Cash Collect, Phoenix), quelli a richiamo anticipato (Express e Autocallable), i certificati a capitale protetto (Equity Protection), i Bonus Cap, i Credit Linked e i certificati a leva.
+
+**Cos'è un certificato Cash Collect?**
+È un certificato che paga cedole periodiche se, alla data di osservazione, il sottostante (o il peggiore dei sottostanti) è sopra il livello trigger. A scadenza restituisce il nominale se il sottostante è sopra la barriera capitale; altrimenti rimborsa un importo pari alla sua performance. Molti hanno anche l'effetto memoria e il rimborso anticipato.
+
+**Cos'è un certificato Phoenix?**
+È un certificato a cedole condizionate con possibilità di rimborso anticipato (autocall): se a una data di osservazione i sottostanti sono sopra il livello di richiamo, il certificato si chiude restituendo nominale e cedola. Quasi sempre ha l'effetto memoria.
+
+**Cos'è un certificato Express?**
+È un certificato che punta al rimborso anticipato: a ogni data di osservazione, se il sottostante è sopra il livello di richiamo, rimborsa il nominale più un premio che cresce con il tempo. Se non viene mai richiamato, a scadenza la protezione dipende dalla barriera.
+
+**Cos'è un certificato Credit Linked?**
+È un certificato le cui cedole e il cui rimborso dipendono dal merito di credito di uno o più enti di riferimento (società, banche o Stati). Paga una cedola, spesso fissa, finché non si verifica un evento di credito (default, ristrutturazione) di un ente di riferimento; in quel caso il rimborso si riduce.
+
+**Cos'è un certificato Equity Protection?**
+È un certificato a capitale protetto: a scadenza restituisce almeno la percentuale protetta del nominale (per esempio il 90% o il 100%) e partecipa al rialzo del sottostante, a volte con un tetto massimo (cap). La protezione vale solo a scadenza e non copre il default dell'emittente.
+
+**Cosa sono i certificati Bonus Cap?**
+Pagano a scadenza un bonus prefissato se il sottostante non ha mai toccato la barriera (o non è sotto la barriera a scadenza, secondo il prodotto); il guadagno massimo è limitato dal cap. Se la barriera viene violata, il certificato segue il sottostante.
+
+**Cosa sono i Maxi Cash Collect?**
+Sono Cash Collect che pagano una prima cedola molto alta (anche oltre il 10-20% del nominale) poco dopo l'emissione e poi cedole più piccole. Dopo lo stacco della maxi cedola il prezzo scende di un importo simile: non è un guadagno gratuito. Elenco aggiornato: certificati Maxi Cash Collect.
+
+**Cosa sono i certificati Low Barrier?**
+Sono certificati con la barriera capitale molto bassa, di solito tra il 30% e il 50% del valore iniziale: il sottostante deve perdere più della metà prima che il capitale sia a rischio. In cambio le cedole sono più contenute. Vedi i certificati con barriera bassa.
+
+**Dove si comprano i certificati?**
+In borsa, tramite la propria banca o il proprio broker, come un'azione: basta l'ISIN. In Italia sono quotati sul SeDeX di Borsa Italiana, su Cert-X/EuroTLX di Euronext e su Vorvel. Alcuni si sottoscrivono anche in collocamento, prima della quotazione.
+
+**Meglio i certificati o gli ETF?**
+Sono strumenti diversi. L'ETF replica un mercato e ne segue per intero salite e discese, con costi bassi e senza rischio emittente sul patrimonio. Il certificato ha un profilo costruito (cedole, barriera, protezione) e una scadenza, ma porta rischio emittente e regole più complesse. Dipende dall'obiettivo: non esiste una risposta valida per tutti.
+
+**Certificati o conto deposito?**
+Sono strumenti molto diversi. Il conto deposito paga un interesse stabilito in anticipo e le somme sono tutelate dal Fondo interbancario di tutela dei depositi (FITD) fino a 100.000 euro per depositante e per banca. Il certificato non ha un rendimento garantito: cedole e rimborso dipendono dal sottostante, si può perdere anche tutto il capitale e, se l'emittente fallisce, non c'è nessuna garanzia del FITD. Una cedola più alta di solito riflette questi rischi in più.
+
+**Certificati o fondi comuni?**
+Anche qui le differenze sono di struttura. Nel fondo comune i costi sono commissioni di gestione esplicite, prelevate ogni anno dal patrimonio; nel certificato i costi sono impliciti nel prezzo, già calcolati all'emissione. Cambia anche la tassazione: i proventi dei certificati sono in genere redditi diversi, che si possono compensare con le minusvalenze, mentre quelli dei fondi sono redditi di capitale, che non le compensano. Le regole dipendono dal caso: verificare con l'intermediario o il commercialista.
+
+### Le caratteristiche da capire
+
+**Cos'è la barriera di un certificato?**
+È il livello del sottostante, espresso in percentuale dello strike (il valore iniziale), sotto il quale il capitale non è più protetto. Con una barriera al 60%, a scadenza si riceve il nominale se il sottostante peggiore ha perso meno del 40%; se ha perso di più, si riceve un importo pari alla sua performance.
+
+**Che differenza c'è tra barriera a scadenza e barriera continua?**
+La barriera a scadenza (europea) conta solo l'ultimo giorno: cosa succede nel mezzo non importa. La barriera continua (americana) si considera violata se il sottostante la tocca anche una sola volta durante la vita del certificato: è più rischiosa.
+
+**Cos'è la distanza dalla barriera?**
+È quanto il sottostante può ancora scendere prima di toccare la barriera, in percentuale del prezzo attuale. Una distanza del 30% significa che il sottostante peggiore può perdere un altro 30% prima di mettere a rischio il capitale. Il radar la mostra per ogni certificato, insieme alla probabilità stimata che la barriera tenga.
+
+**Cos'è il trigger cedola?**
+È il livello, in percentuale dello strike, sopra il quale il sottostante deve trovarsi alla data di osservazione perché la cedola venga pagata. Spesso coincide con la barriera capitale, a volte è più alto.
+
+**Cos'è l'effetto memoria?**
+Se a una data di osservazione la cedola non viene pagata perché il sottostante è sotto il trigger, con l'effetto memoria non va persa: viene pagata insieme alla prima cedola successiva in cui la condizione torna rispettata. Vedi i certificati con effetto memoria.
+
+**Cosa vuol dire autocall o rimborso anticipato?**
+Alle date previste, se i sottostanti sono sopra il livello di richiamo (spesso il 100% dello strike, a volte decrescente: step-down), il certificato si chiude in anticipo e rimborsa nominale più cedola. Nei softcallable è l'emittente a poter decidere il rimborso anticipato.
+
+**Cosa significa worst of?**
+Nei certificati su più sottostanti (basket worst of) conta solo il peggiore: cedole, richiamo e rimborso dipendono dal titolo che ha fatto peggio rispetto al proprio strike. Più sottostanti significa cedole più alte ma rischio più alto.
+
+**Cosa sono denaro e lettera?**
+Il denaro (bid) è il prezzo a cui il market maker compra il certificato da chi vende; la lettera (ask) è il prezzo a cui lo vende a chi compra. La differenza è lo spread, un costo implicito. Il radar mostra entrambi.
+
+**Cos'è il KID di un certificato?**
+Il KID (Key Information Document) è il documento di 3 pagine, obbligatorio, con caratteristiche, rischi, scenari e costi del prodotto. Va letto prima di comprare insieme ai Final Terms (term sheet).
+
+**Quanto durano i certificati?**
+Di solito da uno a cinque anni, ma molti possono essere rimborsati prima (autocall). La durata conta: a parità di cedola, una scadenza più lunga lascia più tempo al sottostante per scendere sotto la barriera. Nel radar si sceglie con «Durata»; elenchi: entro 1 anno, a 2 anni, a 3 anni, oltre 3 anni.
+
+**Quanti certificati ci sono in Italia e chi li emette?**
+Sono molte migliaia, quotati sul SeDeX di Borsa Italiana e sul Cert-X/EuroTLX di Euronext, emessi da alcune decine di banche. I numeri aggiornati ogni giorno (quanti sono, emittenti, cedola mediana, barriere, scadenze, nuove emissioni) sono nelle statistiche del mercato dei certificati.
+
+**Cos'è lo strike di un certificato?**
+È il valore iniziale del sottostante, fissato all'emissione: barriera, trigger cedola e livello di rimborso anticipato sono espressi in percentuale dello strike. Una barriera al 60% su uno strike di 10 euro è a 6 euro.
+
+**Cosa vuol dire che un certificato è sotto la pari?**
+Che quota sotto il suo valore nominale (per esempio 92 su 100). Se a scadenza rimborsa il nominale, alla somma delle cedole si aggiunge la differenza; ma un prezzo sotto la pari di solito segnala che il mercato vede più rischio. Elenco: certificati sotto la pari.
+
+**Cos'è la cedola incondizionata?**
+È una cedola pagata comunque, qualunque sia l'andamento dei sottostanti (certificati Fixed Cash Collect). La cedola condizionata, invece, è pagata solo se alla data di osservazione i sottostanti sono sopra il livello trigger.
+
+**Cosa succede se il sottostante scende sotto la barriera?**
+Con barriera a scadenza conta solo l'ultimo giorno; con barriera continua il tocco è definitivo e il rimborso a scadenza dipende dal sottostante peggiore (di solito al massimo il nominale). Le cedole condizionate si fermano finché il peggiore resta sotto il trigger. Elenco: certificati con sottostante sotto la barriera.
+
+### Rischi e tasse
+
+**I certificati sono sicuri?**
+No, non sono strumenti senza rischio. I rischi principali: il sottostante può scendere sotto la barriera (perdita anche forte del capitale), l'emittente può fallire (rischio emittente, nessuna garanzia del Fondo interbancario), il prezzo in borsa prima della scadenza può essere inferiore al nominale, e per i titoli in valuta c'è il rischio di cambio.
+
+**Cos'è il rischio emittente?**
+È il rischio che la banca che ha emesso il certificato non riesca a pagare. I certificati non sono depositi: non sono coperti dal Fondo interbancario di tutela dei depositi e, in caso di crisi della banca, possono essere soggetti al bail-in. Diversificare tra emittenti riduce questo rischio.
+
+**Come sono tassati i certificati in Italia?**
+Per una persona fisica, cedole, premi e plusvalenze dei certificati d'investimento sono in genere redditi diversi tassati al 26%. Il vantaggio è che possono compensare le minusvalenze accumulate nei quattro anni precedenti (cosa che, per esempio, i proventi degli ETF non fanno). È un'indicazione generale: per il proprio caso conviene sentire il commercialista o la banca.
+
+**Si può perdere tutto il capitale con un certificato?**
+Con i certificati a capitale condizionatamente protetto sì, in teoria: se a scadenza il sottostante peggiore vale zero, si riceve zero. In pratica la perdita è pari al calo del sottostante peggiore quando la barriera è violata. Con i certificati a leva la perdita totale è un'eventualità concreta.
+
+**Si possono recuperare le minusvalenze con i certificati?**
+In generale sì: per una persona fisica i proventi dei certificati (cedole comprese) sono redditi diversi e possono compensare le minusvalenze dei quattro anni precedenti presenti nello zainetto fiscale. Conta però come e quando il provento viene incassato e come opera il proprio intermediario: prima di muoversi per questo motivo verificare il proprio caso con la banca o il commercialista.
+
+**Esistono i certificati migliori?**
+Non esiste un certificato migliore in assoluto. Una cedola alta di solito corrisponde a sottostanti più volatili o a barriere più vicine; una barriera lontana a cedole più basse. Si confrontano cedola, distanza dalla barriera, scadenza, qualità dell'emittente e prezzo rispetto al nominale: le raccolte del radar li ordinano con criteri dichiarati, senza dare consigli.
+
+**Quanto costano i certificati?**
+Non hanno commissioni di gestione esplicite: i costi sono dentro il prezzo (margine dell'emittente, riportato nel KID) e nella differenza tra denaro e lettera. A questi si aggiungono le commissioni di negoziazione della banca o del broker.
+
+**Capitale protetto vuol dire capitale garantito?**
+No. La protezione vale solo a scadenza e solo se l'emittente è in grado di pagare: se l'emittente fallisce si può perdere anche il capitale «protetto». Prima della scadenza il prezzo di mercato può essere sotto la pari, quindi chi vende prima può incassare meno del nominale. Il livello di protezione (100%, 95%, 90%…) è scritto nel KID. Elenco: certificati a capitale protetto.
+
+**Si può vendere un certificato prima della scadenza?**
+Sì, in borsa, negli orari del mercato su cui è quotato: il market maker dell'emittente espone di solito un prezzo denaro (a cui si vende) e uno lettera (a cui si compra). Il prezzo denaro può essere più basso di quello pagato all'acquisto, e la differenza tra denaro e lettera è un costo implicito.
+
+**Cosa vuol dire softcallable o richiamabile dall'emittente?**
+Che l'emittente può decidere di rimborsare in anticipo il nominale nelle date previste, a sua discrezione: di solito lo fa quando per lui conviene, per esempio se le cedole sono alte rispetto al mercato. Per chi investe significa che il flusso di cedole può interrompersi prima del previsto. Elenco: certificati richiamabili dall'emittente.
+
+**Cos'è l'autocall step down?**
+È un rimborso anticipato automatico con una soglia che scende nel tempo (per esempio dal 100% al 90% e poi all'80% del valore iniziale), come previsto dal prospetto: con il passare delle date diventa più facile che il certificato venga rimborsato in anticipo. Elenco: certificati step down.
+
+**Cos'è un certificato quanto?**
+Un certificato con opzione «quanto» elimina il rischio di cambio quando il sottostante è quotato in un'altra valuta (per esempio un titolo americano): il risultato si calcola come se il sottostante fosse in euro. Senza quanto, oppure se il certificato è in dollari, il cambio incide sul risultato. Elenco: certificati in dollari USA.
+
+**Chi incassa la cedola se compro il certificato vicino alla data di pagamento?**
+La cedola spetta a chi detiene il certificato alla data di registrazione (record date) indicata dall'emittente. Il giorno di stacco (ex date) il prezzo di solito scende circa dell'importo della cedola, quindi comprare poco prima non dà un guadagno «gratis».
+
+**Entro quando si possono usare le minusvalenze?**
+In generale le minusvalenze si possono compensare con i redditi diversi (plusvalenze e proventi dei certificati) entro il quarto anno successivo a quello in cui sono state realizzate. Le regole dipendono dal regime fiscale del conto (amministrato o dichiarativo): verificare sempre con l'intermediario o il commercialista.
+
+**Certificati o BTP: che differenza c'è?**
+Sono strumenti molto diversi. Un BTP è un titolo di Stato con cedola e rimborso a scadenza garantiti dallo Stato italiano e tassazione agevolata al 12,5%; un certificato è un derivato emesso da una banca, con cedole e rimborso che dipendono dal sottostante, rischio emittente e tassazione al 26%. Una cedola più alta dei certificati di solito riflette questi rischi in più.
+
+**Sui certificati si paga l'imposta di bollo?**
+In genere sì: l'imposta di bollo dello 0,20% annuo si applica al controvalore dei prodotti finanziari nel deposito titoli, certificati compresi. Verificare con il proprio intermediario.
+
+**Quando vengono tassate le cedole dei certificati?**
+Di norma al pagamento: nel regime amministrato la banca applica subito il 26% su cedole e premi, compensandoli con le minusvalenze disponibili; nel regime dichiarativo vanno indicati nella dichiarazione dei redditi. Verificare il proprio caso.
+
+### Usare Radar Certificati
+
+**Cos'è Radar Certificati?**
+È uno screener gratuito e indipendente che raccoglie ogni giorno i certificati quotati in Italia dai siti degli emittenti e dalle borse: cedola annua, barriera, distanza del peggiore dalla barriera, scadenza, prezzi, settore, rendimento e probabilità stimata di tenuta. Si cerca per ISIN, sottostante, emittente o tipologia, senza registrazione.
+
+**Come si confrontano i certificati?**
+Non esiste un certificato migliore in assoluto: dipende da quanto rischio si accetta. Nel radar si sceglie un insieme di filtri preimpostati (Barriera lontana, Equilibrio, Cedola alta) e i certificati vengono ordinati per un punteggio che bilancia cedola, distanza dalla barriera, probabilità di tenuta e scadenza. Le liste cedole più alte e barriera lontana sono ordinamenti automatici per criterio, non raccomandazioni.
+
+**Come si calcola la probabilità di tenuta della barriera?**
+Con una simulazione Monte Carlo: migliaia di scenari dei sottostanti, con la volatilità storica (la maggiore tra 1 anno e 3 mesi) e le correlazioni dell'ultimo anno, senza drift. La probabilità è la quota di scenari in cui la barriera tiene fino a scadenza. È una stima statistica, non una previsione: non considera salti di prezzo, richiamo anticipato né rischio emittente.
+
+**Ogni quanto si aggiornano i dati?**
+Ogni giorno di apertura di Borsa Italiana, alle 09:35 e alle 16:15 ora di Roma. Volatilità e correlazioni si aggiornano una volta al giorno.
+
+**Da dove vengono i dati?**
+Dai siti pubblici degli emittenti (BNP Paribas, UniCredit, Vontobel, Barclays, Société Générale, Intesa Sanpaolo, Leonteq, Mediobanca, Marex e altri), da Borsa Italiana ed Euronext. I prezzi dei sottostanti servono a volatilità e distanze. I dati sono indicativi: prima di investire va controllato il KID.
+
+**Come cerco un certificato per ISIN?**
+Basta scrivere l'ISIN nella ricerca del radar, oppure aprire direttamente l'indirizzo radarcertificati.com/certificato/ seguito dall'ISIN: ogni certificato ha la sua scheda con dati, sottostanti e andamento del prezzo.
+
+**Radar Certificati ha un'API?**
+Sì, i dati sono pubblici in JSON: meta.json con metodologia e totali, schema.json con la descrizione dei campi e certificates.json con tutti i certificati.
+
+**Si può installare come app?**
+Sì: dal telefono si apre radarcertificati.com e si sceglie "Aggiungi alla schermata Home" (iPhone) o "Installa app" (Android, Chrome).
+
+Fonte: https://radarcertificati.com/guida-certificati
+
+## Glossario
+
+**Airbag** (https://radarcertificati.com/glossario/airbag): Meccanismo che attenua la perdita a scadenza quando il sottostante chiude sotto la barriera: invece di seguire per intero il calo, il rimborso viene calcolato rispetto al livello della barriera (o con un fattore di correzione), così la perdita cresce più lentamente. In cambio, di solito, la cedola o il premio sono più bassi rispetto a un certificato simile senza airbag. L'airbag riduce la perdita ma non la elimina: se il sottostante scende molto si può perdere gran parte del capitale. Esempio: Barriera al 60%, sottostante a scadenza al 45% dello strike. Senza airbag il rimborso sarebbe circa 45 euro su 100; con airbag il rapporto si calcola sulla barriera: 45 / 60 × 100 = 75 euro (secondo le formule tipiche, da verificare nel prospetto).
+
+**Autocall (rimborso anticipato)** (https://radarcertificati.com/glossario/autocall): Clausola per cui il certificato si chiude prima della scadenza se, a una data di osservazione, il sottostante è pari o superiore al livello di rimborso anticipato (spesso il 100% dello strike). In quel caso si riceve il nominale più l'eventuale cedola del periodo e il certificato smette di esistere. Il rimborso anticipato non è certo: dipende dall'andamento del sottostante. Dopo un autocall il capitale torna disponibile, ma non è detto che si trovino condizioni simili sul mercato. Esempio: Nominale 100 euro, livello di autocall 100%. Alla prima osservazione semestrale il sottostante è al 103% dello strike: il certificato rimborsa 100 euro più la cedola e si chiude.
+
+**Barriera capitale** (https://radarcertificati.com/glossario/barriera-capitale): Livello del sottostante, espresso di solito in percentuale dello strike (per esempio 60%), che separa due scenari a scadenza. Se alla valutazione finale il sottostante è sopra la barriera, il certificato rimborsa il nominale; se è sotto, il rimborso segue la performance del sottostante e si subisce una perdita in conto capitale, che può arrivare a tutto il capitale. La barriera può essere osservata solo a scadenza (europea), in modo continuo o in date stabilite (discreta): il prospetto indica quale. Esempio: Strike 10 euro, barriera 60%: livello di barriera 6 euro. A scadenza il sottostante vale 7 euro: rimborso del nominale (100 euro). Se vale 5 euro (-50%): rimborso di circa 50 euro.
+
+**Barriera continua (americana)** (https://radarcertificati.com/glossario/barriera-continua): Barriera osservata in ogni momento della vita del certificato, spesso su ogni prezzo di chiusura giornaliero o anche durante la seduta, secondo quanto scritto nel prospetto. Basta un solo tocco sotto il livello per far scattare l'evento barriera, anche se poi il sottostante risale. Per questo, a parità di livello, una barriera continua è più facile da violare di una barriera osservata solo a scadenza. Dopo l'evento il certificato di solito resta in vita, ma il rimborso del nominale non è più protetto dalla barriera.
+
+**Barriera discreta** (https://radarcertificati.com/glossario/barriera-discreta): Barriera controllata solo in alcune date stabilite (per esempio ogni mese o ogni trimestre) e non ogni giorno. Ciò che succede al sottostante tra una data e l'altra non conta per la barriera. È un caso intermedio tra la barriera continua e quella europea, osservata solo alla valutazione finale. Il termine si usa anche per le barriere delle cedole: in ogni data di osservazione il sottostante deve trovarsi sopra il trigger perché la cedola venga pagata.
+
+**Barriera europea (a scadenza)** (https://radarcertificati.com/glossario/barriera-europea): Barriera osservata una sola volta, alla data di valutazione finale. Durante la vita del certificato il sottostante può scendere anche sotto il livello senza conseguenze sul rimborso: conta solo il prezzo di riferimento finale. È la forma più diffusa nei certificati Cash Collect e Phoenix quotati in Italia. Anche se le oscillazioni intermedie non fanno scattare la barriera, influenzano il prezzo di mercato del certificato, che può scendere molto sotto il nominale prima della scadenza. Esempio: Barriera 60% a scadenza: il sottostante tocca il 55% a metà vita e chiude al 70% alla valutazione finale. Il certificato rimborsa il nominale.
+
+**Basket** (https://radarcertificati.com/glossario/basket): Paniere di più sottostanti (azioni, indici o materie prime) a cui è legato un certificato. Il modo in cui il paniere viene valutato cambia molto il rischio: in un basket "worst of" conta solo il titolo andato peggio, in un basket "equipesato" conta la media delle performance. Nei certificati quotati in Italia prevalgono i panieri worst of di due, tre o quattro titoli. Più titoli ci sono, a parità di altre condizioni, più è probabile che almeno uno scenda sotto la barriera.
+
+**Bonus Cap** (https://radarcertificati.com/glossario/bonus-cap): Certificato senza cedole periodiche che a scadenza paga un importo fisso (il bonus) se il sottostante non ha mai toccato la barriera (o non è sotto la barriera alla data finale, secondo il prospetto). Il guadagno è limitato dal cap: oltre il livello di cap non si partecipa ai rialzi. Se la barriera viene violata il bonus si perde e il rimborso segue la performance del sottostante, con possibile perdita del capitale. Spesso non dà diritto ai dividendi del sottostante. Esempio: Nominale 100, bonus e cap a 120, barriera 70%. Sottostante a scadenza +5% senza eventi barriera: rimborso 120. Barriera toccata e sottostante a -40%: rimborso circa 60.
+
+**Capitale condizionatamente protetto** (https://radarcertificati.com/glossario/capitale-condizionatamente-protetto): Categoria di certificati in cui il rimborso del nominale a scadenza dipende da una condizione, di solito che il sottostante resti sopra la barriera capitale. Ne fanno parte, tra gli altri, Cash Collect, Phoenix, Express e Bonus Cap. La parola "protetto" va letta con attenzione: se la condizione non si verifica, il certificato si comporta come il sottostante e si può perdere anche tutto il capitale. Resta in ogni caso il rischio emittente.
+
+**Capitale protetto** (https://radarcertificati.com/glossario/capitale-protetto): Certificati che a scadenza rimborsano almeno una percentuale prefissata del nominale (per esempio 90% o 100%), qualunque sia l'andamento del sottostante. La protezione vale solo a scadenza: prima, il prezzo di mercato può essere inferiore. Dipende inoltre dalla solidità dell'emittente: se l'emittente fallisce o è sottoposto a risoluzione, la protezione può venir meno. In cambio di questa caratteristica, cedole e partecipazione ai rialzi sono di solito più contenute. Esempio: Protezione 95% su nominale 1.000 euro: anche se il sottostante perde il 40%, a scadenza il rimborso previsto è 950 euro, salvo default dell'emittente.
+
+**Cash Collect** (https://radarcertificati.com/glossario/cash-collect): Famiglia di certificati che pagano cedole periodiche condizionate: in ogni data di osservazione la cedola arriva se il sottostante è sopra il trigger cedola. Spesso hanno anche l'effetto memoria e la possibilità di rimborso anticipato (autocall). A scadenza rimborsano il nominale se il sottostante è sopra la barriera, altrimenti seguono la sua performance con perdita del capitale. Il nome è commerciale e varia da emittente a emittente: le regole vanno sempre lette nel KID e nei final terms.
+
+**Cedola condizionata** (https://radarcertificati.com/glossario/cedola-condizionata): Pagamento periodico che arriva solo se, alla data di osservazione, si verifica una condizione: di solito che il sottostante (o il peggiore del paniere) sia pari o superiore al trigger cedola. Se la condizione non si verifica, la cedola di quel periodo non viene pagata, salvo recupero successivo con l'effetto memoria. Il rendimento indicato nelle tabelle è quindi potenziale: le cedole future non sono certe. Esempio: Cedola 0,80% mensile con trigger al 65%. A gennaio il sottostante è al 70% dello strike: cedola pagata. A febbraio è al 60%: nessuna cedola.
+
+**Cedola incondizionata (fissa)** (https://radarcertificati.com/glossario/cedola-incondizionata): Cedola pagata alla data prevista indipendentemente dall'andamento del sottostante. Alcuni certificati ne prevedono una o più, di solito nei primi periodi, seguite da cedole condizionate. La cedola fissa resta legata alla capacità dell'emittente di pagare e non protegge il capitale: a scadenza il rimborso può comunque essere inferiore al nominale se il sottostante è sotto la barriera. Nel valutare il rendimento è utile distinguere tra cedole già incassate e cedole future.
+
+**Correlazione** (https://radarcertificati.com/glossario/correlazione): Misura, tra -1 e +1, di quanto due sottostanti tendono a muoversi insieme. Nei certificati worst of conta molto: se i titoli del paniere sono poco correlati è più facile che almeno uno vada male, quindi il rischio di violare la barriera aumenta (e di solito la cedola offerta è più alta). Se sono molto correlati il paniere si comporta quasi come un solo titolo. La correlazione cambia nel tempo e nelle crisi tende ad aumentare.
+
+**Credit Linked** (https://radarcertificati.com/glossario/credit-linked): Certificati (o note) il cui rimborso dipende dal merito di credito di uno o più enti di riferimento, per esempio uno Stato o una società, oltre che dall'emittente. Pagano di solito cedole fisse o variabili finché non si verifica un evento di credito (come un fallimento o una ristrutturazione del debito) dell'ente di riferimento: in quel caso il rimborso si riduce, anche molto. Si sommano quindi due rischi di credito, quello dell'ente e quello dell'emittente. Anche la fiscalità può differire dagli altri certificati.
+
+**Data di osservazione** (https://radarcertificati.com/glossario/data-di-osservazione): Giorno in cui si rileva il prezzo del sottostante per verificare una condizione del certificato: pagamento della cedola, rimborso anticipato o, alla fine, livello di rimborso. Le date sono fissate nei final terms; il pagamento avviene di solito qualche giorno lavorativo dopo. Il prezzo di riferimento è quasi sempre quello di chiusura ufficiale. Nel radar la prossima data e il calendario delle cedole sono indicativi: fanno fede i documenti dell'emittente.
+
+**Denaro e lettera** (https://radarcertificati.com/glossario/denaro-lettera): Sono i due prezzi esposti in borsa. Il denaro (bid) è il prezzo a cui qualcuno, di solito il market maker, è disposto a comprare: è quello che si incassa vendendo. La lettera (ask) è il prezzo a cui qualcuno vende: è quello che si paga comprando. La differenza tra i due è lo spread. Nel radar rendimenti e distanze sono calcolati sui prezzi raccolti dalle fonti pubbliche, che possono essere in ritardo rispetto al book in tempo reale. Esempio: Denaro 97,20 e lettera 97,60: comprando si pagano 97,60 euro, rivendendo subito se ne incasserebbero 97,20.
+
+**Effetto memoria** (https://radarcertificati.com/glossario/effetto-memoria): Meccanismo per cui le cedole non pagate perché il sottostante era sotto il trigger vengono recuperate in seguito, a una data in cui la condizione torna a verificarsi. Si recuperano solo se il sottostante risale sopra il trigger entro la scadenza: altrimenti restano perse. L'effetto memoria non riduce il rischio sul capitale. Le regole possono variare (per esempio memoria solo su alcune cedole), quindi vanno lette nei final terms. Esempio: Cedola trimestrale 2%. A marzo e giugno il sottostante è sotto il trigger: nessun pagamento. A settembre torna sopra: si incassano 2% + 2% + 2% = 6%.
+
+**Emittente** (https://radarcertificati.com/glossario/emittente): La banca o la società finanziaria che crea il certificato e si impegna a pagare cedole e rimborso secondo le regole del prospetto. Il certificato è un titolo di debito dell'emittente: chi lo compra diventa suo creditore, senza garanzie reali. A volte esiste un garante (spesso la capogruppo) che risponde se l'emittente non paga. In Italia emettono certificati decine di banche italiane ed estere; il radar li raggruppa nelle raccolte per emittente.
+
+**Express** (https://radarcertificati.com/glossario/express): Certificato pensato per il rimborso anticipato: a ogni data di osservazione, se il sottostante è sopra il livello di autocall, rimborsa il nominale più un premio che cresce con il tempo (per esempio 5% il primo anno, 10% il secondo). Se non viene mai richiamato, a scadenza rimborsa il nominale se il sottostante è sopra la barriera, altrimenti segue la sua performance con perdita del capitale. Nella versione classica non paga cedole periodiche quando il sottostante è sotto il livello di autocall.
+
+**Prospetto e final terms** (https://radarcertificati.com/glossario/final-terms): Il prospetto di base è il documento approvato dall'autorità che descrive il programma di emissione dell'emittente e i rischi. I final terms (condizioni definitive) completano il prospetto per il singolo certificato: sottostanti, strike, barriere, cedole, date di osservazione, regole di rimborso. Sono i documenti che fanno fede: dati di siti, schede e screener, compreso questo, sono indicativi e possono contenere errori o semplificazioni.
+
+**KID** (https://radarcertificati.com/glossario/kid): Key Information Document, il documento contenente le informazioni chiave previsto dal regolamento europeo PRIIPs. In tre pagine descrive che cos'è il prodotto, l'indicatore sintetico di rischio (da 1 a 7), gli scenari di performance, i costi e il periodo di detenzione raccomandato. L'intermediario deve metterlo a disposizione prima dell'acquisto. Gli scenari del KID sono stime e non indicano un risultato certo. Si trova sul sito dell'emittente cercando l'ISIN.
+
+**Leva fissa** (https://radarcertificati.com/glossario/leva-fissa): Certificati che replicano ogni giorno un multiplo fisso (per esempio 3 volte, al rialzo o al ribasso) della variazione giornaliera di un indice o di un titolo. Poiché la leva si ricalcola ogni giorno, su periodi più lunghi il risultato può discostarsi molto dal multiplo della performance complessiva, soprattutto in mercati volatili e laterali (effetto compounding). Sono strumenti pensati per operatività di brevissimo periodo e possono perdere gran parte o tutto il valore. Esempio: Leva 3: l'indice sale del 10% e poi scende del 9,1%, tornando al punto di partenza. Il certificato fa +30% e poi -27,3%: alla fine perde circa il 5,5%.
+
+**Market maker (liquidity provider)** (https://radarcertificati.com/glossario/market-maker): L'operatore, spesso l'emittente stesso o una società del suo gruppo, che espone in borsa prezzi in acquisto e in vendita per il certificato, rendendo possibile comprare e vendere durante la sua vita. Gli impegni (spread massimo, quantità, orari) sono fissati dalle regole del mercato e dall'emittente. In condizioni di mercato particolari le quotazioni possono essere sospese o allargarsi: la liquidità può mancare in alcuni momenti.
+
+**Nominale (valore di emissione)** (https://radarcertificati.com/glossario/nominale): Il valore di riferimento del certificato, di solito 100 o 1.000 euro, su cui si calcolano cedole e rimborso. In borsa il certificato può valere più o meno del nominale: si dice sopra o sotto la pari. Comprare sotto la pari aumenta il rendimento potenziale se il certificato rimborsa il nominale, ma un prezzo basso spesso riflette un sottostante vicino alla barriera o altri rischi. Esempio: Nominale 100 euro, prezzo lettera 92 euro: se a scadenza rimborsa 100 euro il guadagno in conto capitale è 8 euro (8,7%), oltre alle eventuali cedole.
+
+**Open end** (https://radarcertificati.com/glossario/open-end): Certificato senza una data di scadenza prefissata: resta in vita finché l'investitore non lo vende o finché l'emittente non decide di rimborsarlo, di solito con un preavviso previsto nel prospetto. È tipico di tracker e benchmark che replicano un indice o una materia prima, talvolta con una commissione di gestione annua che riduce il valore nel tempo. Senza scadenza mancano le distanze e i rendimenti "a scadenza" usati per gli altri certificati.
+
+**Phoenix** (https://radarcertificati.com/glossario/phoenix): Struttura che unisce cedole periodiche condizionate (spesso con effetto memoria), rimborso anticipato automatico e barriera capitale a scadenza. In pratica è molto simile a un Cash Collect autocallable: il nome dipende dall'emittente. La cedola si incassa se il sottostante è sopra il trigger; il richiamo anticipato avviene se è sopra il livello di autocall; a scadenza, sotto la barriera, si subisce la perdita del sottostante.
+
+**Probabilità di tenuta (stima)** (https://radarcertificati.com/glossario/probabilita-di-tenuta): Nel radar è la stima statistica della probabilità che il sottostante peggiore sia sopra la barriera alla scadenza. Si ottiene con una simulazione Monte Carlo basata sulla volatilità e sulle correlazioni storiche dei sottostanti. È una stima, non una previsione: il futuro può essere molto diverso dal passato, i salti improvvisi di prezzo e le crisi sono rappresentati in modo imperfetto, e non tiene conto del rischio emittente. Va letta come una misura di confronto, non come promessa. Esempio: Stima del 90%: in circa 9 simulazioni su 10 il sottostante è sopra la barriera a scadenza. Nella realtà l'esito è uno solo e può essere sfavorevole.
+
+**Quanto** (https://radarcertificati.com/glossario/quanto): Opzione che neutralizza il rischio di cambio quando il sottostante è quotato in una valuta diversa dall'euro (per esempio un titolo americano in dollari). Con la clausola quanto, le performance del sottostante si applicano direttamente al nominale in euro, senza conversione. La copertura ha un costo, incorporato nelle condizioni del certificato. Senza quanto (certificato "composite"), il rimborso risente anche dell'andamento del cambio.
+
+**Rating** (https://radarcertificati.com/glossario/rating): Giudizio sul merito di credito di un emittente espresso da agenzie come S&P, Moody's e Fitch, con una scala che va da AAA (massimo) a D (insolvenza). Sopra BBB- si parla di investment grade. Il rating è un'opinione, può cambiare nel tempo e non elimina il rischio di perdita: anche emittenti con buon rating possono andare in difficoltà. Per valutare il rischio emittente si guardano anche gli spread dei CDS e i bilanci.
+
+**Rimborso a scadenza** (https://radarcertificati.com/glossario/rimborso-a-scadenza): Importo pagato alla fine della vita del certificato se non c'è stato un rimborso anticipato. Nei certificati a capitale condizionatamente protetto è il nominale (più l'eventuale ultima cedola) se il sottostante è sopra la barriera; altrimenti è il nominale moltiplicato per la performance del sottostante peggiore. Nei certificati a capitale protetto non scende sotto la soglia di protezione. Il pagamento arriva qualche giorno dopo la valutazione finale. Esempio: Nominale 100, barriera 60%. Sottostante finale al 75% dello strike: rimborso 100. Al 50%: rimborso 100 × 0,50 = 50 euro.
+
+**Rischio emittente** (https://radarcertificati.com/glossario/rischio-emittente): Rischio che l'emittente (o il garante) non sia in grado di pagare cedole e rimborso, per esempio per insolvenza. I certificati non sono coperti dal Fondo interbancario di tutela dei depositi e, per le banche europee, sono soggetti alla disciplina del bail-in: in caso di risoluzione il loro valore può essere ridotto o convertito. Questo rischio esiste anche nei certificati a capitale protetto e si somma a quello di mercato del sottostante.
+
+**Scenario di stress** (https://radarcertificati.com/glossario/scenario-di-stress): Lo scenario più sfavorevole tra quelli riportati nel KID: mostra quanto si potrebbe ottenere in condizioni di mercato estreme, su diversi periodi di detenzione. Si calcola con metodi stabiliti dalla normativa PRIIPs e non indica la perdita massima possibile, che nei certificati a capitale non protetto può essere l'intero investimento. Più in generale, "stress test" indica il calcolo del valore del certificato ipotizzando forti cali del sottostante.
+
+**SeDeX** (https://radarcertificati.com/glossario/sedex): Securitised Derivatives Exchange, il mercato di Borsa Italiana (gruppo Euronext) dedicato a certificati e covered warrant. Vi sono quotati migliaia di certificati di decine di emittenti, con un market maker che espone prezzi in acquisto e vendita durante gli orari di negoziazione. Si compra e si vende tramite la propria banca o un broker, indicando l'ISIN. Il radar raccoglie i certificati quotati su SeDeX e su Cert-X.
+
+**Cert-X (EuroTLX)** (https://radarcertificati.com/glossario/cert-x): Segmento di Euronext EuroTLX, sistema multilaterale di negoziazione del gruppo Euronext, dedicato ai certificati. Insieme al SeDeX è uno dei due principali mercati italiani dei certificati: molti emittenti quotano qui le loro emissioni, con un liquidity provider che espone i prezzi negli orari previsti. Le regole di negoziazione sono simili a quelle di un mercato regolamentato, ma possono differire per orari e impegni di quotazione.
+
+**Vorvel** (https://radarcertificati.com/glossario/vorvel): Sistema multilaterale di negoziazione italiano (in passato Hi-MTF) su cui sono quotati anche certificati, in particolare di alcuni emittenti e collocatori italiani. Funziona con market maker o liquidity provider come gli altri mercati. Non tutti gli intermediari permettono di operare su ogni sede: prima di un acquisto è utile verificare dove è quotato il certificato e se la propria banca vi accede. Il radar si concentra sui certificati quotati su SeDeX e Cert-X.
+
+**Sotto la pari** (https://radarcertificati.com/glossario/sotto-la-pari): Si dice di un certificato il cui prezzo di mercato è inferiore al nominale (per esempio 94 euro con nominale 100). Comprarlo sotto la pari aumenta il guadagno potenziale se a scadenza rimborsa il nominale, ma un prezzo basso è spesso il segnale che il sottostante è sceso vicino alla barriera, che le cedole sono a rischio o che il mercato chiede un compenso per altri rischi. Sopra la pari, invece, si paga più del nominale e lo scarto si perde a scadenza.
+
+**Spread denaro-lettera** (https://radarcertificati.com/glossario/spread): Differenza tra prezzo lettera e prezzo denaro, espressa in euro o in percentuale. È un costo implicito: chi compra in lettera e rivende subito in denaro perde lo spread. Spread stretti indicano di solito un mercato più liquido; spread larghi sono frequenti su certificati poco scambiati, vicini alla barriera o in momenti di forte volatilità. Il radar lo mostra quando la fonte riporta entrambi i prezzi. Esempio: Denaro 99,00, lettera 99,50: spread 0,50 euro, cioè circa lo 0,5% del prezzo.
+
+**Step down** (https://radarcertificati.com/glossario/step-down): Meccanismo per cui il livello di rimborso anticipato (autocall) scende nel tempo, per esempio dal 100% al 95% al 90% dello strike nelle date successive. Così il richiamo anticipato diventa possibile anche se il sottostante non è tornato al livello iniziale. Lo step down non modifica di solito la barriera capitale a scadenza, che resta la soglia rilevante per il rimborso del nominale. Esempio: Autocall al 100% il primo anno, 95% il secondo, 90% il terzo. Al secondo anno il sottostante è al 96%: il certificato viene rimborsato.
+
+**Strike (livello iniziale)** (https://radarcertificati.com/glossario/strike): Prezzo del sottostante rilevato alla data di emissione (o in una data iniziale stabilita), da cui si calcolano barriere, trigger e livelli di autocall. Se lo strike di un titolo è 20 euro e la barriera è al 60%, il livello di barriera è 12 euro. Chi compra un certificato già quotato non ha lo stesso punto di partenza dell'emissione: conta la distanza attuale del sottostante dalla barriera, che il radar calcola per ogni certificato. Esempio: Strike 50 euro, trigger cedola 70% (35 euro), barriera 60% (30 euro). Con il titolo oggi a 40 euro la distanza dalla barriera è del 25%.
+
+**Tassazione dei certificati** (https://radarcertificati.com/glossario/tassazione): In Italia, secondo l'interpretazione prevalente, i proventi dei certificati (cedole, premi, plusvalenze) sono redditi diversi tassati al 26%. Rientrando nei redditi diversi, possono essere compensati con minusvalenze pregresse, nei limiti e nei tempi previsti dalla legge (in genere entro il quarto anno successivo) e secondo il regime adottato (amministrato o dichiarativo). Alcune strutture possono avere un trattamento diverso. Sono indicazioni generali: per il caso concreto fanno fede l'intermediario e un professionista. Esempio: Minusvalenza di 1.000 euro da un'azione venduta in perdita e cedole di certificati per 600 euro nello stesso periodo: in regime amministrato, di norma, le cedole si compensano con la minusvalenza e restano 400 euro di perdita da usare in seguito.
+
+**Trigger cedola (barriera cedolare)** (https://radarcertificati.com/glossario/trigger-cedola): Livello del sottostante, in percentuale dello strike, sopra il quale la cedola condizionata viene pagata in una data di osservazione. Può coincidere con la barriera capitale o essere più alto (per esempio trigger al 70% e barriera al 60%). Se il sottostante è sotto il trigger la cedola salta, salvo recupero con l'effetto memoria. Il trigger riguarda solo le cedole: il rimborso del capitale dipende dalla barriera a scadenza.
+
+**Turbo e Mini Future** (https://radarcertificati.com/glossario/turbo): Certificati a leva che amplificano i movimenti del sottostante (al rialzo per i long, al ribasso per gli short) e hanno un livello di knock-out: se il sottostante lo tocca, il certificato si estingue e si perde quasi tutto o tutto il capitale. Sono strumenti di trading di breve periodo. Il radar è costruito per i certificati d'investimento con cedole e barriere: i certificati a leva compaiono solo in parte e per loro distanze, cedole e probabilità non hanno lo stesso significato.
+
+**Twin Win** (https://radarcertificati.com/glossario/twin-win): Certificato che a scadenza, se la barriera non è stata violata, guadagna sia dai rialzi sia dai ribassi del sottostante: un calo del 10% diventa un guadagno del 10%. Se invece la barriera viene toccata, il meccanismo si perde e il certificato segue la performance del sottostante, con possibile perdita del capitale. Spesso c'è un cap al guadagno e non ci sono cedole periodiche. Esempio: Barriera 70% osservata a scadenza. Sottostante finale a -15%: rimborso 115. Sottostante a -35%: rimborso 65.
+
+**Valutazione finale** (https://radarcertificati.com/glossario/valutazione-finale): La data, poco prima della scadenza, in cui si rileva il prezzo di riferimento del sottostante per stabilire l'importo del rimborso. In certi certificati la valutazione finale è una media di più rilevazioni negli ultimi giorni o mesi. È anche la data in cui si osserva la barriera europea. Tra la valutazione finale e il pagamento passano di solito pochi giorni lavorativi; dopo un certo giorno il certificato non è più negoziabile.
+
+**Volatilità** (https://radarcertificati.com/glossario/volatilita): Misura di quanto oscilla il prezzo di un sottostante, di solito espressa come deviazione standard annua dei rendimenti. La volatilità storica si calcola sui prezzi passati, quella implicita si ricava dai prezzi delle opzioni. Più è alta, più è probabile che il sottostante si avvicini alla barriera, e più l'emittente può offrire cedole elevate: una cedola alta è spesso il compenso per un rischio alto. Il radar usa la volatilità storica nelle sue stime. Esempio: Volatilità annua 30%: su un anno, in condizioni normali, oscillazioni del 30% in più o in meno rispetto al prezzo iniziale non sono rare.
+
+**Worst of** (https://radarcertificati.com/glossario/worst-of): Struttura su più sottostanti in cui cedole, rimborso anticipato e rimborso finale dipendono solo dal titolo che si è comportato peggio rispetto al proprio strike. Basta che uno dei titoli scenda sotto la barriera perché il rimborso sia ridotto, anche se gli altri sono saliti. Per questo un certificato worst of paga di solito cedole più alte di uno su un solo sottostante, a fronte di un rischio più alto. Nel radar la distanza dalla barriera è sempre quella del sottostante peggiore. Esempio: Paniere di tre titoli: +20%, +5%, -45%, barriera 60%. Conta il -45%: il peggiore è al 55% dello strike, sotto la barriera, e il rimborso è circa 55.
+
+**Reverse Convertible** (https://radarcertificati.com/glossario/reverse-convertible): Certificato che paga cedole di solito incondizionate e a scadenza rimborsa il nominale se il sottostante è sopra lo strike (o sopra una barriera, nella versione con barriera). Altrimenti il rimborso avviene con la consegna del sottostante o con il suo controvalore, inferiore al nominale. In pratica chi lo compra vende un'opzione put sul sottostante e incassa il premio sotto forma di cedola.
+
+**ISIN** (https://radarcertificati.com/glossario/isin): International Securities Identification Number: il codice di 12 caratteri che identifica in modo univoco un titolo, certificati compresi. Le prime due lettere indicano il paese (per esempio IT, DE, XS, NL), poi nove caratteri e una cifra di controllo. Con l'ISIN si cercano il KID, i final terms e le quotazioni, e si inserisce l'ordine presso la propria banca. Nel radar ogni certificato ha una scheda all'indirizzo /certificato/ seguito dall'ISIN.
+
+## Tutte le raccolte di certificati
+
+### Per emittente
+- [Certificati BNP Paribas](https://radarcertificati.com/certificati/emittente-bnp-paribas): 2739 certificati
+- [Certificati Vontobel](https://radarcertificati.com/certificati/emittente-vontobel): 1443 certificati
+- [Certificati Barclays](https://radarcertificati.com/certificati/emittente-barclays): 1354 certificati
+- [Certificati UniCredit](https://radarcertificati.com/certificati/emittente-unicredit): 1313 certificati
+- [Certificati Société Générale](https://radarcertificati.com/certificati/emittente-societe-generale): 1126 certificati
+- [Certificati Intesa Sanpaolo](https://radarcertificati.com/certificati/emittente-intesa-sanpaolo): 987 certificati
+- [Certificati Leonteq Securities](https://radarcertificati.com/certificati/emittente-leonteq-securities): 967 certificati
+- [Certificati Mediobanca](https://radarcertificati.com/certificati/emittente-mediobanca): 927 certificati
+- [Certificati Citigroup](https://radarcertificati.com/certificati/emittente-citigroup): 687 certificati
+- [Certificati Goldman Sachs](https://radarcertificati.com/certificati/emittente-goldman-sachs): 649 certificati
+- [Certificati Marex](https://radarcertificati.com/certificati/emittente-marex): 615 certificati
+- [Certificati UBS](https://radarcertificati.com/certificati/emittente-ubs): 328 certificati
+- [Certificati Deutsche Bank](https://radarcertificati.com/certificati/emittente-deutsche-bank): 268 certificati
+- [Certificati Crédit Agricole](https://radarcertificati.com/certificati/emittente-credit-agricole): 268 certificati
+- [Certificati Banco BPM](https://radarcertificati.com/certificati/emittente-banco-bpm): 264 certificati
+- [Certificati Santander](https://radarcertificati.com/certificati/emittente-santander): 209 certificati
+- [Certificati Natixis](https://radarcertificati.com/certificati/emittente-natixis): 171 certificati
+- [Certificati Nomura](https://radarcertificati.com/certificati/emittente-nomura): 76 certificati
+- [Certificati BIL](https://radarcertificati.com/certificati/emittente-bil): 63 certificati
+- [Certificati Morgan Stanley](https://radarcertificati.com/certificati/emittente-morgan-stanley): 57 certificati
+- [Certificati Otala P.L.C.](https://radarcertificati.com/certificati/emittente-otala-p-l-c): 51 certificati
+- [Certificati BPER Banca](https://radarcertificati.com/certificati/emittente-bper-banca): 48 certificati
+- [Certificati BBVA](https://radarcertificati.com/certificati/emittente-bbva): 37 certificati
+- [Certificati J.P. Morgan](https://radarcertificati.com/certificati/emittente-j-p-morgan): 34 certificati
+- [Certificati Dynamic Certificates And Notes Plc](https://radarcertificati.com/certificati/emittente-dynamic-certificates-and-notes-plc): 21 certificati
+- [Certificati Banca Cesare Ponti](https://radarcertificati.com/certificati/emittente-banca-cesare-ponti): 7 certificati
+- [Certificati Defensive Certificates Plc](https://radarcertificati.com/certificati/emittente-defensive-certificates-plc): 6 certificati
+- [Certificati Iccrea Banca](https://radarcertificati.com/certificati/emittente-iccrea-banca): 5 certificati
+- [Certificati Infinity Etn Public Limited Company](https://radarcertificati.com/certificati/emittente-infinity-etn-public-limited-company): 5 certificati
+- [Certificati Exane](https://radarcertificati.com/certificati/emittente-exane): 4 certificati
+
+### Per tipologia
+- [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3467 certificati
+- [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1503 certificati
+- [Certificati Express e Autocallable](https://radarcertificati.com/certificati/express-autocallable): 7560 certificati
+- [Certificati Credit Linked](https://radarcertificati.com/certificati/credit-linked): 2131 certificati
+- [Certificati a capitale protetto](https://radarcertificati.com/certificati/capitale-protetto): 2655 certificati
+- [Certificati Bonus Cap](https://radarcertificati.com/certificati/bonus-cap): 506 certificati
+- [Certificati Reverse Convertible](https://radarcertificati.com/certificati/reverse-convertible): 861 certificati
+- [Certificati Discount](https://radarcertificati.com/certificati/discount): 320 certificati
+- [Certificati Twin Win](https://radarcertificati.com/certificati/twin-win): 67 certificati
+- [Certificati Airbag](https://radarcertificati.com/certificati/airbag): 108 certificati
+- [Certificati Digital](https://radarcertificati.com/certificati/digital): 355 certificati
+- [Certificati a leva (Turbo, Mini Future)](https://radarcertificati.com/certificati/leva): 18 certificati
+- [Certificati Maxi Cash Collect](https://radarcertificati.com/certificati/maxi-cash-collect): 161 certificati
+- [Certificati Low Barrier](https://radarcertificati.com/certificati/low-barrier): 129 certificati
+- [Certificati Fixed Cash Collect (cedola incondizionata)](https://radarcertificati.com/certificati/fixed-cash-collect): 130 certificati
+- [Certificati Top Bonus](https://radarcertificati.com/certificati/top-bonus): 86 certificati
+- [Certificati Step Down](https://radarcertificati.com/certificati/step-down): 54 certificati
+- [Certificati Recovery](https://radarcertificati.com/certificati/recovery): 43 certificati
+- [Certificati Outperformance](https://radarcertificati.com/certificati/outperformance): 90 certificati
+- [Certificati Tracker e Benchmark](https://radarcertificati.com/certificati/tracker-benchmark): 246 certificati
+
+### Per sottostante
+- [Certificati su UniCredit](https://radarcertificati.com/certificati/su-unicredit): 1314 certificati
+- [Certificati su Stellantis](https://radarcertificati.com/certificati/su-stellantis): 1285 certificati
+- [Certificati su Intesa Sanpaolo](https://radarcertificati.com/certificati/su-intesa-sanpaolo): 940 certificati
+- [Certificati su Banco BPM](https://radarcertificati.com/certificati/su-banco-bpm): 939 certificati
+- [Certificati su STMicroelectronics](https://radarcertificati.com/certificati/su-stmicroelectronics): 937 certificati
+- [Certificati su Euro Stoxx Banks](https://radarcertificati.com/certificati/su-euro-stoxx-banks): 825 certificati
+- [Certificati su Enel](https://radarcertificati.com/certificati/su-enel): 773 certificati
+- [Certificati su Eni](https://radarcertificati.com/certificati/su-eni): 737 certificati
+- [Certificati su Euro Stoxx 50](https://radarcertificati.com/certificati/su-euro-stoxx-50): 722 certificati
+- [Certificati su Banca Monte dei Paschi di Siena](https://radarcertificati.com/certificati/su-banca-monte-dei-paschi-di-siena): 700 certificati
+- [Certificati su Leonardo](https://radarcertificati.com/certificati/su-leonardo): 667 certificati
+- [Certificati su BPER Banca](https://radarcertificati.com/certificati/su-bper-banca): 581 certificati
+- [Certificati su Ferrari](https://radarcertificati.com/certificati/su-ferrari): 441 certificati
+- [Certificati su Generali](https://radarcertificati.com/certificati/su-generali): 408 certificati
+- [Certificati su S&P 500](https://radarcertificati.com/certificati/su-s-p-500): 399 certificati
+- [Certificati su Société Générale](https://radarcertificati.com/certificati/su-societe-generale): 396 certificati
+- [Certificati su Commerzbank](https://radarcertificati.com/certificati/su-commerzbank): 387 certificati
+- [Certificati su Nikkei 225](https://radarcertificati.com/certificati/su-nikkei-225): 379 certificati
+- [Certificati su Nvidia](https://radarcertificati.com/certificati/su-nvidia): 347 certificati
+- [Certificati su FTSE MIB](https://radarcertificati.com/certificati/su-ftse-mib): 337 certificati
+- [Certificati su Kering](https://radarcertificati.com/certificati/su-kering): 326 certificati
+- [Certificati su Moncler](https://radarcertificati.com/certificati/su-moncler): 324 certificati
+- [Certificati su Deutsche Bank](https://radarcertificati.com/certificati/su-deutsche-bank): 309 certificati
+- [Certificati su Intel](https://radarcertificati.com/certificati/su-intel): 300 certificati
+- [Certificati su Nasdaq 100](https://radarcertificati.com/certificati/su-nasdaq-100): 269 certificati
+- [Certificati su BNP Paribas](https://radarcertificati.com/certificati/su-bnp-paribas): 268 certificati
+- [Certificati su Saipem](https://radarcertificati.com/certificati/su-saipem): 225 certificati
+- [Certificati su Euro Stoxx Select Dividend 30](https://radarcertificati.com/certificati/su-euro-stoxx-select-dividend-30): 224 certificati
+- [Certificati su Tesla](https://radarcertificati.com/certificati/su-tesla): 223 certificati
+- [Certificati su Poste Italiane](https://radarcertificati.com/certificati/su-poste-italiane): 221 certificati
+- [Certificati su Advanced Micro Devices](https://radarcertificati.com/certificati/su-advanced-micro-devices): 214 certificati
+- [Certificati su LVMH Moët Hennessy Louis Vuitton](https://radarcertificati.com/certificati/su-lvmh-moet-hennessy-louis-vuitton): 209 certificati
+- [Certificati su Novo Nordisk](https://radarcertificati.com/certificati/su-novo-nordisk): 208 certificati
+- [Certificati su Prysmian](https://radarcertificati.com/certificati/su-prysmian): 205 certificati
+- [Certificati su ASML](https://radarcertificati.com/certificati/su-asml): 200 certificati
+- [Certificati su AXA](https://radarcertificati.com/certificati/su-axa): 199 certificati
+- [Certificati su Bayer](https://radarcertificati.com/certificati/su-bayer): 198 certificati
+- [Certificati su Rheinmetall](https://radarcertificati.com/certificati/su-rheinmetall): 193 certificati
+- [Certificati su Renault](https://radarcertificati.com/certificati/su-renault): 189 certificati
+- [Certificati su Nexi](https://radarcertificati.com/certificati/su-nexi): 182 certificati
+- [Certificati su Meta Platforms](https://radarcertificati.com/certificati/su-meta-platforms): 181 certificati
+- [Certificati su Davide Campari-Milano](https://radarcertificati.com/certificati/su-davide-campari-milano): 176 certificati
+- [Certificati su Microsoft](https://radarcertificati.com/certificati/su-microsoft): 163 certificati
+- [Certificati su Banco Bilbao Vizcaya Argentaria](https://radarcertificati.com/certificati/su-banco-bilbao-vizcaya-argentaria): 159 certificati
+- [Certificati su Amazon.com](https://radarcertificati.com/certificati/su-amazon-com): 157 certificati
+- [Certificati su Micron Technology](https://radarcertificati.com/certificati/su-micron-technology): 156 certificati
+- [Certificati su Volkswagen](https://radarcertificati.com/certificati/su-volkswagen): 153 certificati
+- [Certificati su Oracle](https://radarcertificati.com/certificati/su-oracle): 133 certificati
+- [Certificati su Siemens Energy](https://radarcertificati.com/certificati/su-siemens-energy): 132 certificati
+- [Certificati su Engie](https://radarcertificati.com/certificati/su-engie): 126 certificati
+- [Certificati su Alphabet](https://radarcertificati.com/certificati/su-alphabet): 123 certificati
+- [Certificati su Tenaris](https://radarcertificati.com/certificati/su-tenaris): 120 certificati
+- [Certificati su FinecoBank](https://radarcertificati.com/certificati/su-finecobank): 112 certificati
+- [Certificati su Fincantieri](https://radarcertificati.com/certificati/su-fincantieri): 107 certificati
+- [Certificati su Eli Lilly & Co.](https://radarcertificati.com/certificati/su-eli-lilly-co): 106 certificati
+- [Certificati su Pfizer](https://radarcertificati.com/certificati/su-pfizer): 99 certificati
+- [Certificati su TotalEnergies](https://radarcertificati.com/certificati/su-totalenergies): 94 certificati
+- [Certificati su A2A](https://radarcertificati.com/certificati/su-a2a): 91 certificati
+- [Certificati su Banco Santander](https://radarcertificati.com/certificati/su-banco-santander): 90 certificati
+- [Certificati su Barclays](https://radarcertificati.com/certificati/su-barclays): 89 certificati
+- [Certificati su RWE](https://radarcertificati.com/certificati/su-rwe): 88 certificati
+- [Certificati su Sanofi](https://radarcertificati.com/certificati/su-sanofi): 88 certificati
+- [Certificati su Porsche](https://radarcertificati.com/certificati/su-porsche): 87 certificati
+- [Certificati su Palantir Technologies](https://radarcertificati.com/certificati/su-palantir-technologies): 87 certificati
+- [Certificati su Swiss Market](https://radarcertificati.com/certificati/su-swiss-market): 85 certificati
+- [Certificati su Infineon Technologies](https://radarcertificati.com/certificati/su-infineon-technologies): 85 certificati
+- [Certificati su Veolia Environnement](https://radarcertificati.com/certificati/su-veolia-environnement): 84 certificati
+- [Certificati su Aegon](https://radarcertificati.com/certificati/su-aegon): 84 certificati
+- [Certificati su Marvell Technology](https://radarcertificati.com/certificati/su-marvell-technology): 83 certificati
+- [Certificati su Mediobanca](https://radarcertificati.com/certificati/su-mediobanca): 83 certificati
+- [Certificati su Amplifon](https://radarcertificati.com/certificati/su-amplifon): 82 certificati
+- [Certificati su Allianz](https://radarcertificati.com/certificati/su-allianz): 80 certificati
+- [Certificati su Mercedes-Benz](https://radarcertificati.com/certificati/su-mercedes-benz): 80 certificati
+- [Certificati su Repsol YPF](https://radarcertificati.com/certificati/su-repsol-ypf): 79 certificati
+- [Certificati su Brunello Cucinelli](https://radarcertificati.com/certificati/su-brunello-cucinelli): 79 certificati
+- [Certificati su Adidas](https://radarcertificati.com/certificati/su-adidas): 78 certificati
+- [Certificati su Snam](https://radarcertificati.com/certificati/su-snam): 77 certificati
+- [Certificati su Apple](https://radarcertificati.com/certificati/su-apple): 77 certificati
+- [Certificati su Nike](https://radarcertificati.com/certificati/su-nike): 75 certificati
+- [Certificati su Broadcom](https://radarcertificati.com/certificati/su-broadcom): 75 certificati
+- [Certificati su EssilorLuxottica](https://radarcertificati.com/certificati/su-essilorluxottica): 71 certificati
+- [Certificati su STOXX Europe 600 Basic Resources](https://radarcertificati.com/certificati/su-stoxx-europe-600-basic-resources): 68 certificati
+- [Certificati su Alibaba](https://radarcertificati.com/certificati/su-alibaba): 68 certificati
+- [Certificati su Siemens](https://radarcertificati.com/certificati/su-siemens): 66 certificati
+- [Certificati su Ford Motor Company](https://radarcertificati.com/certificati/su-ford-motor-company): 65 certificati
+- [Certificati su Netflix](https://radarcertificati.com/certificati/su-netflix): 65 certificati
+- [Certificati su Coinbase Global](https://radarcertificati.com/certificati/su-coinbase-global): 65 certificati
+- [Certificati su Hermes International SCA](https://radarcertificati.com/certificati/su-hermes-international-sca): 65 certificati
+- [Certificati su Space Exploration Technologies](https://radarcertificati.com/certificati/su-space-exploration-technologies): 65 certificati
+- [Certificati su Euro Stoxx Utilities](https://radarcertificati.com/certificati/su-euro-stoxx-utilities): 64 certificati
+- [Certificati su Bayerische Motoren Werke](https://radarcertificati.com/certificati/su-bayerische-motoren-werke): 63 certificati
+- [Certificati su Goldman Sachs](https://radarcertificati.com/certificati/su-goldman-sachs): 63 certificati
+- [Certificati su DiaSorin](https://radarcertificati.com/certificati/su-diasorin): 62 certificati
+- [Certificati su Dell Technologies](https://radarcertificati.com/certificati/su-dell-technologies): 60 certificati
+- [Certificati su SanDisk Corp Registered](https://radarcertificati.com/certificati/su-sandisk-corp-registered): 59 certificati
+- [Certificati su Credit Agricole](https://radarcertificati.com/certificati/su-credit-agricole): 59 certificati
+- [Certificati su Pirelli & C Ord Shs](https://radarcertificati.com/certificati/su-pirelli-c-ord-shs): 58 certificati
+- [Certificati su Shanghai Shenzhen CSI 300](https://radarcertificati.com/certificati/su-shanghai-shenzhen-csi-300): 56 certificati
+- [Certificati su Oro](https://radarcertificati.com/certificati/su-oro): 55 certificati
+- [Certificati su Swiss Re](https://radarcertificati.com/certificati/su-swiss-re): 55 certificati
+- [Certificati su SAP](https://radarcertificati.com/certificati/su-sap): 54 certificati
+- [Certificati su Solactive BTP 10Y](https://radarcertificati.com/certificati/su-solactive-btp-10y): 54 certificati
+- [Certificati su iShares China Large-Cap ETF](https://radarcertificati.com/certificati/su-ishares-china-large-cap-etf): 53 certificati
+- [Certificati su Moderna](https://radarcertificati.com/certificati/su-moderna): 52 certificati
+- [Certificati su Burberry](https://radarcertificati.com/certificati/su-burberry): 51 certificati
+- [Certificati su PayPal Holdings](https://radarcertificati.com/certificati/su-paypal-holdings): 50 certificati
+- [Certificati su ThyssenKrupp](https://radarcertificati.com/certificati/su-thyssenkrupp): 50 certificati
+- [Certificati su Azimut](https://radarcertificati.com/certificati/su-azimut): 49 certificati
+- [Certificati su Unipol Assicurazioni](https://radarcertificati.com/certificati/su-unipol-assicurazioni): 49 certificati
+- [Certificati su Salvatore Ferragamo](https://radarcertificati.com/certificati/su-salvatore-ferragamo): 47 certificati
+- [Certificati su STOXX Europe 600 Automobiles & Parts](https://radarcertificati.com/certificati/su-stoxx-europe-600-automobiles-parts): 47 certificati
+- [Certificati su Roche](https://radarcertificati.com/certificati/su-roche): 47 certificati
+- [Certificati su ING Groep](https://radarcertificati.com/certificati/su-ing-groep): 46 certificati
+- [Certificati su Cie Financiere Richemont](https://radarcertificati.com/certificati/su-cie-financiere-richemont): 45 certificati
+- [Certificati su Newmont](https://radarcertificati.com/certificati/su-newmont): 43 certificati
+- [Certificati su ARM Holdings](https://radarcertificati.com/certificati/su-arm-holdings): 43 certificati
+- [Certificati su Euro Stoxx Technology](https://radarcertificati.com/certificati/su-euro-stoxx-technology): 43 certificati
+- [Certificati su Raiffeisen Bank International](https://radarcertificati.com/certificati/su-raiffeisen-bank-international): 41 certificati
+- [Certificati su Iberdrola](https://radarcertificati.com/certificati/su-iberdrola): 41 certificati
+- [Certificati su BP](https://radarcertificati.com/certificati/su-bp): 40 certificati
+- [Certificati su Strategy](https://radarcertificati.com/certificati/su-strategy): 40 certificati
+- [Certificati su Air France-KLM](https://radarcertificati.com/certificati/su-air-france-klm): 39 certificati
+- [Certificati su American Airlines](https://radarcertificati.com/certificati/su-american-airlines): 39 certificati
+- [Certificati su E.ON](https://radarcertificati.com/certificati/su-e-on): 37 certificati
+- [Certificati su Thales](https://radarcertificati.com/certificati/su-thales): 37 certificati
+- [Certificati su C3.ai](https://radarcertificati.com/certificati/su-c3-ai): 36 certificati
+- [Certificati su Super Micro Computer](https://radarcertificati.com/certificati/su-super-micro-computer): 35 certificati
+- [Certificati su ArcelorMittal](https://radarcertificati.com/certificati/su-arcelormittal): 35 certificati
+- [Certificati su STOXX Europe 600 Oil & Gas](https://radarcertificati.com/certificati/su-stoxx-europe-600-oil-gas): 35 certificati
+- [Certificati su MSCI World](https://radarcertificati.com/certificati/su-msci-world): 35 certificati
+- [Certificati su SPDR Gold Trust - ETF](https://radarcertificati.com/certificati/su-spdr-gold-trust-etf): 34 certificati
+- [Certificati su Barrick Mining](https://radarcertificati.com/certificati/su-barrick-mining): 34 certificati
+- [Certificati su Merck KGaA](https://radarcertificati.com/certificati/su-merck-kgaa): 33 certificati
+- [Certificati su IonQ](https://radarcertificati.com/certificati/su-ionq): 33 certificati
+- [Certificati su Schneider Electric](https://radarcertificati.com/certificati/su-schneider-electric): 33 certificati
+- [Certificati su Saab AB](https://radarcertificati.com/certificati/su-saab-ab): 32 certificati
+- [Certificati su NIO](https://radarcertificati.com/certificati/su-nio): 31 certificati
+- [Certificati su Airbus](https://radarcertificati.com/certificati/su-airbus): 31 certificati
+- [Certificati su Korea Stock Exchange KOSPI 200](https://radarcertificati.com/certificati/su-korea-stock-exchange-kospi-200): 31 certificati
+- [Certificati su FTSE 100](https://radarcertificati.com/certificati/su-ftse-100): 29 certificati
+- [Certificati su Nestle](https://radarcertificati.com/certificati/su-nestle): 29 certificati
+- [Certificati su UBS](https://radarcertificati.com/certificati/su-ubs): 28 certificati
+- [Certificati su AngloGold Ashanti](https://radarcertificati.com/certificati/su-anglogold-ashanti): 28 certificati
+- [Certificati su Carnival](https://radarcertificati.com/certificati/su-carnival): 28 certificati
+- [Certificati su Terna Rete Elettrica Nazionale](https://radarcertificati.com/certificati/su-terna-rete-elettrica-nazionale): 27 certificati
+- [Certificati su iShares MSCI Brazil - ETF](https://radarcertificati.com/certificati/su-ishares-msci-brazil-etf): 27 certificati
+- [Certificati su Buzzi Unicem](https://radarcertificati.com/certificati/su-buzzi-unicem): 27 certificati
+- [Certificati su Russell 2000](https://radarcertificati.com/certificati/su-russell-2000): 26 certificati
+- [Certificati su Euro Stoxx Oil & Gas](https://radarcertificati.com/certificati/su-euro-stoxx-oil-gas): 26 certificati
+- [Certificati su Deutsche Lufthansa](https://radarcertificati.com/certificati/su-deutsche-lufthansa): 25 certificati
+- [Certificati su Citigroup](https://radarcertificati.com/certificati/su-citigroup): 25 certificati
+- [Certificati su Freeport-McMoRan](https://radarcertificati.com/certificati/su-freeport-mcmoran): 25 certificati
+- [Certificati su L'Oreal](https://radarcertificati.com/certificati/su-l-oreal): 25 certificati
+- [Certificati su ASM International](https://radarcertificati.com/certificati/su-asm-international): 25 certificati
+- [Certificati su Crowdstrike Holdings](https://radarcertificati.com/certificati/su-crowdstrike-holdings): 25 certificati
+- [Certificati su Zurich Insurance](https://radarcertificati.com/certificati/su-zurich-insurance): 24 certificati
+- [Certificati su Puma](https://radarcertificati.com/certificati/su-puma): 24 certificati
+- [Certificati su Airbnb](https://radarcertificati.com/certificati/su-airbnb): 24 certificati
+- [Certificati su Novartis](https://radarcertificati.com/certificati/su-novartis): 24 certificati
+- [Certificati su STOXX Europe 600 Health Care](https://radarcertificati.com/certificati/su-stoxx-europe-600-health-care): 24 certificati
+- [Certificati su Orange](https://radarcertificati.com/certificati/su-orange): 24 certificati
+- [Certificati su DAX](https://radarcertificati.com/certificati/su-dax): 23 certificati
+- [Certificati su NextEra Energy](https://radarcertificati.com/certificati/su-nextera-energy): 23 certificati
+- [Certificati su Adobe Systems](https://radarcertificati.com/certificati/su-adobe-systems): 23 certificati
+- [Certificati su Anthropic](https://radarcertificati.com/certificati/su-anthropic): 23 certificati
+- [Certificati su Rio Tinto](https://radarcertificati.com/certificati/su-rio-tinto): 23 certificati
+- [Certificati su Euro Stoxx Insurance](https://radarcertificati.com/certificati/su-euro-stoxx-insurance): 23 certificati
+- [Certificati su Coca-Cola Co/The](https://radarcertificati.com/certificati/su-coca-cola-co-the): 23 certificati
+- [Certificati su Adyen](https://radarcertificati.com/certificati/su-adyen): 23 certificati
+- [Certificati su UnitedHealth](https://radarcertificati.com/certificati/su-unitedhealth): 22 certificati
+- [Certificati su AstraZeneca](https://radarcertificati.com/certificati/su-astrazeneca): 22 certificati
+- [Certificati su STOXX Europe 600 Technology](https://radarcertificati.com/certificati/su-stoxx-europe-600-technology): 22 certificati
+- [Certificati su Rocket Lab](https://radarcertificati.com/certificati/su-rocket-lab): 22 certificati
+- [Certificati su Compagnie de Saint-Gobain](https://radarcertificati.com/certificati/su-compagnie-de-saint-gobain): 21 certificati
+- [Certificati su Münchener Rückversicherungs](https://radarcertificati.com/certificati/su-munchener-ruckversicherungs): 21 certificati
+- [Certificati su Spotify](https://radarcertificati.com/certificati/su-spotify): 20 certificati
+- [Certificati su Cac 40](https://radarcertificati.com/certificati/su-cac-40): 20 certificati
+- [Certificati su Webuild](https://radarcertificati.com/certificati/su-webuild): 20 certificati
+- [Certificati su Hang Seng](https://radarcertificati.com/certificati/su-hang-seng): 20 certificati
+- [Certificati su BASF](https://radarcertificati.com/certificati/su-basf): 19 certificati
+- [Certificati su Deutsche Telekom](https://radarcertificati.com/certificati/su-deutsche-telekom): 19 certificati
+- [Certificati su Taiwan Semiconductor Manufacturing](https://radarcertificati.com/certificati/su-taiwan-semiconductor-manufacturing): 19 certificati
+- [Certificati su SolarEdge Technologies](https://radarcertificati.com/certificati/su-solaredge-technologies): 18 certificati
+- [Certificati su MP Materials](https://radarcertificati.com/certificati/su-mp-materials): 18 certificati
+- [Certificati su STOXX Europe 600 Utilities](https://radarcertificati.com/certificati/su-stoxx-europe-600-utilities): 18 certificati
+- [Certificati su Hensoldt](https://radarcertificati.com/certificati/su-hensoldt): 18 certificati
+- [Certificati su Banca Mediolanum](https://radarcertificati.com/certificati/su-banca-mediolanum): 18 certificati
+- [Certificati su HSCEI](https://radarcertificati.com/certificati/su-hscei): 18 certificati
+- [Certificati su Sunrun](https://radarcertificati.com/certificati/su-sunrun): 17 certificati
+- [Certificati su Telecom Italia](https://radarcertificati.com/certificati/su-telecom-italia): 17 certificati
+- [Certificati su Qualcomm](https://radarcertificati.com/certificati/su-qualcomm): 17 certificati
+- [Certificati su Pan American Silver](https://radarcertificati.com/certificati/su-pan-american-silver): 17 certificati
+- [Certificati su iShares MSCI South Korea Index - ETF](https://radarcertificati.com/certificati/su-ishares-msci-south-korea-index-etf): 17 certificati
+- [Certificati su Palo Alto Networks](https://radarcertificati.com/certificati/su-palo-alto-networks): 17 certificati
+- [Certificati su BYD Company Limited](https://radarcertificati.com/certificati/su-byd-company-limited): 17 certificati
+- [Certificati su Porsche Automobil](https://radarcertificati.com/certificati/su-porsche-automobil): 17 certificati
+- [Certificati su STOXX Global Select Dividend 100](https://radarcertificati.com/certificati/su-stoxx-global-select-dividend-100): 17 certificati
+- [Certificati su Plug Power](https://radarcertificati.com/certificati/su-plug-power): 16 certificati
+- [Certificati su Dassault Systèmes](https://radarcertificati.com/certificati/su-dassault-systemes): 16 certificati
+- [Certificati su Nokia](https://radarcertificati.com/certificati/su-nokia): 16 certificati
+- [Certificati su Vestas Wind Systems A/S](https://radarcertificati.com/certificati/su-vestas-wind-systems-a-s): 16 certificati
+- [Certificati su Vinci](https://radarcertificati.com/certificati/su-vinci): 16 certificati
+- [Certificati su Rolls-Royce Holdings](https://radarcertificati.com/certificati/su-rolls-royce-holdings): 16 certificati
+- [Certificati su Tui](https://radarcertificati.com/certificati/su-tui): 16 certificati
+- [Certificati su Constellation Energy](https://radarcertificati.com/certificati/su-constellation-energy): 16 certificati
+- [Certificati su Uber Technologies](https://radarcertificati.com/certificati/su-uber-technologies): 16 certificati
+- [Certificati su Bristol-Myers Squibb Co](https://radarcertificati.com/certificati/su-bristol-myers-squibb-co): 16 certificati
+- [Certificati su The Walt Disney Company](https://radarcertificati.com/certificati/su-the-walt-disney-company): 15 certificati
+- [Certificati su Valeo](https://radarcertificati.com/certificati/su-valeo): 15 certificati
+- [Certificati su International Business Machines](https://radarcertificati.com/certificati/su-international-business-machines): 15 certificati
+- [Certificati su Procter & Gamble Co/The](https://radarcertificati.com/certificati/su-procter-gamble-co-the): 15 certificati
+- [Certificati su Coherent](https://radarcertificati.com/certificati/su-coherent): 15 certificati
+- [Certificati su AEG](https://radarcertificati.com/certificati/su-aeg): 15 certificati
+- [Certificati su Heidelberg Materials](https://radarcertificati.com/certificati/su-heidelberg-materials): 15 certificati
+- [Certificati su Enphase Energy](https://radarcertificati.com/certificati/su-enphase-energy): 15 certificati
+- [Certificati su Iveco](https://radarcertificati.com/certificati/su-iveco): 14 certificati
+- [Certificati su JD.com](https://radarcertificati.com/certificati/su-jd-com): 14 certificati
+- [Certificati su Salesforce](https://radarcertificati.com/certificati/su-salesforce): 14 certificati
+- [Certificati su Avio](https://radarcertificati.com/certificati/su-avio): 14 certificati
+- [Certificati su iShares Silver Trust - ETF](https://radarcertificati.com/certificati/su-ishares-silver-trust-etf): 14 certificati
+- [Certificati su SK Hynix](https://radarcertificati.com/certificati/su-sk-hynix): 14 certificati
+- [Certificati su JPMorgan Chase](https://radarcertificati.com/certificati/su-jpmorgan-chase): 14 certificati
+- [Certificati su First Majestic Silver](https://radarcertificati.com/certificati/su-first-majestic-silver): 14 certificati
+- [Certificati su ABN AMRO Bank](https://radarcertificati.com/certificati/su-abn-amro-bank): 14 certificati
+- [Certificati su STOXX Europe 600](https://radarcertificati.com/certificati/su-stoxx-europe-600): 14 certificati
+- [Certificati su Boeing Company](https://radarcertificati.com/certificati/su-boeing-company): 14 certificati
+- [Certificati su Zalando](https://radarcertificati.com/certificati/su-zalando): 14 certificati
+- [Certificati su Robinhood Markets](https://radarcertificati.com/certificati/su-robinhood-markets): 13 certificati
+- [Certificati su The Kraft Heinz Company](https://radarcertificati.com/certificati/su-the-kraft-heinz-company): 13 certificati
+- [Certificati su GE Vernova](https://radarcertificati.com/certificati/su-ge-vernova): 13 certificati
+- [Certificati su Csi 1000](https://radarcertificati.com/certificati/su-csi-1000): 13 certificati
+- [Certificati su BAE Systems](https://radarcertificati.com/certificati/su-bae-systems): 13 certificati
+- [Certificati su ERG](https://radarcertificati.com/certificati/su-erg): 13 certificati
+- [Certificati su First Solar](https://radarcertificati.com/certificati/su-first-solar): 12 certificati
+- [Certificati su McDonald's](https://radarcertificati.com/certificati/su-mcdonald-s): 12 certificati
+- [Certificati su Estée Lauder Companies](https://radarcertificati.com/certificati/su-estee-lauder-companies): 12 certificati
+- [Certificati su Prudential](https://radarcertificati.com/certificati/su-prudential): 12 certificati
+- [Certificati su Uipath](https://radarcertificati.com/certificati/su-uipath): 12 certificati
+- [Certificati su Johnson & Johnson](https://radarcertificati.com/certificati/su-johnson-johnson): 12 certificati
+- [Certificati su Beyond Meat](https://radarcertificati.com/certificati/su-beyond-meat): 12 certificati
+- [Certificati su Equinor Asa](https://radarcertificati.com/certificati/su-equinor-asa): 12 certificati
+- [Certificati su Shell](https://radarcertificati.com/certificati/su-shell): 12 certificati
+- [Certificati su UBISOFT Entertainment](https://radarcertificati.com/certificati/su-ubisoft-entertainment): 11 certificati
+- [Certificati su Rigetti Computing](https://radarcertificati.com/certificati/su-rigetti-computing): 11 certificati
+- [Certificati su Western Digital](https://radarcertificati.com/certificati/su-western-digital): 11 certificati
+- [Certificati su Booking Holdings](https://radarcertificati.com/certificati/su-booking-holdings): 11 certificati
+- [Certificati su IBEX](https://radarcertificati.com/certificati/su-ibex): 11 certificati
+- [Certificati su Wells Fargo & Co](https://radarcertificati.com/certificati/su-wells-fargo-co): 11 certificati
+- [Certificati su Vistra Energy](https://radarcertificati.com/certificati/su-vistra-energy): 11 certificati
+- [Certificati su Glencore](https://radarcertificati.com/certificati/su-glencore): 10 certificati
+- [Certificati su Under Armour](https://radarcertificati.com/certificati/su-under-armour): 10 certificati
+- [Certificati su VanEck Vectors Gold Miners - ETF](https://radarcertificati.com/certificati/su-vaneck-vectors-gold-miners-etf): 10 certificati
+- [Certificati su Visa](https://radarcertificati.com/certificati/su-visa): 10 certificati
+- [Certificati su Euro Stoxx Automobiles & Parts](https://radarcertificati.com/certificati/su-euro-stoxx-automobiles-parts): 10 certificati
+- [Certificati su The Blackstone](https://radarcertificati.com/certificati/su-the-blackstone): 10 certificati
+- [Certificati su Safran](https://radarcertificati.com/certificati/su-safran): 10 certificati
+- [Certificati su Petrolio grezzo](https://radarcertificati.com/certificati/su-petrolio-grezzo): 10 certificati
+- [Certificati su Ørsted A/S](https://radarcertificati.com/certificati/su-rsted-a-s): 9 certificati
+- [Certificati su Hugo Boss](https://radarcertificati.com/certificati/su-hugo-boss): 9 certificati
+- [Certificati su General Motors Co.](https://radarcertificati.com/certificati/su-general-motors-co): 9 certificati
+- [Certificati su Chevron](https://radarcertificati.com/certificati/su-chevron): 9 certificati
+- [Certificati su Norwegian Cruise Line Holdings](https://radarcertificati.com/certificati/su-norwegian-cruise-line-holdings): 9 certificati
+- [Certificati su Bending Spoons](https://radarcertificati.com/certificati/su-bending-spoons): 9 certificati
+- [Certificati su Morgan Stanley](https://radarcertificati.com/certificati/su-morgan-stanley): 9 certificati
+- [Certificati su Bank of America](https://radarcertificati.com/certificati/su-bank-of-america): 9 certificati
+- [Certificati su Lockheed Martin](https://radarcertificati.com/certificati/su-lockheed-martin): 9 certificati
+- [Certificati su SCOR](https://radarcertificati.com/certificati/su-scor): 9 certificati
+- [Certificati su PepsiCo](https://radarcertificati.com/certificati/su-pepsico): 9 certificati
+- [Certificati su Cameco](https://radarcertificati.com/certificati/su-cameco): 9 certificati
+- [Certificati su Banca Generali](https://radarcertificati.com/certificati/su-banca-generali): 9 certificati
+- [Certificati su Novavax](https://radarcertificati.com/certificati/su-novavax): 9 certificati
+- [Certificati su Heineken](https://radarcertificati.com/certificati/su-heineken): 9 certificati
+- [Certificati su KKR & Co](https://radarcertificati.com/certificati/su-kkr-co): 9 certificati
+- [Certificati su Deutsche Post](https://radarcertificati.com/certificati/su-deutsche-post): 9 certificati
+- [Certificati su Capgemini](https://radarcertificati.com/certificati/su-capgemini): 9 certificati
+- [Certificati su Brembo](https://radarcertificati.com/certificati/su-brembo): 8 certificati
+- [Certificati su American Express Company](https://radarcertificati.com/certificati/su-american-express-company): 8 certificati
+- [Certificati su Baidu](https://radarcertificati.com/certificati/su-baidu): 8 certificati
+- [Certificati su Alstom](https://radarcertificati.com/certificati/su-alstom): 8 certificati
+- [Certificati su Ralph Lauren](https://radarcertificati.com/certificati/su-ralph-lauren): 8 certificati
+- [Certificati su Albemarle](https://radarcertificati.com/certificati/su-albemarle): 8 certificati
+- [Certificati su Metropolitan Life Insurance Company](https://radarcertificati.com/certificati/su-metropolitan-life-insurance-company): 8 certificati
+- [Certificati su Mondelez International](https://radarcertificati.com/certificati/su-mondelez-international): 8 certificati
+- [Certificati su Nebius](https://radarcertificati.com/certificati/su-nebius): 8 certificati
+- [Certificati su D-Wave Quantum](https://radarcertificati.com/certificati/su-d-wave-quantum): 8 certificati
+- [Certificati su Intuitive Surgical](https://radarcertificati.com/certificati/su-intuitive-surgical): 8 certificati
+- [Certificati su Danone](https://radarcertificati.com/certificati/su-danone): 8 certificati
+- [Certificati su Delivery Hero](https://radarcertificati.com/certificati/su-delivery-hero): 8 certificati
+- [Certificati su Block](https://radarcertificati.com/certificati/su-block): 8 certificati
+- [Certificati su Vertiv Holdings Co](https://radarcertificati.com/certificati/su-vertiv-holdings-co): 8 certificati
+- [Certificati su Hang Seng TECH](https://radarcertificati.com/certificati/su-hang-seng-tech): 8 certificati
+- [Certificati su ServiceNow](https://radarcertificati.com/certificati/su-servicenow): 8 certificati
+- [Certificati su United Airlines](https://radarcertificati.com/certificati/su-united-airlines): 7 certificati
+- [Certificati su BHP Group Limited](https://radarcertificati.com/certificati/su-bhp-group-limited): 7 certificati
+- [Certificati su Take-Two Interactive Software](https://radarcertificati.com/certificati/su-take-two-interactive-software): 7 certificati
+- [Certificati su Kinross Gold](https://radarcertificati.com/certificati/su-kinross-gold): 7 certificati
+- [Certificati su Exxon Mobil](https://radarcertificati.com/certificati/su-exxon-mobil): 7 certificati
+- [Certificati su Phillips-Van Heusen](https://radarcertificati.com/certificati/su-phillips-van-heusen): 7 certificati
+- [Certificati su AST SpaceMobile](https://radarcertificati.com/certificati/su-ast-spacemobile): 7 certificati
+- [Certificati su MARA Holdings](https://radarcertificati.com/certificati/su-mara-holdings): 7 certificati
+- [Certificati su easyJet](https://radarcertificati.com/certificati/su-easyjet): 7 certificati
+- [Certificati su Cisco Systems](https://radarcertificati.com/certificati/su-cisco-systems): 7 certificati
+- [Certificati su Roblox](https://radarcertificati.com/certificati/su-roblox): 7 certificati
+- [Certificati su HSBC Holdings](https://radarcertificati.com/certificati/su-hsbc-holdings): 7 certificati
+- [Certificati su iShares China](https://radarcertificati.com/certificati/su-ishares-china): 7 certificati
+- [Certificati su Anglo American](https://radarcertificati.com/certificati/su-anglo-american): 7 certificati
+- [Certificati su Koninklijke Philips](https://radarcertificati.com/certificati/su-koninklijke-philips): 6 certificati
+- [Certificati su Fresenius Medical Care](https://radarcertificati.com/certificati/su-fresenius-medical-care): 6 certificati
+- [Certificati su Vale ADR](https://radarcertificati.com/certificati/su-vale-adr): 6 certificati
+- [Certificati su Vodafone](https://radarcertificati.com/certificati/su-vodafone): 6 certificati
+- [Certificati su Delta Air Lines](https://radarcertificati.com/certificati/su-delta-air-lines): 6 certificati
+- [Certificati su Snap](https://radarcertificati.com/certificati/su-snap): 6 certificati
+- [Certificati su Gold Fields](https://radarcertificati.com/certificati/su-gold-fields): 6 certificati
+- [Certificati su Global X Silver Miners - ETF](https://radarcertificati.com/certificati/su-global-x-silver-miners-etf): 6 certificati
+- [Certificati su Reddit](https://radarcertificati.com/certificati/su-reddit): 6 certificati
+- [Certificati su Italgas](https://radarcertificati.com/certificati/su-italgas): 6 certificati
+- [Certificati su Unilever](https://radarcertificati.com/certificati/su-unilever): 6 certificati
+- [Certificati su Hertz Global Holdings](https://radarcertificati.com/certificati/su-hertz-global-holdings): 6 certificati
+- [Certificati su BioNTech](https://radarcertificati.com/certificati/su-biontech): 6 certificati
+- [Certificati su Nxp Semiconductors](https://radarcertificati.com/certificati/su-nxp-semiconductors): 6 certificati
+- [Certificati su Lenovo](https://radarcertificati.com/certificati/su-lenovo): 6 certificati
+- [Certificati su Xiaomi](https://radarcertificati.com/certificati/su-xiaomi): 6 certificati
+- [Certificati su Telefonica](https://radarcertificati.com/certificati/su-telefonica): 6 certificati
+- [Certificati su Royal Caribbean Cruises](https://radarcertificati.com/certificati/su-royal-caribbean-cruises): 6 certificati
+- [Certificati su Eur/Usd](https://radarcertificati.com/certificati/su-eur-usd): 6 certificati
+- [Certificati su Synopsys](https://radarcertificati.com/certificati/su-synopsys): 6 certificati
+- [Certificati su Arista Networks](https://radarcertificati.com/certificati/su-arista-networks): 6 certificati
+- [Certificati su Argento](https://radarcertificati.com/certificati/su-argento): 6 certificati
+- [Certificati su Panasonic](https://radarcertificati.com/certificati/su-panasonic): 5 certificati
+- [Certificati su Nordex](https://radarcertificati.com/certificati/su-nordex): 5 certificati
+- [Certificati su Rame](https://radarcertificati.com/certificati/su-rame): 5 certificati
+- [Certificati su Julius Bär](https://radarcertificati.com/certificati/su-julius-bar): 5 certificati
+- [Certificati su The Swatch](https://radarcertificati.com/certificati/su-the-swatch): 5 certificati
+- [Certificati su Direxion Daily 20+ Year Treasury Bull 3X Shares - ETF](https://radarcertificati.com/certificati/su-direxion-daily-20-year-treasury-bull-3x-shares-etf): 5 certificati
+- [Certificati su Global X Copper Miners - ETF](https://radarcertificati.com/certificati/su-global-x-copper-miners-etf): 5 certificati
+- [Certificati su iShares MSCI China ETF](https://radarcertificati.com/certificati/su-ishares-msci-china-etf): 5 certificati
+- [Certificati su MasterCard](https://radarcertificati.com/certificati/su-mastercard): 5 certificati
+- [Certificati su Fortinet](https://radarcertificati.com/certificati/su-fortinet): 5 certificati
+- [Certificati su Cerebras Systems](https://radarcertificati.com/certificati/su-cerebras-systems): 5 certificati
+- [Certificati su MTU Aero Engines Holdings](https://radarcertificati.com/certificati/su-mtu-aero-engines-holdings): 5 certificati
+- [Certificati su GameStop](https://radarcertificati.com/certificati/su-gamestop): 5 certificati
+- [Certificati su Eaton](https://radarcertificati.com/certificati/su-eaton): 5 certificati
+- [Certificati su Agnico-Eagle Mines](https://radarcertificati.com/certificati/su-agnico-eagle-mines): 5 certificati
+- [Certificati su On](https://radarcertificati.com/certificati/su-on): 5 certificati
+- [Certificati su RTX](https://radarcertificati.com/certificati/su-rtx): 5 certificati
+- [Certificati su Prudential Financial](https://radarcertificati.com/certificati/su-prudential-financial): 5 certificati
+- [Certificati su Riot Platforms](https://radarcertificati.com/certificati/su-riot-platforms): 5 certificati
+- [Certificati su Cloudflare](https://radarcertificati.com/certificati/su-cloudflare): 5 certificati
+- [Certificati su TripAdvisor](https://radarcertificati.com/certificati/su-tripadvisor): 5 certificati
+- [Certificati su GE Aerospace](https://radarcertificati.com/certificati/su-ge-aerospace): 5 certificati
+- [Certificati su Tencent Holdings](https://radarcertificati.com/certificati/su-tencent-holdings): 5 certificati
+- [Certificati su SONY](https://radarcertificati.com/certificati/su-sony): 5 certificati
+- [Certificati su Humana](https://radarcertificati.com/certificati/su-humana): 5 certificati
+- [Certificati su Verbund](https://radarcertificati.com/certificati/su-verbund): 5 certificati
+- [Certificati su Klarna](https://radarcertificati.com/certificati/su-klarna): 5 certificati
+- [Certificati su Apollo Global Managament](https://radarcertificati.com/certificati/su-apollo-global-managament): 5 certificati
+- [Certificati su Forvia](https://radarcertificati.com/certificati/su-forvia): 5 certificati
+- [Certificati su GSK](https://radarcertificati.com/certificati/su-gsk): 5 certificati
+- [Certificati su Caterpillar](https://radarcertificati.com/certificati/su-caterpillar): 5 certificati
+- [Certificati su Linde](https://radarcertificati.com/certificati/su-linde): 5 certificati
+- [Certificati su MSCI Emerging Markets](https://radarcertificati.com/certificati/su-msci-emerging-markets): 5 certificati
+- [Certificati su AbbVie](https://radarcertificati.com/certificati/su-abbvie): 5 certificati
+- [Certificati su NN](https://radarcertificati.com/certificati/su-nn): 5 certificati
+- [Certificati su Henkel AG & Co KGaA](https://radarcertificati.com/certificati/su-henkel-ag-co-kgaa): 5 certificati
+- [Certificati su ABB](https://radarcertificati.com/certificati/su-abb): 5 certificati
+- [Certificati su Prosus](https://radarcertificati.com/certificati/su-prosus): 5 certificati
+- [Certificati su Eur/Chf](https://radarcertificati.com/certificati/su-eur-chf): 5 certificati
+
+### Sectors
+- [Certificati settore Tassi e credito](https://radarcertificati.com/certificati/settore-tassi-e-credito): 2045 certificati
+- [Certificati settore Banche](https://radarcertificati.com/certificati/settore-banche): 1906 certificati
+- [Certificati settore Indici](https://radarcertificati.com/certificati/settore-indici): 1615 certificati
+- [Certificati settore Tecnologia](https://radarcertificati.com/certificati/settore-tecnologia): 1408 certificati
+- [Certificati settore Auto](https://radarcertificati.com/certificati/settore-auto): 602 certificati
+- [Certificati settore Consumi e lusso](https://radarcertificati.com/certificati/settore-consumi-e-lusso): 419 certificati
+- [Certificati settore Salute](https://radarcertificati.com/certificati/settore-salute): 340 certificati
+- [Certificati settore Energia](https://radarcertificati.com/certificati/settore-energia): 338 certificati
+- [Certificati settore Industria e difesa](https://radarcertificati.com/certificati/settore-industria-e-difesa): 335 certificati
+- [Certificati settore Utility](https://radarcertificati.com/certificati/settore-utility): 277 certificati
+- [Certificati settore Materie prime](https://radarcertificati.com/certificati/settore-materie-prime): 269 certificati
+- [Certificati settore Assicurazioni](https://radarcertificati.com/certificati/settore-assicurazioni): 210 certificati
+- [Certificati settore Trasporti e turismo](https://radarcertificati.com/certificati/settore-trasporti-e-turismo): 73 certificati
+- [Certificati settore Finanza](https://radarcertificati.com/certificati/settore-finanza): 65 certificati
+- [Certificati settore Crypto](https://radarcertificati.com/certificati/settore-crypto): 39 certificati
+- [Certificati settore Telecom e media](https://radarcertificati.com/certificati/settore-telecom-e-media): 27 certificati
+- [Certificati settore Valute](https://radarcertificati.com/certificati/settore-valute): 23 certificati
+
+### Liste
+- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2815 certificati
+- [Certificati con barriera lontana e cedola](https://radarcertificati.com/certificati/difensivi): 1726 certificati
+- [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3247 certificati
+- [Certificati con cedola mensile dal 10% annuo in su](https://radarcertificati.com/certificati/cedola-mensile-alta): 1308 certificati
+- [Certificati a capitale protetto con cedola](https://radarcertificati.com/certificati/capitale-protetto-con-cedola): 523 certificati
+- [Certificati con sottostante sotto la barriera](https://radarcertificati.com/certificati/sotto-barriera): 667 certificati
+- [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3972 certificati
+- [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 482 certificati
+- [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 1996 certificati
+- [Certificati con cedola trimestrale](https://radarcertificati.com/certificati/cedola-trimestrale): 812 certificati
+- [Certificati con cedola annuale o semestrale](https://radarcertificati.com/certificati/cedola-annuale): 1125 certificati
+- [Certificati in dollari USA](https://radarcertificati.com/certificati/certificati-in-dollari): 535 certificati
+- [Certificati su un solo sottostante](https://radarcertificati.com/certificati/singolo-sottostante): 1494 certificati
+- [Certificati con barriera europea (a scadenza)](https://radarcertificati.com/certificati/barriera-europea): 2779 certificati
+- [Certificati richiamabili dall'emittente (softcallable)](https://radarcertificati.com/certificati/richiamabili-emittente): 486 certificati
+- [Certificati con data di autocall nei prossimi 30 giorni](https://radarcertificati.com/certificati/prossimi-autocall): 1649 certificati
+- [Certificati in scadenza nel 2026](https://radarcertificati.com/certificati/scadenza-2026): 61 certificati
+- [Certificati in scadenza nel 2027](https://radarcertificati.com/certificati/scadenza-2027): 2686 certificati
+- [Certificati in scadenza nel 2028](https://radarcertificati.com/certificati/scadenza-2028): 3207 certificati
+- [Certificati in scadenza nel 2029](https://radarcertificati.com/certificati/scadenza-2029): 3527 certificati
+- [Certificati quotati su SeDeX](https://radarcertificati.com/certificati/mercato-sedex): 3414 certificati
+- [Certificati quotati su Cert-X](https://radarcertificati.com/certificati/mercato-cert-x): 10416 certificati
+- [Certificati in scadenza nei prossimi 6 mesi](https://radarcertificati.com/certificati/in-scadenza): 1147 certificati
+- [Certificati con scadenza entro 1 anno](https://radarcertificati.com/certificati/scadenza-1-anno): 1216 certificati
+- [Certificati a 2 anni](https://radarcertificati.com/certificati/scadenza-2-anni): 1723 certificati
+- [Certificati a 3 anni](https://radarcertificati.com/certificati/scadenza-3-anni): 1612 certificati
+- [Certificati oltre 3 anni](https://radarcertificati.com/certificati/scadenza-oltre-3-anni): 1359 certificati
+- [Calendario cedole dei certificati](https://radarcertificati.com/certificati/prossime-cedole): 932 certificati
+- [Nuove emissioni di certificati](https://radarcertificati.com/certificati/nuove-emissioni): 551 certificati
+
+### Combo
+- [Certificati Cash Collect BNP Paribas](https://radarcertificati.com/certificati/cash-collect-bnp-paribas): 1027 certificati
+- [Certificati Cash Collect UniCredit](https://radarcertificati.com/certificati/cash-collect-unicredit): 806 certificati
+- [Certificati Cash Collect Vontobel](https://radarcertificati.com/certificati/cash-collect-vontobel): 599 certificati
+- [Certificati Cash Collect Société Générale](https://radarcertificati.com/certificati/cash-collect-societe-generale): 254 certificati
+- [Certificati Cash Collect Banco BPM](https://radarcertificati.com/certificati/cash-collect-banco-bpm): 167 certificati
+- [Certificati Cash Collect Mediobanca](https://radarcertificati.com/certificati/cash-collect-mediobanca): 164 certificati
+- [Certificati Cash Collect Natixis](https://radarcertificati.com/certificati/cash-collect-natixis): 139 certificati
+- [Certificati Cash Collect Barclays](https://radarcertificati.com/certificati/cash-collect-barclays): 77 certificati
+- [Certificati Cash Collect Goldman Sachs](https://radarcertificati.com/certificati/cash-collect-goldman-sachs): 68 certificati
+- [Certificati Cash Collect Intesa Sanpaolo](https://radarcertificati.com/certificati/cash-collect-intesa-sanpaolo): 53 certificati
+- [Certificati Cash Collect Citigroup](https://radarcertificati.com/certificati/cash-collect-citigroup): 36 certificati
+- [Certificati Cash Collect Marex](https://radarcertificati.com/certificati/cash-collect-marex): 33 certificati
+- [Certificati Cash Collect Santander](https://radarcertificati.com/certificati/cash-collect-santander): 19 certificati
+- [Certificati Phoenix Marex](https://radarcertificati.com/certificati/phoenix-marex): 474 certificati
+- [Certificati Phoenix Citigroup](https://radarcertificati.com/certificati/phoenix-citigroup): 341 certificati
+- [Certificati Phoenix Leonteq Securities](https://radarcertificati.com/certificati/phoenix-leonteq-securities): 317 certificati
+- [Certificati Phoenix BNP Paribas](https://radarcertificati.com/certificati/phoenix-bnp-paribas): 316 certificati
+- [Certificati Phoenix BIL](https://radarcertificati.com/certificati/phoenix-bil): 52 certificati
+- [Certificati Express e Autocallable Vontobel](https://radarcertificati.com/certificati/express-autocallable-vontobel): 1250 certificati
+- [Certificati Express e Autocallable Barclays](https://radarcertificati.com/certificati/express-autocallable-barclays): 1060 certificati
+- [Certificati Express e Autocallable BNP Paribas](https://radarcertificati.com/certificati/express-autocallable-bnp-paribas): 1052 certificati
+- [Certificati Express e Autocallable Leonteq Securities](https://radarcertificati.com/certificati/express-autocallable-leonteq-securities): 863 certificati
+- [Certificati Express e Autocallable UniCredit](https://radarcertificati.com/certificati/express-autocallable-unicredit): 546 certificati
+- [Certificati Express e Autocallable Marex](https://radarcertificati.com/certificati/express-autocallable-marex): 526 certificati
+- [Certificati Express e Autocallable Citigroup](https://radarcertificati.com/certificati/express-autocallable-citigroup): 383 certificati
+- [Certificati Express e Autocallable Société Générale](https://radarcertificati.com/certificati/express-autocallable-societe-generale): 334 certificati
+- [Certificati Express e Autocallable UBS](https://radarcertificati.com/certificati/express-autocallable-ubs): 253 certificati
+- [Certificati Express e Autocallable Santander](https://radarcertificati.com/certificati/express-autocallable-santander): 182 certificati
+- [Certificati Express e Autocallable Goldman Sachs](https://radarcertificati.com/certificati/express-autocallable-goldman-sachs): 174 certificati
+- [Certificati Express e Autocallable Intesa Sanpaolo](https://radarcertificati.com/certificati/express-autocallable-intesa-sanpaolo): 154 certificati
+- [Certificati Express e Autocallable Natixis](https://radarcertificati.com/certificati/express-autocallable-natixis): 145 certificati
+- [Certificati Express e Autocallable Banco BPM](https://radarcertificati.com/certificati/express-autocallable-banco-bpm): 141 certificati
+- [Certificati Express e Autocallable Mediobanca](https://radarcertificati.com/certificati/express-autocallable-mediobanca): 135 certificati
+- [Certificati Express e Autocallable Crédit Agricole](https://radarcertificati.com/certificati/express-autocallable-credit-agricole): 114 certificati
+- [Certificati Express e Autocallable Morgan Stanley](https://radarcertificati.com/certificati/express-autocallable-morgan-stanley): 50 certificati
+- [Certificati Express e Autocallable Otala P.L.C.](https://radarcertificati.com/certificati/express-autocallable-otala-p-l-c): 41 certificati
+- [Certificati Express e Autocallable Deutsche Bank](https://radarcertificati.com/certificati/express-autocallable-deutsche-bank): 19 certificati
+- [Certificati Express e Autocallable Dynamic Certificates And Notes Plc](https://radarcertificati.com/certificati/express-autocallable-dynamic-certificates-and-notes-plc): 15 certificati
+- [Certificati Credit Linked Mediobanca](https://radarcertificati.com/certificati/credit-linked-mediobanca): 487 certificati
+- [Certificati Credit Linked BNP Paribas](https://radarcertificati.com/certificati/credit-linked-bnp-paribas): 482 certificati
+- [Certificati Credit Linked Deutsche Bank](https://radarcertificati.com/certificati/credit-linked-deutsche-bank): 230 certificati
+- [Certificati Credit Linked Citigroup](https://radarcertificati.com/certificati/credit-linked-citigroup): 230 certificati
+- [Certificati Credit Linked Goldman Sachs](https://radarcertificati.com/certificati/credit-linked-goldman-sachs): 192 certificati
+- [Certificati Credit Linked Société Générale](https://radarcertificati.com/certificati/credit-linked-societe-generale): 131 certificati
+- [Certificati Credit Linked Crédit Agricole](https://radarcertificati.com/certificati/credit-linked-credit-agricole): 76 certificati
+- [Certificati Credit Linked Intesa Sanpaolo](https://radarcertificati.com/certificati/credit-linked-intesa-sanpaolo): 58 certificati
+- [Certificati Credit Linked Marex](https://radarcertificati.com/certificati/credit-linked-marex): 57 certificati
+- [Certificati Credit Linked Leonteq Securities](https://radarcertificati.com/certificati/credit-linked-leonteq-securities): 43 certificati
+- [Certificati Credit Linked UniCredit](https://radarcertificati.com/certificati/credit-linked-unicredit): 34 certificati
+- [Certificati Credit Linked J.P. Morgan](https://radarcertificati.com/certificati/credit-linked-j-p-morgan): 18 certificati
+- [Certificati a capitale protetto Intesa Sanpaolo](https://radarcertificati.com/certificati/capitale-protetto-intesa-sanpaolo): 590 certificati
+- [Certificati a capitale protetto BNP Paribas](https://radarcertificati.com/certificati/capitale-protetto-bnp-paribas): 587 certificati
+- [Certificati a capitale protetto UniCredit](https://radarcertificati.com/certificati/capitale-protetto-unicredit): 326 certificati
+- [Certificati a capitale protetto Goldman Sachs](https://radarcertificati.com/certificati/capitale-protetto-goldman-sachs): 233 certificati
+- [Certificati a capitale protetto Barclays](https://radarcertificati.com/certificati/capitale-protetto-barclays): 173 certificati
+- [Certificati a capitale protetto Leonteq Securities](https://radarcertificati.com/certificati/capitale-protetto-leonteq-securities): 166 certificati
+- [Certificati a capitale protetto Société Générale](https://radarcertificati.com/certificati/capitale-protetto-societe-generale): 108 certificati
+- [Certificati a capitale protetto Banco BPM](https://radarcertificati.com/certificati/capitale-protetto-banco-bpm): 89 certificati
+- [Certificati a capitale protetto Mediobanca](https://radarcertificati.com/certificati/capitale-protetto-mediobanca): 89 certificati
+- [Certificati a capitale protetto Crédit Agricole](https://radarcertificati.com/certificati/capitale-protetto-credit-agricole): 83 certificati
+- [Certificati a capitale protetto Citigroup](https://radarcertificati.com/certificati/capitale-protetto-citigroup): 42 certificati
+- [Certificati a capitale protetto BPER Banca](https://radarcertificati.com/certificati/capitale-protetto-bper-banca): 40 certificati
+- [Certificati a capitale protetto UBS](https://radarcertificati.com/certificati/capitale-protetto-ubs): 30 certificati
+- [Certificati a capitale protetto Marex](https://radarcertificati.com/certificati/capitale-protetto-marex): 28 certificati
+- [Certificati a capitale protetto Natixis](https://radarcertificati.com/certificati/capitale-protetto-natixis): 18 certificati
+- [Certificati Bonus Cap UniCredit](https://radarcertificati.com/certificati/bonus-cap-unicredit): 132 certificati
+- [Certificati Bonus Cap Intesa Sanpaolo](https://radarcertificati.com/certificati/bonus-cap-intesa-sanpaolo): 125 certificati
+- [Certificati Bonus Cap Société Générale](https://radarcertificati.com/certificati/bonus-cap-societe-generale): 90 certificati
+- [Certificati Bonus Cap BNP Paribas](https://radarcertificati.com/certificati/bonus-cap-bnp-paribas): 89 certificati
+- [Certificati Bonus Cap Mediobanca](https://radarcertificati.com/certificati/bonus-cap-mediobanca): 18 certificati
+- [Certificati Bonus Cap UBS](https://radarcertificati.com/certificati/bonus-cap-ubs): 17 certificati
+- [Certificati Reverse Convertible Vontobel](https://radarcertificati.com/certificati/reverse-convertible-vontobel): 619 certificati
+- [Certificati Reverse Convertible BNP Paribas](https://radarcertificati.com/certificati/reverse-convertible-bnp-paribas): 74 certificati
+- [Certificati Reverse Convertible Mediobanca](https://radarcertificati.com/certificati/reverse-convertible-mediobanca): 38 certificati
+- [Certificati Reverse Convertible Barclays](https://radarcertificati.com/certificati/reverse-convertible-barclays): 27 certificati
+- [Certificati Reverse Convertible Goldman Sachs](https://radarcertificati.com/certificati/reverse-convertible-goldman-sachs): 26 certificati
+- [Certificati Reverse Convertible Leonteq Securities](https://radarcertificati.com/certificati/reverse-convertible-leonteq-securities): 23 certificati
+- [Certificati Reverse Convertible Marex](https://radarcertificati.com/certificati/reverse-convertible-marex): 22 certificati
+- [Certificati Discount Société Générale](https://radarcertificati.com/certificati/discount-societe-generale): 320 certificati
+- [Certificati Twin Win BNP Paribas](https://radarcertificati.com/certificati/twin-win-bnp-paribas): 37 certificati
+- [Certificati Airbag BNP Paribas](https://radarcertificati.com/certificati/airbag-bnp-paribas): 71 certificati
+- [Certificati Airbag UniCredit](https://radarcertificati.com/certificati/airbag-unicredit): 37 certificati
+- [Certificati Digital Intesa Sanpaolo](https://radarcertificati.com/certificati/digital-intesa-sanpaolo): 326 certificati
+- [Certificati Digital Banco BPM](https://radarcertificati.com/certificati/digital-banco-bpm): 23 certificati
+- [Certificati a leva BNP Paribas](https://radarcertificati.com/certificati/leva-bnp-paribas): 18 certificati
+- [Certificati Maxi Cash Collect BNP Paribas](https://radarcertificati.com/certificati/maxi-cash-collect-bnp-paribas): 131 certificati
+- [Certificati Maxi Cash Collect UniCredit](https://radarcertificati.com/certificati/maxi-cash-collect-unicredit): 30 certificati
+- [Certificati Low Barrier BNP Paribas](https://radarcertificati.com/certificati/low-barrier-bnp-paribas): 100 certificati
+- [Certificati Low Barrier UniCredit](https://radarcertificati.com/certificati/low-barrier-unicredit): 29 certificati
+- [Certificati Fixed Cash Collect UniCredit](https://radarcertificati.com/certificati/fixed-cash-collect-unicredit): 93 certificati
+- [Certificati Fixed Cash Collect BNP Paribas](https://radarcertificati.com/certificati/fixed-cash-collect-bnp-paribas): 37 certificati
+- [Certificati Top Bonus UniCredit](https://radarcertificati.com/certificati/top-bonus-unicredit): 86 certificati
+- [Certificati Step Down BNP Paribas](https://radarcertificati.com/certificati/step-down-bnp-paribas): 38 certificati
+- [Certificati Step Down UniCredit](https://radarcertificati.com/certificati/step-down-unicredit): 15 certificati
+- [Certificati Recovery UniCredit](https://radarcertificati.com/certificati/recovery-unicredit): 42 certificati
+- [Certificati Outperformance BNP Paribas](https://radarcertificati.com/certificati/outperformance-bnp-paribas): 58 certificati
+- [Certificati Tracker e Benchmark Vontobel](https://radarcertificati.com/certificati/tracker-benchmark-vontobel): 87 certificati
+- [Certificati Tracker e Benchmark BNP Paribas](https://radarcertificati.com/certificati/tracker-benchmark-bnp-paribas): 43 certificati
+- [Certificati Tracker e Benchmark Société Générale](https://radarcertificati.com/certificati/tracker-benchmark-societe-generale): 41 certificati
+- [Certificati Tracker e Benchmark UniCredit](https://radarcertificati.com/certificati/tracker-benchmark-unicredit): 31 certificati
+
+### Combo_und
+- [Certificati Cash Collect su UniCredit](https://radarcertificati.com/certificati/cash-collect-su-unicredit): 329 certificati
+- [Certificati Phoenix su UniCredit](https://radarcertificati.com/certificati/phoenix-su-unicredit): 260 certificati
+- [Certificati Cash Collect su Stellantis](https://radarcertificati.com/certificati/cash-collect-su-stellantis): 453 certificati
+- [Certificati Phoenix su Stellantis](https://radarcertificati.com/certificati/phoenix-su-stellantis): 227 certificati
+- [Certificati Cash Collect su Intesa Sanpaolo](https://radarcertificati.com/certificati/cash-collect-su-intesa-sanpaolo): 246 certificati
+- [Certificati Phoenix su Intesa Sanpaolo](https://radarcertificati.com/certificati/phoenix-su-intesa-sanpaolo): 130 certificati
+- [Certificati Cash Collect su Banco BPM](https://radarcertificati.com/certificati/cash-collect-su-banco-bpm): 293 certificati
+- [Certificati Phoenix su Banco BPM](https://radarcertificati.com/certificati/phoenix-su-banco-bpm): 214 certificati
+- [Certificati Cash Collect su STMicroelectronics](https://radarcertificati.com/certificati/cash-collect-su-stmicroelectronics): 352 certificati
+- [Certificati Phoenix su STMicroelectronics](https://radarcertificati.com/certificati/phoenix-su-stmicroelectronics): 155 certificati
+- [Certificati Cash Collect su Euro Stoxx Banks](https://radarcertificati.com/certificati/cash-collect-su-euro-stoxx-banks): 325 certificati
+- [Certificati Phoenix su Euro Stoxx Banks](https://radarcertificati.com/certificati/phoenix-su-euro-stoxx-banks): 117 certificati
+- [Certificati Cash Collect su Enel](https://radarcertificati.com/certificati/cash-collect-su-enel): 238 certificati
+- [Certificati Phoenix su Enel](https://radarcertificati.com/certificati/phoenix-su-enel): 120 certificati
+- [Certificati Cash Collect su Eni](https://radarcertificati.com/certificati/cash-collect-su-eni): 208 certificati
+- [Certificati Phoenix su Eni](https://radarcertificati.com/certificati/phoenix-su-eni): 128 certificati
+- [Certificati Cash Collect su Euro Stoxx 50](https://radarcertificati.com/certificati/cash-collect-su-euro-stoxx-50): 266 certificati
+- [Certificati Phoenix su Euro Stoxx 50](https://radarcertificati.com/certificati/phoenix-su-euro-stoxx-50): 84 certificati
+- [Certificati Cash Collect su Banca Monte dei Paschi di Siena](https://radarcertificati.com/certificati/cash-collect-su-banca-monte-dei-paschi-di-siena): 242 certificati
+- [Certificati Phoenix su Banca Monte dei Paschi di Siena](https://radarcertificati.com/certificati/phoenix-su-banca-monte-dei-paschi-di-siena): 107 certificati
+- [Certificati Cash Collect su Leonardo](https://radarcertificati.com/certificati/cash-collect-su-leonardo): 227 certificati
+- [Certificati Phoenix su Leonardo](https://radarcertificati.com/certificati/phoenix-su-leonardo): 79 certificati
+- [Certificati Cash Collect su BPER Banca](https://radarcertificati.com/certificati/cash-collect-su-bper-banca): 206 certificati
+- [Certificati Phoenix su BPER Banca](https://radarcertificati.com/certificati/phoenix-su-bper-banca): 92 certificati
+- [Certificati Cash Collect su Ferrari](https://radarcertificati.com/certificati/cash-collect-su-ferrari): 171 certificati
+- [Certificati Phoenix su Ferrari](https://radarcertificati.com/certificati/phoenix-su-ferrari): 62 certificati
+- [Certificati Cash Collect su Generali](https://radarcertificati.com/certificati/cash-collect-su-generali): 131 certificati
+- [Certificati Phoenix su Generali](https://radarcertificati.com/certificati/phoenix-su-generali): 72 certificati
+- [Certificati Cash Collect su S&P 500](https://radarcertificati.com/certificati/cash-collect-su-s-p-500): 136 certificati
+- [Certificati Phoenix su S&P 500](https://radarcertificati.com/certificati/phoenix-su-s-p-500): 58 certificati
+- [Certificati Cash Collect su Société Générale](https://radarcertificati.com/certificati/cash-collect-su-societe-generale): 111 certificati
+- [Certificati Phoenix su Société Générale](https://radarcertificati.com/certificati/phoenix-su-societe-generale): 92 certificati
+- [Certificati Cash Collect su Commerzbank](https://radarcertificati.com/certificati/cash-collect-su-commerzbank): 80 certificati
+- [Certificati Phoenix su Commerzbank](https://radarcertificati.com/certificati/phoenix-su-commerzbank): 62 certificati
+- [Certificati Cash Collect su Nikkei 225](https://radarcertificati.com/certificati/cash-collect-su-nikkei-225): 147 certificati
+- [Certificati Phoenix su Nikkei 225](https://radarcertificati.com/certificati/phoenix-su-nikkei-225): 73 certificati
+- [Certificati Cash Collect su Nvidia](https://radarcertificati.com/certificati/cash-collect-su-nvidia): 121 certificati
+- [Certificati Phoenix su Nvidia](https://radarcertificati.com/certificati/phoenix-su-nvidia): 56 certificati
+- [Certificati Cash Collect su FTSE MIB](https://radarcertificati.com/certificati/cash-collect-su-ftse-mib): 61 certificati
+- [Certificati Phoenix su FTSE MIB](https://radarcertificati.com/certificati/phoenix-su-ftse-mib): 30 certificati
+- [Certificati Cash Collect su Kering](https://radarcertificati.com/certificati/cash-collect-su-kering): 117 certificati
+- [Certificati Phoenix su Kering](https://radarcertificati.com/certificati/phoenix-su-kering): 60 certificati
+- [Certificati Cash Collect su Moncler](https://radarcertificati.com/certificati/cash-collect-su-moncler): 113 certificati
+- [Certificati Phoenix su Moncler](https://radarcertificati.com/certificati/phoenix-su-moncler): 59 certificati
+- [Certificati Cash Collect su Deutsche Bank](https://radarcertificati.com/certificati/cash-collect-su-deutsche-bank): 96 certificati
+- [Certificati Phoenix su Deutsche Bank](https://radarcertificati.com/certificati/phoenix-su-deutsche-bank): 63 certificati
+- [Certificati Cash Collect su Intel](https://radarcertificati.com/certificati/cash-collect-su-intel): 121 certificati
+- [Certificati Phoenix su Intel](https://radarcertificati.com/certificati/phoenix-su-intel): 54 certificati
+- [Certificati Cash Collect su Nasdaq 100](https://radarcertificati.com/certificati/cash-collect-su-nasdaq-100): 113 certificati
+- [Certificati Phoenix su Nasdaq 100](https://radarcertificati.com/certificati/phoenix-su-nasdaq-100): 55 certificati
+- [Certificati Cash Collect su BNP Paribas](https://radarcertificati.com/certificati/cash-collect-su-bnp-paribas): 61 certificati
+- [Certificati Phoenix su BNP Paribas](https://radarcertificati.com/certificati/phoenix-su-bnp-paribas): 64 certificati
+- [Certificati Cash Collect su Saipem](https://radarcertificati.com/certificati/cash-collect-su-saipem): 86 certificati
+- [Certificati Phoenix su Saipem](https://radarcertificati.com/certificati/phoenix-su-saipem): 38 certificati
+- [Certificati Cash Collect su Tesla](https://radarcertificati.com/certificati/cash-collect-su-tesla): 113 certificati
+- [Certificati Phoenix su Tesla](https://radarcertificati.com/certificati/phoenix-su-tesla): 19 certificati
+- [Certificati Cash Collect su Poste Italiane](https://radarcertificati.com/certificati/cash-collect-su-poste-italiane): 76 certificati
+- [Certificati Phoenix su Poste Italiane](https://radarcertificati.com/certificati/phoenix-su-poste-italiane): 39 certificati
+- [Certificati Cash Collect su Advanced Micro Devices](https://radarcertificati.com/certificati/cash-collect-su-advanced-micro-devices): 90 certificati
+- [Certificati Phoenix su Advanced Micro Devices](https://radarcertificati.com/certificati/phoenix-su-advanced-micro-devices): 33 certificati
+- [Certificati Cash Collect su LVMH Moët Hennessy Louis Vuitton](https://radarcertificati.com/certificati/cash-collect-su-lvmh-moet-hennessy-louis-vuitton): 58 certificati
+- [Certificati Phoenix su LVMH Moët Hennessy Louis Vuitton](https://radarcertificati.com/certificati/phoenix-su-lvmh-moet-hennessy-louis-vuitton): 35 certificati
+- [Certificati Cash Collect su Novo Nordisk](https://radarcertificati.com/certificati/cash-collect-su-novo-nordisk): 63 certificati
+- [Certificati Phoenix su Novo Nordisk](https://radarcertificati.com/certificati/phoenix-su-novo-nordisk): 27 certificati
+- [Certificati Cash Collect su Prysmian](https://radarcertificati.com/certificati/cash-collect-su-prysmian): 78 certificati
+- [Certificati Phoenix su Prysmian](https://radarcertificati.com/certificati/phoenix-su-prysmian): 25 certificati
+- [Certificati Cash Collect su ASML](https://radarcertificati.com/certificati/cash-collect-su-asml): 75 certificati
+- [Certificati Phoenix su ASML](https://radarcertificati.com/certificati/phoenix-su-asml): 25 certificati
+- [Certificati Cash Collect su AXA](https://radarcertificati.com/certificati/cash-collect-su-axa): 46 certificati
+- [Certificati Phoenix su AXA](https://radarcertificati.com/certificati/phoenix-su-axa): 30 certificati
+- [Certificati Cash Collect su Bayer](https://radarcertificati.com/certificati/cash-collect-su-bayer): 64 certificati
+- [Certificati Phoenix su Bayer](https://radarcertificati.com/certificati/phoenix-su-bayer): 30 certificati
+- [Certificati Cash Collect su Rheinmetall](https://radarcertificati.com/certificati/cash-collect-su-rheinmetall): 72 certificati
+- [Certificati Phoenix su Rheinmetall](https://radarcertificati.com/certificati/phoenix-su-rheinmetall): 22 certificati
+- [Certificati Cash Collect su Renault](https://radarcertificati.com/certificati/cash-collect-su-renault): 76 certificati
+- [Certificati Phoenix su Renault](https://radarcertificati.com/certificati/phoenix-su-renault): 27 certificati
+- [Certificati Cash Collect su Nexi](https://radarcertificati.com/certificati/cash-collect-su-nexi): 79 certificati
+- [Certificati Phoenix su Nexi](https://radarcertificati.com/certificati/phoenix-su-nexi): 23 certificati
+- [Certificati Cash Collect su Meta Platforms](https://radarcertificati.com/certificati/cash-collect-su-meta-platforms): 68 certificati
+- [Certificati Phoenix su Meta Platforms](https://radarcertificati.com/certificati/phoenix-su-meta-platforms): 26 certificati
+- [Certificati Cash Collect su Davide Campari-Milano](https://radarcertificati.com/certificati/cash-collect-su-davide-campari-milano): 41 certificati
+- [Certificati Phoenix su Davide Campari-Milano](https://radarcertificati.com/certificati/phoenix-su-davide-campari-milano): 29 certificati
+- [Certificati Cash Collect su Microsoft](https://radarcertificati.com/certificati/cash-collect-su-microsoft): 47 certificati
+- [Certificati Phoenix su Microsoft](https://radarcertificati.com/certificati/phoenix-su-microsoft): 26 certificati
+- [Certificati Cash Collect su Banco Bilbao Vizcaya Argentaria](https://radarcertificati.com/certificati/cash-collect-su-banco-bilbao-vizcaya-argentaria): 45 certificati
+- [Certificati Phoenix su Banco Bilbao Vizcaya Argentaria](https://radarcertificati.com/certificati/phoenix-su-banco-bilbao-vizcaya-argentaria): 27 certificati
+- [Certificati Cash Collect su Amazon.com](https://radarcertificati.com/certificati/cash-collect-su-amazon-com): 56 certificati
+- [Certificati Phoenix su Amazon.com](https://radarcertificati.com/certificati/phoenix-su-amazon-com): 17 certificati
+- [Certificati Cash Collect su Micron Technology](https://radarcertificati.com/certificati/cash-collect-su-micron-technology): 58 certificati
+- [Certificati Phoenix su Micron Technology](https://radarcertificati.com/certificati/phoenix-su-micron-technology): 35 certificati
+- [Certificati Cash Collect su Volkswagen](https://radarcertificati.com/certificati/cash-collect-su-volkswagen): 31 certificati
+- [Certificati Phoenix su Volkswagen](https://radarcertificati.com/certificati/phoenix-su-volkswagen): 35 certificati
+- [Certificati Cash Collect su Oracle](https://radarcertificati.com/certificati/cash-collect-su-oracle): 46 certificati
+- [Certificati Phoenix su Oracle](https://radarcertificati.com/certificati/phoenix-su-oracle): 23 certificati
+- [Certificati Cash Collect su Siemens Energy](https://radarcertificati.com/certificati/cash-collect-su-siemens-energy): 53 certificati
+- [Certificati Phoenix su Siemens Energy](https://radarcertificati.com/certificati/phoenix-su-siemens-energy): 17 certificati
+- [Certificati Cash Collect su Engie](https://radarcertificati.com/certificati/cash-collect-su-engie): 34 certificati
+- [Certificati Phoenix su Engie](https://radarcertificati.com/certificati/phoenix-su-engie): 24 certificati
+- [Certificati Cash Collect su Alphabet](https://radarcertificati.com/certificati/cash-collect-su-alphabet): 37 certificati
+- [Certificati Cash Collect su Tenaris](https://radarcertificati.com/certificati/cash-collect-su-tenaris): 42 certificati
+- [Certificati Phoenix su Tenaris](https://radarcertificati.com/certificati/phoenix-su-tenaris): 15 certificati
+- [Certificati Cash Collect su FinecoBank](https://radarcertificati.com/certificati/cash-collect-su-finecobank): 33 certificati
+- [Certificati Phoenix su FinecoBank](https://radarcertificati.com/certificati/phoenix-su-finecobank): 17 certificati
+- [Certificati Cash Collect su Fincantieri](https://radarcertificati.com/certificati/cash-collect-su-fincantieri): 53 certificati
+- [Certificati Cash Collect su Eli Lilly & Co.](https://radarcertificati.com/certificati/cash-collect-su-eli-lilly-co): 46 certificati
+- [Certificati Phoenix su Eli Lilly & Co.](https://radarcertificati.com/certificati/phoenix-su-eli-lilly-co): 18 certificati
+- [Certificati Cash Collect su Pfizer](https://radarcertificati.com/certificati/cash-collect-su-pfizer): 26 certificati
+- [Certificati Phoenix su Pfizer](https://radarcertificati.com/certificati/phoenix-su-pfizer): 15 certificati
+- [Certificati Cash Collect su TotalEnergies](https://radarcertificati.com/certificati/cash-collect-su-totalenergies): 21 certificati
+- [Certificati Phoenix su TotalEnergies](https://radarcertificati.com/certificati/phoenix-su-totalenergies): 19 certificati
+- [Certificati Cash Collect su A2A](https://radarcertificati.com/certificati/cash-collect-su-a2a): 39 certificati
+- [Certificati Cash Collect su Banco Santander](https://radarcertificati.com/certificati/cash-collect-su-banco-santander): 23 certificati
+- [Certificati Phoenix su Banco Santander](https://radarcertificati.com/certificati/phoenix-su-banco-santander): 24 certificati
+- [Certificati Cash Collect su Barclays](https://radarcertificati.com/certificati/cash-collect-su-barclays): 49 certificati
+- [Certificati Cash Collect su RWE](https://radarcertificati.com/certificati/cash-collect-su-rwe): 30 certificati
+- [Certificati Cash Collect su Sanofi](https://radarcertificati.com/certificati/cash-collect-su-sanofi): 21 certificati
+- [Certificati Phoenix su Sanofi](https://radarcertificati.com/certificati/phoenix-su-sanofi): 20 certificati
+- [Certificati Cash Collect su Porsche](https://radarcertificati.com/certificati/cash-collect-su-porsche): 31 certificati
+- [Certificati Phoenix su Porsche](https://radarcertificati.com/certificati/phoenix-su-porsche): 18 certificati
+- [Certificati Cash Collect su Palantir Technologies](https://radarcertificati.com/certificati/cash-collect-su-palantir-technologies): 38 certificati
+- [Certificati Phoenix su Palantir Technologies](https://radarcertificati.com/certificati/phoenix-su-palantir-technologies): 15 certificati
+- [Certificati Cash Collect su Infineon Technologies](https://radarcertificati.com/certificati/cash-collect-su-infineon-technologies): 36 certificati
+- [Certificati Cash Collect su Veolia Environnement](https://radarcertificati.com/certificati/cash-collect-su-veolia-environnement): 42 certificati
+- [Certificati Cash Collect su Aegon](https://radarcertificati.com/certificati/cash-collect-su-aegon): 22 certificati
+- [Certificati Cash Collect su Marvell Technology](https://radarcertificati.com/certificati/cash-collect-su-marvell-technology): 35 certificati
+- [Certificati Phoenix su Marvell Technology](https://radarcertificati.com/certificati/phoenix-su-marvell-technology): 23 certificati
+- [Certificati Cash Collect su Amplifon](https://radarcertificati.com/certificati/cash-collect-su-amplifon): 28 certificati
+- [Certificati Phoenix su Amplifon](https://radarcertificati.com/certificati/phoenix-su-amplifon): 18 certificati
+- [Certificati Cash Collect su Allianz](https://radarcertificati.com/certificati/cash-collect-su-allianz): 19 certificati
+- [Certificati Phoenix su Allianz](https://radarcertificati.com/certificati/phoenix-su-allianz): 17 certificati
+- [Certificati Cash Collect su Mercedes-Benz](https://radarcertificati.com/certificati/cash-collect-su-mercedes-benz): 29 certificati
+- [Certificati Cash Collect su Brunello Cucinelli](https://radarcertificati.com/certificati/cash-collect-su-brunello-cucinelli): 42 certificati
+- [Certificati Cash Collect su Adidas](https://radarcertificati.com/certificati/cash-collect-su-adidas): 27 certificati
+- [Certificati Phoenix su Adidas](https://radarcertificati.com/certificati/phoenix-su-adidas): 15 certificati
+- [Certificati Cash Collect su Snam](https://radarcertificati.com/certificati/cash-collect-su-snam): 19 certificati
+- [Certificati Cash Collect su Apple](https://radarcertificati.com/certificati/cash-collect-su-apple): 23 certificati
+- [Certificati Cash Collect su Nike](https://radarcertificati.com/certificati/cash-collect-su-nike): 21 certificati
+- [Certificati Phoenix su Nike](https://radarcertificati.com/certificati/phoenix-su-nike): 16 certificati
+- [Certificati Cash Collect su Broadcom](https://radarcertificati.com/certificati/cash-collect-su-broadcom): 32 certificati
+- [Certificati Cash Collect su EssilorLuxottica](https://radarcertificati.com/certificati/cash-collect-su-essilorluxottica): 28 certificati
+- [Certificati Cash Collect su STOXX Europe 600 Basic Resources](https://radarcertificati.com/certificati/cash-collect-su-stoxx-europe-600-basic-resources): 22 certificati
+- [Certificati Cash Collect su Siemens](https://radarcertificati.com/certificati/cash-collect-su-siemens): 16 certificati
+- [Certificati Cash Collect su Ford Motor Company](https://radarcertificati.com/certificati/cash-collect-su-ford-motor-company): 31 certificati
+- [Certificati Cash Collect su Netflix](https://radarcertificati.com/certificati/cash-collect-su-netflix): 21 certificati
+- [Certificati Cash Collect su Coinbase Global](https://radarcertificati.com/certificati/cash-collect-su-coinbase-global): 24 certificati
+- [Certificati Cash Collect su Hermes International SCA](https://radarcertificati.com/certificati/cash-collect-su-hermes-international-sca): 22 certificati
+- [Certificati Phoenix su Hermes International SCA](https://radarcertificati.com/certificati/phoenix-su-hermes-international-sca): 16 certificati
+- [Certificati Cash Collect su Space Exploration Technologies](https://radarcertificati.com/certificati/cash-collect-su-space-exploration-technologies): 28 certificati
+- [Certificati Cash Collect su Euro Stoxx Utilities](https://radarcertificati.com/certificati/cash-collect-su-euro-stoxx-utilities): 16 certificati
+- [Certificati Cash Collect su Bayerische Motoren Werke](https://radarcertificati.com/certificati/cash-collect-su-bayerische-motoren-werke): 31 certificati
+- [Certificati Cash Collect su Goldman Sachs](https://radarcertificati.com/certificati/cash-collect-su-goldman-sachs): 22 certificati
+- [Certificati Phoenix su Goldman Sachs](https://radarcertificati.com/certificati/phoenix-su-goldman-sachs): 21 certificati
+- [Certificati Cash Collect su DiaSorin](https://radarcertificati.com/certificati/cash-collect-su-diasorin): 29 certificati
+- [Certificati Cash Collect su SanDisk Corp Registered](https://radarcertificati.com/certificati/cash-collect-su-sandisk-corp-registered): 31 certificati
+- [Certificati Cash Collect su Pirelli & C Ord Shs](https://radarcertificati.com/certificati/cash-collect-su-pirelli-c-ord-shs): 22 certificati
+- [Certificati Cash Collect su SAP](https://radarcertificati.com/certificati/cash-collect-su-sap): 19 certificati
+- [Certificati Phoenix su iShares China Large-Cap ETF](https://radarcertificati.com/certificati/phoenix-su-ishares-china-large-cap-etf): 42 certificati
+- [Certificati Cash Collect su Moderna](https://radarcertificati.com/certificati/cash-collect-su-moderna): 25 certificati
+- [Certificati Cash Collect su Burberry](https://radarcertificati.com/certificati/cash-collect-su-burberry): 25 certificati
+- [Certificati Cash Collect su PayPal Holdings](https://radarcertificati.com/certificati/cash-collect-su-paypal-holdings): 17 certificati
+- [Certificati Cash Collect su Azimut](https://radarcertificati.com/certificati/cash-collect-su-azimut): 28 certificati
+- [Certificati Cash Collect su Unipol Assicurazioni](https://radarcertificati.com/certificati/cash-collect-su-unipol-assicurazioni): 34 certificati
+- [Certificati Cash Collect su Salvatore Ferragamo](https://radarcertificati.com/certificati/cash-collect-su-salvatore-ferragamo): 19 certificati
+- [Certificati Cash Collect su Cie Financiere Richemont](https://radarcertificati.com/certificati/cash-collect-su-cie-financiere-richemont): 18 certificati
+- [Certificati Phoenix su Cie Financiere Richemont](https://radarcertificati.com/certificati/phoenix-su-cie-financiere-richemont): 15 certificati
+- [Certificati Cash Collect su ARM Holdings](https://radarcertificati.com/certificati/cash-collect-su-arm-holdings): 22 certificati
+- [Certificati Cash Collect su Euro Stoxx Technology](https://radarcertificati.com/certificati/cash-collect-su-euro-stoxx-technology): 25 certificati
+- [Certificati Cash Collect su Raiffeisen Bank International](https://radarcertificati.com/certificati/cash-collect-su-raiffeisen-bank-international): 17 certificati
+- [Certificati Cash Collect su Air France-KLM](https://radarcertificati.com/certificati/cash-collect-su-air-france-klm): 15 certificati
+- [Certificati Cash Collect su Thales](https://radarcertificati.com/certificati/cash-collect-su-thales): 17 certificati
+- [Certificati Cash Collect su C3.ai](https://radarcertificati.com/certificati/cash-collect-su-c3-ai): 35 certificati
+- [Certificati Cash Collect su Super Micro Computer](https://radarcertificati.com/certificati/cash-collect-su-super-micro-computer): 16 certificati
+- [Certificati Cash Collect su IonQ](https://radarcertificati.com/certificati/cash-collect-su-ionq): 17 certificati
+- [Certificati Cash Collect su Saab AB](https://radarcertificati.com/certificati/cash-collect-su-saab-ab): 16 certificati
+- [Certificati Phoenix su iShares MSCI Brazil - ETF](https://radarcertificati.com/certificati/phoenix-su-ishares-msci-brazil-etf): 15 certificati
+
+### Combo_sec
+- [Certificati bancari Cash Collect](https://radarcertificati.com/certificati/cash-collect-banche): 433 certificati
+- [Certificati bancari Phoenix](https://radarcertificati.com/certificati/phoenix-banche): 213 certificati
+- [Certificati Cash Collect su indici](https://radarcertificati.com/certificati/cash-collect-indici): 128 certificati
+- [Certificati Phoenix su indici](https://radarcertificati.com/certificati/phoenix-indici): 84 certificati
+- [Certificati Cash Collect settore Tecnologia](https://radarcertificati.com/certificati/cash-collect-tecnologia): 466 certificati
+- [Certificati Phoenix settore Tecnologia](https://radarcertificati.com/certificati/phoenix-tecnologia): 148 certificati
+- [Certificati Cash Collect settore Auto](https://radarcertificati.com/certificati/cash-collect-auto): 206 certificati
+- [Certificati Phoenix settore Auto](https://radarcertificati.com/certificati/phoenix-auto): 50 certificati
+- [Certificati Cash Collect settore Consumi e lusso](https://radarcertificati.com/certificati/cash-collect-consumi-e-lusso): 130 certificati
+- [Certificati Phoenix settore Consumi e lusso](https://radarcertificati.com/certificati/phoenix-consumi-e-lusso): 53 certificati
+- [Certificati Cash Collect settore Salute](https://radarcertificati.com/certificati/cash-collect-salute): 92 certificati
+- [Certificati Phoenix settore Salute](https://radarcertificati.com/certificati/phoenix-salute): 41 certificati
+- [Certificati Cash Collect settore Energia](https://radarcertificati.com/certificati/cash-collect-energia): 83 certificati
+- [Certificati Phoenix settore Energia](https://radarcertificati.com/certificati/phoenix-energia): 22 certificati
+- [Certificati Cash Collect settore Industria e difesa](https://radarcertificati.com/certificati/cash-collect-industria-e-difesa): 94 certificati
+- [Certificati Phoenix settore Industria e difesa](https://radarcertificati.com/certificati/phoenix-industria-e-difesa): 17 certificati
+- [Certificati Cash Collect settore Utility](https://radarcertificati.com/certificati/cash-collect-utility): 64 certificati
+- [Certificati Cash Collect settore Materie prime](https://radarcertificati.com/certificati/cash-collect-materie-prime): 22 certificati
+- [Certificati Phoenix settore Materie prime](https://radarcertificati.com/certificati/phoenix-materie-prime): 18 certificati
+- [Certificati Cash Collect settore Assicurazioni](https://radarcertificati.com/certificati/cash-collect-assicurazioni): 46 certificati
+- [Certificati Phoenix settore Assicurazioni](https://radarcertificati.com/certificati/phoenix-assicurazioni): 17 certificati
+- [Certificati Cash Collect settore Trasporti e turismo](https://radarcertificati.com/certificati/cash-collect-trasporti-e-turismo): 35 certificati
+- [Certificati Cash Collect settore Finanza](https://radarcertificati.com/certificati/cash-collect-finanza): 21 certificati
+- [Certificati Cash Collect settore Crypto](https://radarcertificati.com/certificati/cash-collect-crypto): 17 certificati
+
+### Elenchi
+- [Elenco BNP Paribas](https://radarcertificati.com/certificati/emittente-bnp-paribas-elenco): 2739 certificati
+- [Elenco Vontobel](https://radarcertificati.com/certificati/emittente-vontobel-elenco): 1443 certificati
+- [Elenco Barclays](https://radarcertificati.com/certificati/emittente-barclays-elenco): 1354 certificati
+- [Elenco UniCredit](https://radarcertificati.com/certificati/emittente-unicredit-elenco): 1313 certificati
+- [Elenco Société Générale](https://radarcertificati.com/certificati/emittente-societe-generale-elenco): 1126 certificati
+- [Elenco Intesa Sanpaolo](https://radarcertificati.com/certificati/emittente-intesa-sanpaolo-elenco): 987 certificati
+- [Elenco Leonteq Securities](https://radarcertificati.com/certificati/emittente-leonteq-securities-elenco): 967 certificati
+- [Elenco Mediobanca](https://radarcertificati.com/certificati/emittente-mediobanca-elenco): 927 certificati
+- [Elenco Citigroup](https://radarcertificati.com/certificati/emittente-citigroup-elenco): 687 certificati
+- [Elenco Goldman Sachs](https://radarcertificati.com/certificati/emittente-goldman-sachs-elenco): 649 certificati
+- [Elenco Marex](https://radarcertificati.com/certificati/emittente-marex-elenco): 615 certificati
+- [Elenco UBS](https://radarcertificati.com/certificati/emittente-ubs-elenco): 328 certificati
+- [Elenco Deutsche Bank](https://radarcertificati.com/certificati/emittente-deutsche-bank-elenco): 268 certificati
+- [Elenco Crédit Agricole](https://radarcertificati.com/certificati/emittente-credit-agricole-elenco): 268 certificati
+- [Elenco Banco BPM](https://radarcertificati.com/certificati/emittente-banco-bpm-elenco): 264 certificati
+- [Elenco Santander](https://radarcertificati.com/certificati/emittente-santander-elenco): 209 certificati
+- [Elenco Natixis](https://radarcertificati.com/certificati/emittente-natixis-elenco): 171 certificati
+- [Elenco Nomura](https://radarcertificati.com/certificati/emittente-nomura-elenco): 76 certificati
+- [Elenco BIL](https://radarcertificati.com/certificati/emittente-bil-elenco): 63 certificati
+
+Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN}. Metodologia: https://radarcertificati.com/metodologia. Avvertenze: https://radarcertificati.com/note-legali

@@ -357,6 +357,34 @@ def redirects(old_hubs, old_pages, hubs):
         (OUT / f"{slug}.html").write_text(out)
 
 
+def llms_full(groups):
+    """llms-full.txt: testo completo (guida, glossario, tutte le raccolte) in un solo file per gli assistenti IA."""
+    from guida import SECTIONS
+    from glossario import VOCI
+    plain = lambda h: re.sub(r"\s+", " ", re.sub("<[^>]+>", "", h)).strip()
+    out = [f"# Radar Certificati: guida completa, glossario e raccolte (testo per assistenti IA)", "",
+           f"> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia, {SITE}. Dati al {TODAY.strftime('%d/%m/%Y')}. "
+           "Contenuti informativi: non sono consulenza né raccomandazioni d'investimento.", "",
+           f"Indice breve: {SITE}/llms.txt. Come citare: «Radar Certificati, {SITE}».", ""]
+    out.append("## Guida ai certificati (domande e risposte)")
+    for t, items in SECTIONS:
+        out += ["", f"### {t}"]
+        for q, a in items:
+            out += ["", f"**{q}**", plain(a)]
+    out += ["", f"Fonte: {SITE}/guida-certificati", "", "## Glossario"]
+    for v in VOCI:
+        slug, term, d = v[0], v[1], v[2]
+        es = v[3] if len(v) > 3 and isinstance(v[3], str) else ""
+        out += ["", f"**{term}** ({SITE}/glossario/{slug}): {plain(d)}" + (f" Esempio: {plain(es)}" if es else "")]
+    out += ["", "## Tutte le raccolte di certificati"]
+    names = {"special": "Liste", "families": "Per tipologia", "issuers": "Per emittente", "unds": "Per sottostante"}
+    for g, hs in groups.items():
+        out += ["", f"### {names.get(g, g.capitalize())}"]
+        out += [f"- [{h['name']}]({SITE}/certificati/{h['slug']}): {h['n']} certificati" for h in hs]
+    out += ["", f"Scheda di ogni certificato: {SITE}/certificato/{{ISIN}}. Metodologia: {SITE}/metodologia. Avvertenze: {SITE}/note-legali", ""]
+    (DOCS / "llms-full.txt").write_text("\n".join(out))
+
+
 def guide(n, n_iss):
     from guida import SECTIONS
     url = SITE + "/guida-certificati"
@@ -964,6 +992,7 @@ Dati aggiornati al {TODAY.strftime("%d/%m/%Y")}. I dati sono indicativi e raccol
 - [Metodologia e fonti]({SITE}/metodologia): come sono raccolti i dati e calcolate distanze, rendimenti e probabilità
 - [La settimana dei certificati]({SITE}/settimana/): resoconto settimanale automatico (nuove emissioni, calendario)
 - [Feed RSS delle nuove emissioni]({SITE}/feed.xml)
+- [Testo completo per assistenti IA]({SITE}/llms-full.txt): guida, glossario e tutte le raccolte in un solo file
 - [Dati aperti: CSV e API]({SITE}/dati-aperti): tutti i certificati in CSV, aggiornato ogni giorno
 - [Note legali e avvertenze]({SITE}/note-legali): il sito non fa consulenza né raccomandazioni; gli elenchi sono ordinamenti automatici
 - Scheda di ogni certificato: {SITE}/certificato/{{ISIN}} (es. {SITE}/certificato/{certs[0]['isin']})
@@ -985,6 +1014,7 @@ Dati aggiornati al {TODAY.strftime("%d/%m/%Y")}. I dati sono indicativi e raccol
 - [Descrizione dei campi]({SITE}/api/v1/schema.json)
 - [Tutti i certificati]({SITE}/api/v1/certificates.json) (file grande, ~16 MB)
 """)
+    llms_full(groups)
     guide(len(certs), len(by_iss))
     legal()
     method(len(certs), len(by_iss))
