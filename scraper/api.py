@@ -497,6 +497,11 @@ def main():
     for c in certs:
         tidy(c, disp)
     print(f"[api] nomi dei sottostanti uniformati: {normalize_unds(certs)}")
+    # il peggiore deve avere lo stesso nome usato nella lista dei sottostanti (dopo l'uniformazione)
+    for c in certs:
+        if c.get("worstName") and c.get("underlyings"):
+            k = und_key(c["worstName"])
+            c["worstName"] = next((u for u in c["underlyings"] if und_key(u) == k), c["worstName"])
     for c in certs:
         c["category"] = category(c)
         if c.get("market"):
