@@ -1184,7 +1184,7 @@ const NUMF=["er","y","ym","cmin","b","t","prob","matmin","mat","price","sp"],SEL
 // obiettivi rapidi: un clic imposta (o toglie) un gruppo di filtri
 const OBJ={nuovi:["Nuove emissioni",{nuovi:true}],frontiera:["Frontiera efficiente",{front:true}],mensile:["Cedola mensile",{freq:"1m"}],pari:["Sotto la pari",{price:97}],memoria:["Con memoria",{mem:true}],attiva:["Cedola in pagamento",{active:true}],lontano:["Peggiore lontano (≥40%)",{b:40}],nocall:["Niente richiamo vicino",{acall:"far"}]};
 /* durata in parole: 0,5 -> "6 mesi", 1 -> "1 anno", 2,5 -> "2,5 anni" */
-const yrs=v=>v<1?Math.round(v*12)+" mesi":fmt(v,v%1?1:0)+(v===1?" anno":" anni");
+const yrs=v=>v<1?(m=>m>=12?"1 anno":m+(m===1?" mese":" mesi"))(Math.max(1,Math.round(v*12))):fmt(v,v%1?1:0)+(v===1?" anno":" anni");
 /* durata: fasce di anni alla scadenza [min, max]; "all" = nessuna fascia (vale il limite del profilo) */
 const DUR=[["all","Tutte",null,null],["1","Entro 1 anno",null,1],["2","1–2 anni",1,2],["3","2–3 anni",2,3],["4","Oltre 3 anni",3,null]];
 const DURS={all:"Tutte",1:"≤ 1 anno",2:"1–2 anni",3:"2–3 anni",4:"> 3 anni"}; // etichette corte (telefono)
@@ -1236,6 +1236,7 @@ function enrich(c){
   const r=c;
   const ask=+c.ask||null,bid=+c.bid||null;
   const nominal=+c.nominal||((ask||bid||0)>400?1000:100);
+  r.nomGuess=!(+c.nominal>0); // nominale non pubblicato: ipotizzato (prima di sovrascriverlo: r è c)
   r.nominal=nominal;r.ask=ask;r.bid=bid;
   r.pricePct=ask?ask/nominal*100:null;
   // quotato in % del nominale (es. 98,50 su nominale 1.000). Non i certificati crollati quotati in euro
@@ -1277,12 +1278,13 @@ function enrich(c){
   const cd=parseDate(c.nextCallDate);r.callDate=cd&&cd>=today?cd:null;
   if(r.callDate&&r.pricePct&&r.couponPa!=null){const t=Math.max((r.callDate-today)/(365.25*864e5),1/12);r.ytc=(r.couponPa+(100-r.pricePct)/t)/r.pricePct*100}else r.ytc=null;
   const nc=parseDate(c.nextCouponDate);r.couponDate=nc&&nc>=today?nc:null;
-  r.prob=c.probBarrierHold==null?null:c.probBarrierHold*100;
+  // barriere sopra il 100% (reverse, bonus) e capitale protetto: «la barriera tiene» non ha il significato solito, niente probabilità
+  r.prob=c.probBarrierHold==null||(+c.barrierPct||0)>100||c.category==="Protetto"?null:c.probBarrierHold*100;
   r.probUpper=c.probMethod==="solo_peggiore";
   r.wvol=c.worstVol==null?null:c.worstVol*100;
   // rendimento atteso: media pesata con la probabilità tra "la barriera tiene" e "la barriera viene rotta"
   // (rotta: rimborso ≈ 80% del livello barriera, incassato ≈ 40% delle cedole residue)
-  if(r.prob!=null&&r.ytmGood!=null){const P=r.prob/100,red=(bp||60)*.85;r.ytmBad=(r.couponPa*.5+(red-r.pricePct)/Math.max(ya,1))/r.pricePct*100; /* perdita spalmata su almeno un anno */r.expRet=P*r.ytmGood+(1-P)*r.ytmBad}else{r.ytmBad=null;r.expRet=null}
+  if(r.prob!=null&&r.ytmGood!=null){const P=r.prob/100,red=r.belowBarrier&&r.spotPct?Math.min((bp||60)*.85,r.spotPct):(bp||60)*.85;r.ytmBad=(r.couponPa*(r.belowBarrier&&r.couponActive===false?0:.5)+(red-r.pricePct)/Math.max(ya,1))/r.pricePct*100; /* perdita spalmata su almeno un anno */r.expRet=P*r.ytmGood+(1-P)*r.ytmBad}else{r.ytmBad=null;r.expRet=null}
   // senza probabilità: rendimento a scadenza limitato al 25% e scontato secondo quanto è lontano il peggiore
   r.retProxy=r.expRet??(r.ytm!=null?Math.min(r.ytm,25)*(r.dist==null?.5:r.dist>=30?.85:r.dist>=15?.65:.4):null);
   r.ytmHigh=r.ytm!=null&&r.ytm>40; // rendimento "troppo bello": il prezzo è compatibile con una perdita (stima)
@@ -2081,7 +2083,8 @@ async function loadDetail(isin){
     for(const[k,v]of Object.entries(j.certificates||{}))DETAIL.set(k,v);if(!DETAIL.has(isin))DETAIL.set(isin,null);return DETAIL.get(isin)}catch(e){return {err:1}}
 }
 function ladder(c,full){
-  const det=(full.underlyingsDetail||[]).filter(u=>u.name);
+  const mis=levels(c,full).mis;
+  const det=(full.underlyingsDetail||[]).filter(u=>u.name).map(u=>({...u,dist:mis?(u.name===c.worst?c.dist:null):negD(u.dist)}));
   const list=det.length?det:c.unds.map(n=>({name:n,dist:c.n===1?c.dist:null}));
   if(!list.length)return"";
   const risk=new Map((full.underlyingsRisk||[]).map(u=>[u.name,u]));
@@ -2090,7 +2093,7 @@ function ladder(c,full){
   return `<div class="ladder"><div class="cap">Distanza dalla barriera e volatilità per sottostante${c.barrierPct?` · barriera ${fmt(c.barrierPct,0)}%`:""}${c.triggerPct?` · trigger ${fmt(c.triggerPct,0)}%`:""}${full.barrierType?` · osservazione ${full.barrierType==="scadenza"?"a scadenza":esc(full.barrierType)}`:""}</div>`+
     sorted.map(u=>{const d=u.dist;const w=c.worst&&u.name===c.worst;const width=d==null?0:d<0?100:d/max*100;const rk=risk.get(u.name)||{};
       return `<div class="lad ${w?"worst":""} ${d!=null&&d<0?"under":""}"><span class="n" title="${esc(u.name)}">${w?"▸ ":""}${esc(u.name)}<span class="note"> ${c.secOf.get(u.name)?esc(c.secOf.get(u.name))+" · ":""}${rk.ticker?esc(rk.ticker):""}${rk.vol1y!=null?" · vol "+fmt(rk.vol1y*100,0)+"% 1a"+(rk.vol3m!=null?", "+fmt(rk.vol3m*100,0)+"% 3m":""):""}</span></span><span class="bar"><i style="width:${width}%"></i></span><span class="d ${cls(d)}">${d==null?"n.d.":pct(d)}</span></div>`}).join("")+
-    (det.length?"":`<p class="note">L'emittente non fornisce la distanza di ogni sottostante: è nota solo quella del peggiore.</p>`)+`</div>`;
+    (mis?`<p class="note">Le distanze dei singoli sottostanti pubblicate dall'emittente non coincidono con quella del peggiore (probabilmente sono di date diverse): è mostrata solo quella del peggiore.</p>`:det.length?"":`<p class="note">L'emittente non fornisce la distanza di ogni sottostante: è nota solo quella del peggiore.</p>`)+`</div>`;
 }
 function relTime(v){const d=new Date(v);if(isNaN(d))return "";const t=d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
   const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),n=(day(new Date())-day(d))/864e5;
@@ -2127,7 +2130,11 @@ function levels(c,full){
     return {name:u.name,s:u.dist!=null&&u.dist<100?bp/(1-u.dist/100):null,vol:rk.vol1y??null,tk:rk.ticker||null}}):[];
   if(bp&&!rows.some(r=>r.s!=null)&&c.spotPct)rows=[{name:c.worst||c.unds[0]||"Sottostante",s:c.spotPct,vol:c.wvol!=null?c.wvol/100:null,tk:(risk.get(c.worst)||{}).ticker||null}];
   rows=rows.filter(r=>r.s!=null&&isFinite(r.s)&&r.s>0).sort((a,b)=>a.s-b.s);
-  return {bp,tp,ap,rows,T:Math.max(c.years||1,.1)}
+  // distanze per sottostante non allineate a quella del peggiore (es. di una data precedente): vale solo quella del peggiore
+  let mis=false;
+  if(bp&&c.spotPct&&c.dist!=null&&rows.length&&Math.abs(negD((1-bp/rows[0].s)*100)-c.dist)>2){mis=true;const rk=risk.get(c.worst)||{};
+    rows=[{name:c.worst||rows[0].name,s:c.spotPct,vol:rk.vol1y??(c.wvol!=null?c.wvol/100:null),tk:rk.ticker||null}]}
+  return {bp,tp,ap,rows,mis,T:openEnd(c)?1:Math.max(c.years||1,.1)}
 }
 const band=(s,vol,T)=>vol?[s*Math.exp(-vol*Math.sqrt(T)),s*Math.exp(vol*Math.sqrt(T))]:null;
 
@@ -2137,11 +2144,11 @@ function verdict(c,full){
   const name=esc(w?.name||c.worst||"il peggiore");
   if(c.dist!=null){
     if(c.dist>=0)out.push(`Il sottostante peggiore, <b>${name}</b>, può scendere ancora del <b>${pct(c.dist,0)}</b> prima di toccare la barriera${L.bp?` (${fmt(L.bp,0)}% dello strike)`:""}.`);
-    else{out.push(`Il sottostante peggiore, <b>${name}</b>, è <b>sotto la barriera del ${fmt(-c.dist,0)}%</b>: oggi il capitale non è protetto.`);tone="ko"}
+    else{out.push(`Il sottostante peggiore, <b>${name}</b>, è <b>sotto la barriera del ${fmt(-c.dist,-c.dist<1?1:0)}%</b>: oggi il capitale non è protetto.`);tone="ko"}
   }
   if(w&&v&&L.bp&&c.years){const [lo,hi]=band(w.s,v,L.T);const dn=(1-lo/w.s)*100,up=(hi/w.s-1)*100;
     const inside=lo<L.bp;
-    out.push(`Con la sua volatilità (${fmt(v*100,0)}% l'anno), da qui alla scadenza (${yrs(c.years<1?c.years:Math.round(c.years*10)/10)}) di solito si muove tra <b>−${fmt(dn,0)}%</b> e <b>+${fmt(up,0)}%</b>: ${c.dist<0?"per tornare sopra deve recuperare":inside?"<b>la barriera è dentro questa fascia</b>, il rischio è concreto":"la barriera resta fuori da questa fascia"}.`);
+    out.push(`Con la sua volatilità (${fmt(v*100,0)}% l'anno), ${openEnd(c)?"in un anno (open end, senza scadenza)":`da qui alla scadenza (${yrs(c.years<1?c.years:Math.round(c.years*10)/10)})`} di solito si muove tra <b>−${fmt(dn,0)}%</b> e <b>+${fmt(up,0)}%</b>: ${c.dist<0?"per tornare sopra deve recuperare":inside?"<b>la barriera è dentro questa fascia</b>, il rischio è concreto":"la barriera resta fuori da questa fascia"}.`);
     if(tone!=="ko"&&inside)tone="ca"}
   if(c.couponActive===true&&c.trigDist!=null)out.push(`Oggi la cedola si paga: il peggiore è sopra il trigger con un margine del ${pct(c.trigDist,0)}.`);
   else if(c.couponActive===false){out.push(`Oggi la cedola <b>non si paga</b> (peggiore sotto il trigger)${c.memory?", ma con la memoria si recupera se risale":""}.`);if(tone==="ok")tone="ca"}
@@ -2164,7 +2171,7 @@ function barrierMap(c,full){
     const cush=under?`<i class="cu ko" style="left:${xs}%;width:${xb-xs}%"></i>`:`<i class="cu" style="left:${xb}%;width:${xs-xb}%">${xs-xb>14?`<em>−${fmt(room,0)}%</em>`:""}</i>`;
     return `<div class="bm-row${i===0?" worst":""}"><div class="bm-n"><span class="t" title="${esc(r.name)}">${esc(r.name)}${i===0&&L.rows.length>1?` <span class="pill">peggiore</span>`:""}</span><span>oggi <b>${fmt(r.s,0)}%</b></span></div>
 <div class="bm-track"><i class="z ko" style="width:${xb}%"></i>${cush}${ticks.map(([v,,k])=>`<s class="${k}" style="left:${X(v)}%"></s>`).join("")}<b class="dot${under?" ko":""}" style="left:${xs}%" title="${esc(r.name)}: oggi ${fmt(r.s,1)}% dello strike"></b></div>
-<div class="bm-say ${under?"neg":room<15?"ca":""}">${under?`sotto la barriera: deve risalire del ${fmt((L.bp/r.s-1)*100,0)}%`:`può scendere ancora del <b>${fmt(room,0)}%</b> prima della barriera`}${r.vol?` · oscillazione tipica ${fmt(r.vol*100,0)}% l'anno`:""}</div></div>`}).join("");
+<div class="bm-say ${under?"neg":room<15?"ca":""}">${under?`sotto la barriera: deve risalire del ${fmt((L.bp/r.s-1)*100,L.bp/r.s<1.01?1:0)}%`:`può scendere ancora del <b>${fmt(room,0)}%</b> prima della barriera`}${r.vol?` · oscillazione tipica ${fmt(r.vol*100,0)}% l'anno`:""}</div></div>`}).join("");
   return `<div class="bmap"><div class="cap">Quanto spazio c'è prima della barriera</div>
 <p class="note" style="margin:0">Ogni barra è un sottostante: <b>100%</b> è il prezzo iniziale (strike), il pallino è il prezzo di oggi. La parte <span class="neg">rossa</span> è sotto la barriera; quella <span class="pos">verde</span> è il margine prima della barriera (il capitale resta comunque esposto al rischio emittente e di prezzo).</p>
 ${rows}
@@ -2199,7 +2206,13 @@ function wireUChart(root){const ch=root.querySelector(".uchart[data-u]");if(!ch)
   svg.addEventListener("pointermove",mv);svg.addEventListener("pointerleave",()=>xh.setAttribute("visibility","hidden"))}
 
 // strutture con rimborso diverso da «100 se la barriera tiene, altrimenti il peggiore»: niente grafico né scenari standard
-const noStd=c=>!!c.prot||/Bonus|Twin|Airbag/i.test((c.type||"")+" "+(c.typeMarket||""));
+const noStd=c=>!!c.prot||/Bonus|Twin|Airbag|Discount|Tracker|Benchmark/i.test((c.type||"")+" "+(c.typeMarket||""));
+const realProt=c=>!!c.prot&&!/Twin/i.test((c.type||"")+" "+(c.typeMarket||"")); // i Twin Win sono tra i protetti ma la barriera espone il capitale
+const openEnd=c=>!!(c.matDate&&c.matDate.getFullYear()>=2090);
+const negD=d=>d!=null&&d<0?(1/(1-d/100)-1)*100:d; // sotto barriera o trigger: di quanto il peggiore è sotto il livello (come in enrich)
+const nomOk=c=>!c.nomGuess||(c.pricePct!=null&&c.pricePct>=30&&c.pricePct<=200); // nominale ipotizzato ma prezzo plausibile in %
+const curSym=c=>({EUR:"€",USD:"$",GBP:"£"})[c.currency||"EUR"]||c.currency;
+const plur=(n,a,b)=>n===1?a:b;
 function payoff(c,full){
   if(noStd(c))return "";const L=levels(c,full);if(!L.bp)return "";const w=L.rows[0],top=Math.max(150,(w?.s||0)*1.1),W2=300,H2=150,P=6,ymax=Math.max(120,100+(c.couponPa||0)/4+10);
   const X=v=>P+v/top*(W2-2*P),Y=v=>H2-P-v/ymax*(H2-2*P);
@@ -2229,8 +2242,8 @@ function calendar1(c,full){
   const up=[...cps.map(d=>[d,"c"]),...calls.map(([d,l])=>[d,"a",l])].sort((a,b)=>a[0]-b[0]).slice(0,4);
   return `<div class="cal1"><div class="cap">Calendario fino a scadenza · ${dshort(end)}</div>
 <div class="cl-track${cps.length>14?" dense":""}"><i class="cl-line"></i>${cps.map(d=>`<b class="cp" style="left:${P(d)}" title="Cedola ${dshort(d)}"></b>`).join("")}${calls.map(([d,l])=>`<b class="ac" style="left:${P(d)}" title="Richiamo ${dshort(d)}${l?" se ≥ "+fmt(l,0)+"%":""}"></b>`).join("")}<span class="cl-l">oggi</span><span class="cl-r">scadenza</span></div>
-<div class="bm-leg">${cps.length?`<span><b class="cp"></b> ${cps.length} cedole${each?` da ${fmt(each,2)}%`:""}</span>`:""}${calls.length?`<span><b class="ac"></b> ${calls.length} date di richiamo</span>`:""}</div>
-${each&&cps.length?`<p class="note">Se tutte le cedole venissero pagate: <b>${fmt(each*cps.length,1)}%</b> del nominale (${fmt(each*cps.length*10,0)} € ogni 1.000 €).</p>`:""}
+<div class="bm-leg">${cps.length?`<span><b class="cp"></b> ${cps.length} ${plur(cps.length,"cedola","cedole")}${each?` da ${fmt(each,2)}%`:""}</span>`:""}${calls.length?`<span><b class="ac"></b> ${calls.length} ${plur(calls.length,"data di richiamo","date di richiamo")}</span>`:""}</div>
+${each&&cps.length?`<p class="note">Se tutte le cedole venissero pagate: <b>${fmt(each*cps.length,1)}%</b> del nominale (${fmt(each*cps.length*10,0)} ${curSym(c)} ogni 1.000 ${curSym(c)}).</p>`:""}
 <div class="cl-next">${up.map(([d,k,l])=>`<span><b>${dshort(d)}</b> ${k==="c"?"cedola":"richiamo"+(l?" ≥ "+fmt(l,0)+"%":"")}</span>`).join("")}</div></div>`;
 }
 
@@ -2275,13 +2288,13 @@ const perTxt=m=>m===1?"ogni mese":m===12?"ogni anno":`ogni ${m} mesi`;
 // date delle cedole da oggi a una data (stima dalla prossima data nota e dalla frequenza)
 function cpDates(c,end){const per=PERM[c.freq],out=[];if(!per||!c.couponDate||!end)return out;
   for(let d=new Date(c.couponDate),k=0;d<=end&&k<130;k++){out.push(new Date(d));d=new Date(d.getFullYear(),d.getMonth()+per,d.getDate())}return out}
-const eur=v=>v==null||!isFinite(v)?"—":fmt(Math.round(v),0)+" €";
-const seur=v=>v==null||!isFinite(v)?"—":(v>=0?"+":"−")+fmt(Math.abs(Math.round(v)),0)+" €";
+const eur=(v,cs)=>v==null||!isFinite(v)?"—":fmt(Math.round(v),0)+" "+(cs||"€");
+const seur=(v,cs)=>v==null||!isFinite(v)?"—":(v>=0?"+":"−")+fmt(Math.abs(Math.round(v)),0)+" "+(cs||"€");
 // giudizio in parole, per il profilo scelto
 function judge(c){const pr=state.profile,w=esc(c.worst||"il peggiore");
   if(c.priceBad)return {t:"ko",h:"Dati da verificare",s:"Il prezzo pubblicato non è coerente: controlla su Borsa Italiana prima di qualsiasi valutazione."};
   if(c.expired)return {t:"ca",h:"In rimborso",s:"Il certificato è arrivato a scadenza: i calcoli di rendimento non sono più significativi."};
-  if(c.belowBarrier&&c.prot)return {t:"ca",h:"Cedole a rischio, capitale protetto",s:`${w} è sotto la barriera: a rischio sono le cedole o il premio; il capitale è protetto a scadenza nella misura indicata nel KID.`};
+  if(c.belowBarrier&&realProt(c))return {t:"ca",h:"Cedole a rischio, capitale protetto",s:`${w} è sotto la barriera: a rischio sono le cedole o il premio; il capitale è protetto a scadenza nella misura indicata nel KID.`};
   if(c.belowBarrier)return {t:"ko",h:"Capitale a rischio",s:`${w} è sotto la barriera: se a scadenza resta lì, il rimborso sarà pari al suo valore, cioè meno del capitale.`};
   if(c.call?.lvl==="alto"&&c.call.poor)return {t:"ko",h:"Sta per essere rimborsato",s:`Il ${dshort(c.callDate)} probabilmente rimborsa: al prezzo di oggi il risultato sarebbe circa ${c.call.tot>=0?"+":""}${fmt(c.call.tot,1)}% in tutto. Il rendimento lordo stimato a scadenza non è realistico.`};
   const sc=c.score??0;
@@ -2289,15 +2302,15 @@ function judge(c){const pr=state.profile,w=esc(c.worst||"il peggiore");
   const t="n";
   const tg=+c.triggerPct>0&&+c.triggerPct<=130&&+c.barrierPct>0&&+c.triggerPct>=+c.barrierPct+5?+c.triggerPct:null; // cedola con soglia più alta della barriera
   const s=c.ytm!=null&&c.dist!=null?`Rendimento lordo stimato <b>${pct(c.ytm)} l'anno</b> se tutte le cedole sono pagate${tg?` (serve che i sottostanti siano sopra il <b>${fmt(tg,0)}%</b> del valore iniziale alle date di osservazione)`:""} e se a scadenza ${w} non ha perso più del <b>${pct(c.dist,0)}</b> da oggi${c.prob!=null?`; la probabilità stimata che la barriera tenga è <b>${probTxt(c)}</b>`:""}.`
-    :c.ytm!=null?`Rendimento lordo stimato ${pct(c.ytm)} l'anno se tutte le cedole sono pagate e rimborsa 100 a scadenza.`:"Mancano prezzo o distanza dalla barriera: il radar non può stimare il rendimento.";
+    :c.ytm!=null?`Rendimento lordo stimato ${pct(c.ytm)} l'anno se tutte le cedole sono pagate e rimborsa 100 a scadenza.`:!c.pricePct?"Manca il prezzo: il radar non può stimare il rendimento.":noStd(c)?"Il rimborso di questa struttura dipende dai livelli indicati nel KID (protezione, bonus, cap, partecipazione): il radar non stima il rendimento.":"Manca la cedola o la distanza dalla barriera: il radar non può stimare il rendimento.";
   const px=c.xr==null?"":c.xr>=3&&c.prob!=null&&c.prob<75?` Ha un rendimento stimato più alto dei simili a parità di distanza <b>perché i sottostanti oscillano molto</b>${c.wvol!=null?` (volatilità del peggiore ${pct(c.wvol,0)})`:""}: la distanza da sola non basta.`:c.xr>=3&&(c.xd??0)>=0?" Rispetto ai certificati con distanza dalla barriera simile <b>ha un rendimento stimato più alto</b>.":c.xr<=-3?" Rispetto ai simili <b>ha un rendimento stimato più basso</b> a parità di distanza.":"";
   return {t,h,s:s+px};
 }
 // semafori: capitale, cedola, richiamo, prezzo, emittente
 function checks(c,full){const o=[];const w=esc(c.worst||"il peggiore");const bt=full.barrierType&&full.barrierType!=="scadenza"?" (osservata anche durante la vita)":c.barrierPct?" (osservata a scadenza)":"";
-  if(c.dist==null)o.push(["na","Capitale",c.barrierPct&&+c.barrierPct>100?"Struttura senza barriera classica: leggi il term sheet.":"Distanza dalla barriera non disponibile."]);
-  else if(c.prot)o.push(["ok","Capitale",`<b>Capitale protetto</b> a scadenza (livello di protezione nel KID). La barriera al ${fmt(+c.barrierPct,0)}% riguarda cedole o premio: ${w} ${c.dist<0?`è sotto del ${fmt(-c.dist,0)}%`:`ha un margine del ${pct(c.dist,0)}`}.`]);
-  else if(c.dist<0)o.push(["ko","Capitale",`${w} è <b>sotto la barriera</b> del ${fmt(-c.dist,0)}%${bt}.`]);
+  if(c.dist==null)o.push(["na","Capitale",c.barrierPct&&+c.barrierPct>100?"Struttura senza barriera classica: leggi il term sheet.":!(+c.barrierPct>0)?"Nessuna barriera nota: il rimborso dipende dalla struttura indicata nel KID.":"Distanza dalla barriera non disponibile."]);
+  else if(realProt(c))o.push(["ok","Capitale",`<b>Capitale protetto</b> a scadenza (livello di protezione nel KID). La barriera al ${fmt(+c.barrierPct,0)}% riguarda cedole o premio: ${w} ${c.dist<0?`è sotto del ${fmt(-c.dist,0)}%`:`ha un margine del ${pct(c.dist,0)}`}.`]);
+  else if(c.dist<0)o.push(["ko","Capitale",`${w} è <b>sotto la barriera</b> del ${fmt(-c.dist,-c.dist<1?1:0)}%${bt}.`]);
   else o.push([c.dist>=30?"ok":"ca","Capitale",`${w} può scendere ancora del <b>${pct(c.dist,0)}</b> prima della barriera al ${fmt(+c.barrierPct,0)}%${bt}.`]);
   if(c.couponPa==null)o.push(["na","Cedola","Nessuna cedola periodica nota."]);
   else if(c.couponActive===false)o.push([c.memory?"ca":"ko","Cedola",`Oggi <b>non si pagherebbe</b>: il peggiore è sotto il trigger${c.memory?"; con la memoria si recupera se risale":""}.`]);
@@ -2309,7 +2322,7 @@ function checks(c,full){const o=[];const w=esc(c.worst||"il peggiore");const bt=
   if(!c.callKind&&/^no$/i.test(c.callable||"")&&!c.call)o.push(["ok","Rimborso anticipato","Nessun richiamo anticipato (calendario dell'emittente): "+(c.matDate&&c.matDate.getFullYear()>=2090?"il certificato non ha scadenza (open end).":"il certificato dura fino a "+dshort(c.matDate)+".")]);
   if(c.matDate&&!c.expired){const dm=Math.round((c.matDate-today)/864e5);if(dm<=30)o.unshift(["ko","Scadenza",`Scade il ${dshort(c.matDate)}, <b>tra ${dm} giorni</b>: restano poche cedole e il prezzo converge al rimborso.`])}
   if(!c.ask)o.push(["ko","Prezzo","Nessun prezzo in lettera: oggi non si può comprare."]);
-  else{const sp=c.spread;o.push([sp==null?"na":sp<=1?"ok":sp<=2?"ca":"ko","Prezzo",`${c.pricePct?`Quota <b>${fmt(c.pricePct,1)}%</b>${noStd(c)?"":c.pricePct<98?" (sotto la pari: differenza positiva stimata se rimborsa 100)":c.pricePct>101?" (sopra la pari: rimborso a 100 previsto solo se la barriera tiene)":""}`:"Prezzo"} · spread ${pct(sp,2)}${sp>2?": comprare e rivendere costa caro":""}${c.stale?` · <span class="ca">dato del ${dtime(c.priceAt)}</span>`:""}.`])}
+  else{const sp=c.spread,std=!noStd(c)&&+c.barrierPct>0&&+c.barrierPct<=100&&!c.belowBarrier;o.push([sp==null?"na":sp<=1?"ok":sp<=2?"ca":"ko","Prezzo",`${c.pricePct&&nomOk(c)?`Quota <b>${fmt(c.pricePct,1)}%</b>${!std?"":c.pricePct<98?" (sotto la pari: differenza positiva stimata se rimborsa 100)":c.pricePct>101?" (sopra la pari: rimborso a 100 previsto solo se la barriera tiene)":""}`:`Lettera <b>${fmt(c.ask)} ${curSym(c)}</b>${c.nomGuess?" (nominale non pubblicato)":""}`}${sp!=null?` · spread ${pct(sp,2)}`:""}${sp>2?": comprare e rivendere costa caro":""}${c.stale?` · <span class="ca">dato del ${dtime(c.priceAt)}</span>`:""}.`])}
   o.push([c.tier==="A"?"ok":c.tier==="B"?"ok":c.tier==="C"?"ca":"na","Emittente",`${esc(c.issuer||"n.d.")}${c.tier?` · classe ${c.tier}`:""}: se l'emittente fallisce si può perdere il capitale anche con la barriera intatta.`]);
   return o;
 }
@@ -2317,40 +2330,47 @@ const ICO={ok:"✓",ca:"!",ko:"✕",na:"·"};
 // simulatore in euro con l'importo scelto
 function simBody(c,amt){
   if(!c.ask||!c.nominal)return `<p class="note">Senza prezzo in lettera non si può simulare l'acquisto.</p>`;
-  const q=Math.floor(amt/c.unit);if(q<1)return `<p class="note">Un certificato costa ${eur(c.unit)}: aumenta l'importo.</p>`;
+  const cs=curSym(c),E=v=>eur(v,cs),SE=v=>seur(v,cs);
+  const q=Math.floor(amt/c.unit);if(q<1)return `<p class="note">Un certificato costa ${E(c.unit)}: aumenta l'importo.</p>`;
   const inv=q*c.unit,nom=q*c.nominal,per=PERM[c.freq],cp=c.couponPa??0;
   const cps=c.matDate?cpDates(c,c.matDate):[];const n=cps.length||(per&&c.years?Math.max(1,Math.round(c.years*12/per)):0);
   const each=per?nom*cp/100*per/12:null,all=per?each*n:nom*cp/100*(c.years||0);
   const good=nom+all-inv;const bp=+c.barrierPct>0&&+c.barrierPct<=100?+c.barrierPct:null;
-  const badRed=nom*((bp||60)*.85)/100,bad=badRed-inv;
+  // già sotto la barriera: l'esempio negativo non può essere più alto del livello di oggi del peggiore
+  const under=!!(c.belowBarrier&&c.spotPct),wl=under?Math.min((bp||60)*.85,c.spotPct):(bp||60)*.85;
+  const badRed=nom*wl/100,bad=badRed-inv;
   const P=c.prob!=null?c.prob/100:null;
   const sc=[];
-  if(noStd(c))return `<div class="sim-buy">Compri <b>${q.toLocaleString("it-IT")}</b> certificat${q===1?"o":"i"} a ${eur(c.unit)} = <b>${eur(inv)}</b></div><p class="note">Per questa struttura (${c.prot?"capitale protetto":esc(c.type||"bonus")}) il rimborso a scadenza dipende dai livelli indicati nel KID (protezione, bonus, cap): il radar non stima gli scenari in euro.</p>`;
-  if(c.call)sc.push(["ca",`Rimborso anticipato il ${dshort(c.callDate)}`,`stima ${fmt(c.call.p*100,0)}%`,nom*(100+c.call.cps)/100-inv,`Riavrai ${eur(nom)} più le cedole fino a quella data, poi dovrai reinvestire.`]);
-  sc.push(["ok","Va bene: la barriera tiene",P!=null?`probabilità ${fmt(P*100,0)}%`:"probabilità n.d.",good,`${n?`${n} cedole${each?` da ${eur(each)}`:""} e `:all?`cedole ≈ ${eur(all)} e `:""}rimborso di ${eur(nom)} ${c.matDate&&c.matDate.getFullYear()>=2090?"quando l'emittente lo richiama (open end)":"il "+dshort(c.matDate)}.`]);
+  const buy=`<div class="sim-buy">Compri <b>${q.toLocaleString("it-IT")}</b> certificat${q===1?"o":"i"} a ${E(c.unit)} = <b>${E(inv)}</b>`;
+  if(noStd(c))return buy+`</div><p class="note">Per questa struttura (${realProt(c)?"capitale protetto":esc(c.type||"bonus")}) il rimborso a scadenza dipende dai livelli indicati nel KID (protezione, bonus, cap, partecipazione): il radar non stima gli scenari in ${cs==="€"?"euro":"valuta"}.</p>`;
+  if(!bp)return buy+`</div><p class="note">Nessuna barriera capitale nota: il radar non stima gli scenari, il rimborso dipende dai livelli indicati nel KID.</p>`;
+  if(!nomOk(c))return buy+`</div><p class="note">Il nominale non è pubblicato: il radar non stima gli scenari. Verifica nominale e livelli nel KID.</p>`;
+  if(c.call)sc.push(["ca",`Rimborso anticipato il ${dshort(c.callDate)}`,`stima ${fmt(c.call.p*100,0)}%`,nom*(100+c.call.cps)/100-inv,`Riavrai ${E(nom)} più le cedole fino a quella data, poi dovrai reinvestire.`]);
+  sc.push(["ok",under?"Va bene: il peggiore torna sopra la barriera":"Va bene: la barriera tiene",P!=null?`probabilità ${fmt(P*100,0)}%`:"probabilità n.d.",good,`${n?`${n} ${plur(n,"cedola","cedole")}${each?` da ${E(each)}`:""} e `:all?`cedole ≈ ${E(all)} e `:""}rimborso di ${E(nom)} ${openEnd(c)?"quando l'emittente lo richiama (open end)":"il "+dshort(c.matDate)}.`]);
   if(bp&&c.prot)sc.push(["ca","Va male: barriera rotta",P!=null?`probabilità ${fmt((1-P)*100,0)}%`:"",nom-inv,`Capitale protetto: a scadenza è previsto il rimborso del livello di protezione, salvo insolvenza dell'emittente (qui ipotizzato 100: verificalo nel KID), ma senza le cedole o il premio legati alla barriera.`]);
-  else if(bp)sc.push(["ko","Va male: barriera rotta a scadenza",P!=null?`probabilità ${fmt((1-P)*100,0)}%`:"",bad,`Esempio: il peggiore chiude al ${fmt(Math.round(bp*.85),0)}% dello strike → rimborso ${eur(badRed)}. Le cedole incassate prima${all?` (fino a ${eur(all)})`:""} riducono la perdita: dipende da quando scende.`]);
-  return `<div class="sim-buy">Compri <b>${q.toLocaleString("it-IT")}</b> certificat${q===1?"o":"i"} a ${eur(c.unit)} = <b>${eur(inv)}</b>${each?` · cedola di <b>${eur(each)}</b> ${perTxt(per)}`:cp?` · cedole ≈ ${eur(nom*cp/100)} l'anno`:""}</div>
+  else if(under)sc.push(["ko","Va male: resta sotto la barriera",P!=null?`probabilità ${fmt((1-P)*100,0)}%`:"",bad,`Esempio: il peggiore chiude al ${fmt(wl,0)}% dello strike${wl===c.spotPct?", dove è oggi,":""} → rimborso ${E(badRed)}. Eventuali cedole incassate prima riducono la perdita.`]);
+  else sc.push(["ko","Va male: barriera rotta a scadenza",P!=null?`probabilità ${fmt((1-P)*100,0)}%`:"",bad,`Esempio: il peggiore chiude al ${fmt(Math.round(wl),0)}% dello strike → rimborso ${E(badRed)}. Le cedole incassate prima${all?` (fino a ${E(all)})`:""} riducono la perdita: dipende da quando scende.`]);
+  return `${buy}${each?` · cedola di <b>${E(each)}</b> ${perTxt(per)}`:cp?` · cedole ≈ ${E(nom*cp/100)} l'anno`:""}</div>
 ${P!=null?`<div class="pbar" title="Probabilità stimata che la barriera tenga"><i style="width:${(P*100).toFixed(0)}%"></i></div>`:""}
-<div class="scn">${sc.map(([t,h,p,v,s])=>`<div class="scn-i ${t}"><div class="scn-h"><span>${h}</span><small>${p}</small></div><div class="scn-v ${v>=0?"pos":"neg"}">${seur(v)}</div><p>${s}</p></div>`).join("")}</div>`;
+<div class="scn">${sc.map(([t,h,p,v,s])=>`<div class="scn-i ${t}"><div class="scn-h"><span>${h}</span><small>${p}</small></div><div class="scn-v ${v>=0?"pos":"neg"}">${SE(v)}</div><p>${s}</p></div>`).join("")}</div>`;
 }
 /* ---------- prova di stress: cosa succede a scadenza se i sottostanti scendono tutti di X% ---------- */
 function stressHtml(c,full){const L=levels(c,full);if(!L.bp||!L.rows.length||!c.pricePct||!c.ask||c.couponPa==null||c.prot||c.expired||c.lev||!/Cash Collect|Express/.test(c.cat))return "";
   const per=PERM[c.freq],ncp=c.matDate&&per?cpDates(c,c.matDate).length||Math.max(1,Math.round((c.years||0)*12/per)):0,cpt=per?c.couponPa*per/12*ncp:c.couponPa*(c.years||0);
-  const D={bp:L.bp,tp:L.tp,r:L.rows.map(r=>[r.name,+r.s.toFixed(2)]),pp:c.pricePct,cpt,ask:c.unit,nom:c.nominal,mat:c.matDate?dshort(c.matDate):""};
-  const lim=Math.max(0,(1-L.bp/L.rows[0].s)*100),x0=ls.get("rc-stx",20);
+  const D={bp:L.bp,tp:L.tp,r:L.rows.map(r=>[r.name,+r.s.toFixed(2)]),pp:c.pricePct,cpt,ask:c.unit,nom:c.nominal,mat:c.matDate?dshort(c.matDate):"",cur:curSym(c)};
+  const w0=L.rows[0].s,under=w0<L.bp,lim=Math.max(0,(1-L.bp/w0)*100),x0=ls.get("rc-stx",20);
   return `<div class="sim stress" data-stress="${esc(JSON.stringify(D))}"><div class="sim-top"><div><div class="cap">Prova di stress</div><div class="note" style="margin:0">Se da oggi i sottostanti scendono tutti del</div></div><b class="st-x">${x0?"−"+x0+"%":"0%"}</b></div>
 <input type="range" min="0" max="80" step="1" value="${x0}" data-stx aria-label="Discesa dei sottostanti in percentuale">
-<div class="st-q">${[10,20,30,40,50].map(v=>`<button data-stq="${v}">−${v}%</button>`).join("")}<button data-stq="${Math.min(80,Math.ceil(lim+1))}" title="Appena oltre la barriera">Rottura barriera</button></div>
+<div class="st-q">${[10,20,30,40,50].map(v=>`<button data-stq="${v}">−${v}%</button>`).join("")}${under?"":`<button data-stq="${Math.min(80,Math.ceil(lim+1))}" title="Appena oltre la barriera">Rottura barriera</button>`}</div>
 <div class="st-out">${stressOut(D,x0)}</div>
-<p class="note" style="margin:0">La barriera regge fino a <b>−${fmt(lim,0)}%</b> del peggiore. Ipotesi: tutti i sottostanti scendono insieme e a scadenza sono ancora lì; importi lordi sull'importo scelto sopra.</p></div>`}
+<p class="note" style="margin:0">${under?`Il peggiore è già sotto la barriera: per tornarci sopra deve risalire del <b>${fmt((L.bp/w0-1)*100,L.bp/w0<1.01?1:0)}%</b>.`:`La barriera regge fino a <b>−${fmt(lim,0)}%</b> del peggiore.`} Ipotesi: tutti i sottostanti scendono insieme e a scadenza sono ancora lì; importi lordi sull'importo scelto sopra.</p></div>`}
 function stressOut(D,x){const k=1-x/100,rows=D.r.map(([n,s])=>({n,s,a:s*k})),w=rows[0].a,tr=D.tp??D.bp;
   const cap=w>=D.bp?100:w,cps=w>=tr?D.cpt:0,tot=cap+cps,ret=(tot-D.pp)/D.pp*100;
   const amt=ls.get("rc-amt",10000),q=Math.floor(amt/D.ask),inv=q*D.ask,pl=q*D.nom*tot/100-inv;
   const t=w<D.bp?"ko":w<tr?"ca":"ok";
   const h=t==="ok"?"Capitale intatto e cedole pagate":t==="ca"?`Capitale intatto, ma cedole ferme (sotto il trigger ${fmt(tr,0)}%)`:`Barriera rotta: rimborso al ${fmt(cap,0)}% del nominale`;
   const d=t==="ok"?`A scadenza${D.mat?" ("+D.mat+")":""} riavresti 100 più tutte le cedole (${fmt(cps,1)}% del nominale).`:t==="ca"?"A scadenza riavresti 100, senza altre cedole finché il peggiore resta sotto il trigger.":`Il rimborso segue il peggiore (${esc(rows[0].n)}): ${fmt(cap,0)} ogni 100 di nominale${cps?`, più le cedole (${fmt(cps,1)}%) perché il trigger al ${fmt(tr,0)}% è più basso della barriera`:", senza altre cedole"}.`;
-  return `<div class="st-res ${t}"><b>${h}</b><div class="big ${ret>=0?"pos":"neg"}">${q>=1?seur(pl)+" · ":""}${ret>=0?"+":"−"}${fmt(Math.abs(ret),1)}%</div><p>${d}</p></div>
+  return `<div class="st-res ${t}"><b>${h}</b><div class="big ${ret>=0?"pos":"neg"}">${q>=1?seur(pl,D.cur)+" · ":""}${ret>=0?"+":"−"}${fmt(Math.abs(ret),1)}%</div><p>${d}</p></div>
 <div class="st-u">${rows.slice(0,6).map(r=>{const u=r.a<D.bp?"ko":r.a<tr?"ca":"ok";return `<div><span class="n">${esc(r.n)}</span><span class="num">${fmt(r.s,0)}% → ${fmt(r.a,0)}%</span><span class="tag ${u}">${u==="ko"?"sotto barriera":u==="ca"?"sotto trigger":"regge"}</span></div>`}).join("")}</div>`}
 function stressPaint(box,x){x=clamp(Math.round(x),0,80);const D=JSON.parse(box.dataset.stress);box.querySelector("[data-stx]").value=x;box.querySelector(".st-x").textContent=x?"−"+x+"%":"0%";box.querySelector(".st-out").innerHTML=stressOut(D,x);ls.set("rc-stx",x)}
 /* ---------- alternative: stesso sottostante peggiore, più rendimento e più distanza insieme ---------- */
@@ -2365,7 +2385,7 @@ function altsHtml(c){const A=altsOf(c);if(!A||!A.n)return "";const nm=esc(A.name
   return `<div class="alts"><div class="cap">Altri certificati con lo stesso peggiore</div><p>Su <b>${N}</b> certificat${A.n===1?"o":"i"} con <b>${nm}</b> come peggiore, <b>${A.better.length}</b> ${A.better.length===1?"ha":"hanno"} oggi rendimento stimato e distanza entrambi più alti, con scadenza simile (confronto automatico, non un consiglio).</p>
 ${A.better.slice(0,3).map(x=>`<button class="alt" data-open="${esc(x.isin)}"><span class="who">${esc(x.issuer||"")} <small>${esc(x.type||"")} · ${esc(x.isin)}</small></span><span class="ring ${scls(x.score)}" style="--s:${x.score||0}">${x.score}</span><span class="nums">rend. <b>${pct(x.ytm)}</b>${d(x.ytm-c.ytm," pt")} · dist. <b>${pct(x.dist,0)}</b>${d(x.dist-c.dist," pt")} · ${x.matDate?"scade "+dshort(x.matDate):""}</span></button>`).join("")}</div>`}
 function simHtml(c){const amt=ls.get("rc-amt",10000);
-  return `<div class="sim"><div class="sim-top"><div class="cap">Cosa succede con</div><label class="amt"><input type="number" inputmode="numeric" min="100" step="1000" value="${amt}" data-amt="${esc(c.isin)}" aria-label="Importo da investire"> €</label></div>
+  return `<div class="sim"><div class="sim-top"><div class="cap">Cosa succede con</div><label class="amt"><input type="number" inputmode="numeric" min="100" step="1000" value="${amt}" data-amt="${esc(c.isin)}" aria-label="Importo da investire"> ${curSym(c)}</label></div>
 <div class="sim-body">${simBody(c,amt)}</div><p class="note">Importi lordi, prima di tasse e commissioni. Stime statistiche, non previsioni.</p></div>`}
 // sintesi in parole semplici da incollare in un messaggio al cliente
 function clientText(c){const L=[];
@@ -2393,9 +2413,9 @@ async function detailHtml(c){
   const PRICE=[["Lettera",c.ask?`${fmt(c.ask)}${c.pricePct?` (${fmt(c.pricePct,1)}%)`:""}`:"—"],["Denaro",fmt(c.bid)],["Spread",pct(c.spread,2)],["Prezzo del",c.priceAt?dtime(c.priceAt):"—"],["Da ieri",c.chg==null?"—":chgHtml(c.chg)||"invariato"],
     ...(FAV[c.isin]?.ask&&c.ask?[["Da quando l'hai salvato",chgHtml((c.ask/FAV[c.isin].ask-1)*100)||"invariato"]]:[]),["Nominale",fmt(c.nominal,0)+" "+esc(full.currency||"EUR")],["Mercato",esc(c.market||"—")]];
   const F=[...(c.isNew?[["Nel radar dal",dshort(parseDate(c.firstSeen))]]:[]),
-    ["Barriera",c.barrierPct?pct(+c.barrierPct,0)+(full.barrierType?` · ${full.barrierType==="scadenza"?"a scadenza":esc(full.barrierType)}`:""):"—"],["Trigger cedola",c.triggerPct?pct(+c.triggerPct,0):"—"],["Dist. trigger",pct(c.trigDist)],
+    ["Barriera",c.barrierPct?pct(+c.barrierPct,0)+(full.barrierType?` · ${full.barrierType==="scadenza"?"a scadenza":esc(full.barrierType)}`:""):"—"],["Trigger cedola",c.triggerPct?pct(+c.triggerPct,0):"—"],["Dist. trigger",pct(negD(c.trigDist))],
     ["Prossima cedola",dshort(c.couponDate)],["Prossimo richiamo",c.callDate?dshort(c.callDate)+(c.autocallPct?` · se ≥ ${fmt(+c.autocallPct,0)}%`:""):"—"],...(c.call?[["Prob. richiamo",`<span class="${c.call.lvl==="alto"?"neg":"ca"}">${fmt(c.call.p*100,0)}% il ${dshort(c.callDate)}</span>`],["Se richiamato",`${c.call.tot>=0?"+":""}${fmt(c.call.tot,1)}% in tutto`]]:[]),
-    ["Scadenza",dshort(c.matDate)],["Rend. a scadenza",pct(c.ytm)],["Rend. a richiamo",pct(c.ytc)],["Rend. atteso",pct(c.retProxy)],["Margine",c.sigma!=null?fmt(c.sigma,1)+" dev. std":"—"],["Vol peggiore",pct(c.wvol,0)],["Classe emittente",c.tier||"n.d."]];
+    ["Scadenza",openEnd(c)?"Open end":dshort(c.matDate)],["Rend. a scadenza",pct(c.ytm)],["Rend. a richiamo",c.belowBarrier?"—":pct(c.ytc)],["Rend. atteso",pct(c.retProxy)],["Margine",c.sigma!=null?fmt(c.sigma,1)+" dev. std":"—"],["Vol peggiore",pct(c.wvol,0)],["Classe emittente",c.tier||"n.d."]];
   const sub=[c.matDate?c.matDate.getFullYear()>=2090?"Open end, senza scadenza":`Scade ${dshort(c.matDate)}${c.years!=null&&c.years>0?` · ${yrs(c.years<1?c.years:Math.round(c.years*10)/10)}`:""}`:"",c.n>1?`Worst-of ${c.n}`:c.n===1?"Singolo sottostante":"",c.freq?"Cedola "+freqTxt(c.freq).toLowerCase():"",c.memory?"Memoria":"",c.isNew?"Nuovo":""].filter(Boolean);
   const pane=(id,html,on)=>`<section class="dpane" role="tabpanel" data-pane="${id}" ${on?"":"hidden"}>${html}</section>`;
   const ov=`${warn}<div class="judge v-${J.t}"><span class="ring ${scls(c.score)}" style="--s:${c.score||0}" title="Punteggio · ${esc(scoreTitle(c))}">${c.score}</span><div><div class="j-h">${J.h}</div><div class="j-s">${J.s}</div></div></div>
@@ -2403,7 +2423,7 @@ async function detailHtml(c){
 <div class="rd-i"><div class="k">Rend. lordo stimato</div><div class="v hi">${pct(c.ytm)}${c.ytmHigh?"!":""}</div><div class="s">${c.call?.lvl==="alto"?`<span class="${c.call.poor?"neg":"ca"}">se richiamato ${c.call.tot>=0?"+":""}${fmt(c.call.tot,1)}% in tutto · realistico ${pct(c.yEff)}</span>`:c.ytmHigh?"troppo alto: il mercato prezza una perdita":"cedole + rimborso a 100, sul prezzo di oggi"}</div>${peerLineY(c)}</div>
 <div class="rd-i"><div class="k">Distanza dalla barriera</div><div class="v ${cls(c.dist)}">${pct(c.dist,0)}</div><div class="s">${c.dist==null?"non disponibile":c.dist<0?"il peggiore è sotto la barriera":`quanto può scendere ${esc(c.worst||"il peggiore")}`}${c.sigma!=null?` · ${fmt(c.sigma,1)} dev. std`:""}</div>${c.dist!=null&&c.dist>=0?`<span class="ruler ${cls(c.dist)}" style="--d:${(clamp(c.dist,0,60)/60*100).toFixed(0)}%"><i></i></span>`:""}${peerLineD(c)}</div>
 </div>
-<div class="kmini"><span>Cedola <b>${pct(c.couponPa,2)}</b>${c.freq?" "+freqTxt(c.freq).toLowerCase():""}</span><span>Prob. tenuta <b class="${pcls(c.prob)}">${probTxt(c)}</b></span><span>Prezzo <b>${c.pricePct?fmt(c.pricePct,1)+"%":"—"}</b></span><span>Scadenza <b>${c.years!=null&&c.years>0?yrs(c.years<1?c.years:Math.round(c.years*10)/10):"—"}</b></span></div>
+<div class="kmini"><span>Cedola <b>${pct(c.couponPa,2)}</b>${c.freq?" "+freqTxt(c.freq).toLowerCase():""}</span><span>Prob. tenuta <b class="${pcls(c.prob)}">${probTxt(c)}</b></span><span>Prezzo <b>${c.pricePct?nomOk(c)?fmt(c.pricePct,1)+"%":fmt(c.ask)+" "+curSym(c):"—"}</b></span><span>Scadenza <b>${openEnd(c)?"Open end":c.years!=null&&c.years>0?yrs(c.years<1?c.years:Math.round(c.years*10)/10):"—"}</b></span></div>
 ${peerPlot(c)}
 <ul class="checks">${CK.map(([t,l,s])=>`<li class="${t}"><i>${ICO[t]}</i><div><strong class="cl">${l}</strong><span>${s}</span></div></li>`).join("")}</ul>
 ${altsHtml(c)}
