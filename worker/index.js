@@ -575,9 +575,9 @@ async function handle(request, env, ctx) {
     const ims = Date.parse(request.headers.get("if-modified-since") || "");
     // la pagina non è cambiata dall'ultima visita del motore di ricerca: 304 senza corpo (date al secondo, come nell'intestazione)
     if (lm && ims && ims >= Math.floor(lm / 1000) * 1000) return new Response(null, { status: 304, headers: {
-      "cache-control": "public, max-age=1800", "last-modified": new Date(lm).toUTCString() } });
+      "cache-control": "public, max-age=0, s-maxage=1800, must-revalidate", "last-modified": new Date(lm).toUTCString() } });
     return new Response(certPage(isin, e.certificate, e.history, hubs, e.similar), {
-      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=1800",
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=1800, must-revalidate",
         ...(lm ? { "last-modified": new Date(lm).toUTCString() } : {}) },
     });
 }
