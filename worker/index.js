@@ -62,15 +62,26 @@ function spark(hist) {
 <p class="note">Prezzo medio tra denaro e lettera, ${pts.length} rilevazioni dal ${day(pts[0][0])} al ${day(pts.at(-1)[0])}: minimo ${num(lo)}, massimo ${num(hi)}, ultimo ${num(pts.at(-1)[1])}.</p></div>`;
 }
 
+// scheda del mercato di quotazione (come bi()/links() della pagina): Cert-X su EuroTLX, Vorvel sul suo sito, il resto su SeDeX
+function mktLink(isin, c) {
+  if (c.market === "Vorvel") return [c.url && /vorvel\.eu/.test(c.url) ? c.url : `https://www.vorvel.eu/en/hitmtf_info_cert/det/CERT${isin}`, "Vorvel"];
+  if (c.url && /borsaitaliana\.it/.test(c.url)) return [c.url, "Borsa Italiana"];
+  return [c.market === "Cert-X" ? `https://www.borsaitaliana.it/borsa/cw-e-certificates/eurotlx/scheda/${isin}-ETLX.html?lang=it`
+    : `https://www.borsaitaliana.it/borsa/cw-e-certificates/scheda/${isin}-SEDX.html?lang=it`, "Borsa Italiana"];
+}
+const mktBtn = (isin, c) => { const [h, t] = mktLink(isin, c); return `<a class="btn" href="${esc(h)}" rel="nofollow noopener" target="_blank">${t}</a>`; };
+
 // calendario delle prossime date di possibile rimborso anticipato (dal prospetto, come raccolto dalle fonti)
 function calHtml(c) {
   const t = new Date().toISOString().slice(0, 10);
   const all = (c.callSchedule || []).filter(r => Array.isArray(r) && r[0]);
   const fut = all.filter(r => r[0] >= t);
   if (!fut.length) return "";
-  const show = fut.slice(0, 12);
-  return `<h2>Calendario dei possibili rimborsi anticipati</h2><p>${fut.length} date future di osservazione${all.length > fut.length ? ` (${all.length - fut.length} già passate)` : ""}: in ognuna il certificato può essere rimborsato in anticipo se il sottostante peggiore è pari o sopra il livello indicato.</p>
-<div class="tw"><table><thead><tr><th>Data di osservazione</th><th class="r">Livello di rimborso</th></tr></thead><tbody>${show.map(r => `<tr><td>${day(r[0])}</td><td class="r">${r[1] != null ? pct(r[1], 0) : "–"}</td></tr>`).join("")}</tbody></table></div>
+  const show = fut.slice(0, 12), soft = /soft/i.test(c.callable || "");
+  // livello mancante nella data: si usa il livello autocall generale; se non c'è nessun livello la colonna non si mostra
+  const lev = r => r[1] != null ? r[1] : c.autocallPct || null, col = !soft && show.some(r => lev(r) != null);
+  return `<h2>Calendario dei possibili rimborsi anticipati</h2><p>${fut.length} date future di osservazione${all.length > fut.length ? ` (${all.length - fut.length} già passate)` : ""}: ${soft ? "rimborso anticipato a discrezione dell'emittente nelle date indicate." : `in ognuna il certificato può essere rimborsato in anticipo${col ? " se il sottostante peggiore è pari o sopra il livello indicato" : " secondo le condizioni del prospetto"}.`}</p>
+<div class="tw"><table><thead><tr><th>Data di osservazione</th>${col ? `<th class="r">Livello di rimborso</th>` : ""}</tr></thead><tbody>${show.map(r => `<tr><td>${day(r[0])}</td>${col ? `<td class="r">${lev(r) != null ? pct(lev(r), 0) : "–"}</td>` : ""}</tr>`).join("")}</tbody></table></div>
 ${fut.length > show.length ? `<p class="note">Mostrate le prime ${show.length} su ${fut.length}.</p>` : ""}<p class="note">Date e livelli indicativi: fanno fede le condizioni definitive dell'emittente.</p>`;
 }
 
@@ -83,12 +94,21 @@ function certPage(isin, c, hist, hubs, sim) {
   const prob = c.probBarrierHold != null ? Math.round(c.probBarrierHold * 100) : null;
   const iss = hubs?.issuers?.[c.issuer], cat = hubs?.families?.filter(f => new RegExp(f[2], "i").test(`${c.type || ""} ${c.callable || ""} ${c.typeMarket || ""}`)) || [];
   const tick = new Map((c.underlyingsRisk || []).map(u => [u.name, u.ticker]));
+  // distanza come nella pagina: con barriera sopra il 100% (bonus, protetti, reverse) o distanza ≥100% non ha senso;
+  // sotto barriera si dice di quanto il peggiore è sotto (in % della barriera) e quanto dovrebbe risalire
+  const B = +c.barrierPct || 0, hiB = B > 100;
+  let D = c.distBarrier == null || c.distBarrier === "" ? null : +c.distBarrier;
+  if (hiB || (D != null && D >= 100)) D = null;
+  const below = D != null && D < 0, Dsotto = below ? (1 - 1 / (1 - D / 100)) * 100 : null;
+  const prot = c.category === "Protetto" || /protect|protezione|garantit/i.test(`${c.type || ""} ${c.typeMarket || ""}`);
+  const barLbl = prot || hiB ? "Barriera" : "Barriera capitale";
+  const distTxt = D == null ? null : below ? `sotto la barriera del ${pct(Dsotto, 1)}` : pct(D, 1);
 
   // descrizione in parole: è quella che leggono motori e assistenti
   const s = [];
   s.push(`Il certificato <b>${esc(isin)}</b> è un <b>${esc(type)}</b> emesso da ${esc(c.issuer || "emittente non indicato")}${c.platform && c.platform !== c.issuer ? ` (piattaforma ${esc(c.platform)})` : ""}${c.market ? `, quotato su ${esc(c.market)}` : ""}, con sottostante ${unds.length > 1 ? "i titoli" : ""} ${esc(undTxt)}.`);
   if (c.couponPa) s.push(`Prevede una cedola${c.triggerPct ? " condizionata" : ""} del <b>${pct(c.couponPa)} annuo</b>${freq ? `, pagata con frequenza ${freq}` : ""}${c.triggerPct ? `, se ${unds.length > 1 ? "tutti i sottostanti sono" : "il sottostante è"} sopra il ${pct(c.triggerPct, 1)} dello strike` : ""}${c.memory ? ", con effetto memoria (le cedole non pagate vengono recuperate)" : ""}.`);
-  if (c.barrierPct) s.push(`La barriera capitale è al <b>${pct(c.barrierPct, 1)}</b> dello strike${c.barrierType ? ` (osservazione ${c.barrierType === "continua" ? "continua" : "solo a scadenza"})` : ""}${c.distBarrier != null ? `; il sottostante peggiore${c.worstName ? `, ${esc(c.worstName)},` : ""} ${c.distBarrier >= 0 ? `può scendere ancora del ${pct(c.distBarrier, 1)} prima di toccarla` : `è <b class="bad">sotto la barriera</b> (${pct(c.distBarrier, 1)})`}` : ""}.`);
+  if (c.barrierPct) s.push(`La ${barLbl.toLowerCase()} è al <b>${pct(c.barrierPct, 1)}</b> dello strike${c.barrierType ? ` (osservazione ${c.barrierType === "continua" ? "continua" : "solo a scadenza"})` : ""}${D != null ? `; il sottostante peggiore${c.worstName ? `, ${esc(c.worstName)},` : ""} ${!below ? `può scendere ancora del ${pct(D, 1)} prima di toccarla` : `è <b class="bad">sotto la barriera del ${pct(Dsotto, 1)}</b> (dovrebbe risalire del ${pct(-D, 1)} per tornarci)`}` : ""}${prot ? ". Il capitale è protetto a scadenza nella misura indicata nel KID" : ""}.`);
   if (c.autocallPct || c.callable) s.push(`Rimborso anticipato: ${esc(c.callable || "previsto")}${c.autocallPct ? ` se i sottostanti sono sopra il ${pct(c.autocallPct, 1)} dello strike` : ""}${c.nextCallDate ? `, prossima data ${day(c.nextCallDate)}` : ""}.`);
   if (c.maturity) s.push(c.maturity >= "2090" ? "È un certificato <b>open end</b>, senza scadenza." : `Scadenza il <b>${day(c.maturity)}</b>.`);
   if (price) s.push(`Ultimo prezzo denaro/lettera: ${price}${c.nominal ? ` su nominale ${num(c.nominal)}` : ""}${c.priceAt ? ` (${day(c.priceAt)})` : ""}.`);
@@ -96,23 +116,27 @@ function certPage(isin, c, hist, hubs, sim) {
 
   const kv = [["ISIN", isin], ["Emittente", c.issuer], ["Tipologia", type], ["Mercato", c.market], ["Cedola annua", pct(c.couponPa)],
     ["Frequenza cedola", freq], ["Effetto memoria", c.memory == null ? null : c.memory ? "Sì" : "No"], ["Trigger cedola", pct(c.triggerPct, 1)],
-    ["Barriera capitale", pct(c.barrierPct, 1)], ["Tipo barriera", c.barrierType], ["Distanza dalla barriera", pct(c.distBarrier, 1)],
+    [barLbl, pct(c.barrierPct, 1)], ["Tipo barriera", c.barrierType], ["Distanza dalla barriera", distTxt], ["Distanza calcolata il", D != null ? day(c.distAt) : null],
     ["Livello autocall", pct(c.autocallPct, 1)], ["Prossima cedola", day(c.nextCouponDate)], ["Prossimo richiamo", day(c.nextCallDate)],
     ["Scadenza", day(c.maturity)], ["Denaro / lettera", price], ["Nominale", num(c.nominal)], ["Prob. tenuta barriera", prob != null ? prob + "%" : null],
     ["Settore", c.sector]].filter(r => r[1] != null && r[1] !== "");
 
   // scenari a scadenza (ipotesi semplificata): rimborso in % del nominale se il sottostante peggiore cambia di X% da oggi
   let scen = "";
-  const B = c.barrierPct, D = c.distBarrier, prot = /protect|protezione|garantit/i.test(`${c.type || ""} ${c.typeMarket || ""}`);
-  if (!prot && B > 5 && B < 100 && D != null && D > -100 && D < 100 && !c.expired && !/leva|turbo|mini|warrant/i.test(type)) {
+  // esclusi protetti e strutture con rimborso diverso da «100 se la barriera tiene» (bonus, twin win, airbag, shark fin, discount, tracker, reverse)
+  const noScen = prot || /bonus|twin|airbag|shark|discount|tracker|reverse/i.test(`${c.type || ""} ${c.typeMarket || ""}`);
+  if (!noScen && B > 5 && B < 100 && D != null && D > -100 && D < 100 && !c.expired && !/leva|turbo|mini|warrant/i.test(type)) {
     const x = (B / 100) / (1 - D / 100);  // livello di oggi del peggiore rispetto allo strike
     const px = c.ask && c.nominal ? c.ask / c.nominal * 100 : null;
     const sc = [-60, -40, -20, 0, 20].map(ch => { const r = x * (1 + ch / 100); const rb = r >= B / 100 ? 100 : Math.max(0, r * 100); return [ch, r * 100, rb]; });
+    const chB = (B / 100 / x - 1) * 100;  // variazione che porta il peggiore esattamente sulla barriera
+    if (sc.every(r => Math.abs(r[0] - chB) > 0.5)) sc.push([chB, B, 100, true]);
+    sc.sort((a, b) => a[0] - b[0]);
     scen = `<h2>Scenari a scadenza</h2><p>Quanto rimborserebbe il certificato a scadenza, in percentuale del nominale, se il sottostante peggiore
 ${c.worstName ? `(oggi ${esc(c.worstName)}) ` : ""}finisse più in basso o più in alto di oggi. Ipotesi semplificata: barriera osservata solo a scadenza, cedole escluse, emittente solvibile.</p>
 <div class="tw"><table><thead><tr><th>Peggiore a scadenza rispetto a oggi</th><th class="r">Livello sullo strike</th><th class="r">Rimborso</th>${px ? `<th class="r">Rispetto al prezzo di oggi</th>` : ""}</tr></thead><tbody>
-${sc.map(([ch, lv, rb]) => `<tr><td>${ch > 0 ? "+" : ""}${ch}%</td><td class="r">${num(lv)}%</td><td class="r"><b>${num(rb)}%</b></td>${px ? `<td class="r">${rb >= px ? "+" : ""}${num(rb - px)} punti</td>` : ""}</tr>`).join("")}
-</tbody></table></div><p class="note">Calcolo indicativo a partire da barriera (${pct(B, 1)}) e distanza dalla barriera di oggi (${pct(D, 1)}). Non è una previsione: il rimborso effettivo dipende dalle regole del prospetto (strike, osservazioni, eventuale rimborso anticipato) e dal rischio emittente. Fanno fede KID e condizioni definitive.</p>`;
+${sc.map(([ch, lv, rb, bar]) => `<tr><td>${ch > 0 ? "+" : ""}${num(ch, 1)}%${bar ? " (sulla barriera)" : ""}</td><td class="r">${num(lv)}%</td><td class="r"><b>${num(rb)}%</b></td>${px ? `<td class="r">${rb >= px ? "+" : ""}${num(rb - px)} punti</td>` : ""}</tr>`).join("")}
+</tbody></table></div><p class="note">Calcolo indicativo a partire da barriera (${pct(B, 1)}) e distanza dalla barriera di oggi (${distTxt}). Non è una previsione: il rimborso effettivo dipende dalle regole del prospetto (strike, osservazioni, eventuale rimborso anticipato) e dal rischio emittente. Fanno fede KID e condizioni definitive.</p>`;
   }
 
   const det = new Map((c.underlyingsDetail || []).map(u => [u.name, u]));
@@ -134,7 +158,7 @@ ${sc.map(([ch, lv, rb]) => `<tr><td>${ch > 0 ? "+" : ""}${ch}%</td><td class="r"
   // domande in chiaro sotto la scheda: sono quelle che si scrivono cercando un ISIN
   const qa = [];
   if (c.couponPa) qa.push([`Quanto rende il certificato ${isin}?`, `Prevede una cedola${c.triggerPct ? " condizionata" : ""} del ${pct(c.couponPa)} annuo${freq ? ` con pagamento ${freq}` : ""}${c.memory ? " ed effetto memoria" : ""}. ${c.triggerPct ? "La cedola è pagata solo se alla data di osservazione i sottostanti sono sopra il livello trigger: non è garantita." : "Il rendimento effettivo dipende dal prezzo di acquisto e dal rimborso a scadenza."}`]);
-  if (c.barrierPct) qa.push([`Dov'è la barriera del certificato ${isin}?`, `La barriera capitale è al ${pct(c.barrierPct, 1)} del valore iniziale${c.distBarrier != null ? (c.distBarrier >= 0 ? `; oggi il sottostante peggiore è sopra la barriera del ${pct(c.distBarrier, 1)}` : `; oggi il sottostante peggiore è sotto la barriera del ${pct(-c.distBarrier, 1)}`) : ""}. Se a scadenza il peggiore è sotto la barriera, il rimborso segue la sua perdita.`]);
+  if (c.barrierPct) qa.push([`Dov'è la barriera del certificato ${isin}?`, `La ${barLbl.toLowerCase()} è al ${pct(c.barrierPct, 1)} del valore iniziale${D != null ? (!below ? `; oggi il sottostante peggiore è sopra la barriera del ${pct(c.distBarrier, 1)}` : `; oggi il sottostante peggiore è sotto la barriera del ${pct(Dsotto, 1)}`) : ""}. ${prot ? "Il capitale è protetto a scadenza nella misura indicata nel KID; la barriera riguarda cedole o premio." : hiB ? "La barriera è sopra il livello iniziale: il suo funzionamento è descritto nel KID e nelle condizioni definitive." : "Se a scadenza il peggiore è sotto la barriera, il rimborso segue la sua perdita."}`]);
   if (c.maturity) qa.push([`Quando scade il certificato ${isin}?`, `${c.maturity >= "2090" ? "Non ha una scadenza (open end)" : `Scade il ${day(c.maturity)}`}${c.callable || c.autocallPct ? `, ma può essere rimborsato in anticipo${c.nextCallDate ? ` (prossima data ${day(c.nextCallDate)})` : ""}` : ""}.`]);
   if (c.issuer) qa.push([`Chi emette il certificato ${isin}?`, `È emesso da ${c.issuer}${c.market ? ` ed è quotato su ${c.market}` : ""}. Chi lo compra è esposto anche al rischio che l'emittente non sia in grado di pagare.`]);
   const desc = [`${type} di ${c.issuer || "emittente n.d."} su ${undTxt}`, c.couponPa && `cedola ${pct(c.couponPa)} annua`,
@@ -156,8 +180,8 @@ ${sc.map(([ch, lv, rb]) => `<tr><td>${ch > 0 ? "+" : ""}${ch}%</td><td class="r"
   const body = `<p class="crumbs"><a href="/">Radar Certificati</a> › ${iss ? `<a href="/certificati/${iss}">${esc(c.issuer)}</a> › ` : ""}${esc(isin)}</p>
 <h1>${esc(type)} su ${esc(undTxt)}</h1><p class="sub">ISIN ${esc(isin)} · ${esc(c.issuer || "")}${c.updatedAt ? ` · dati del ${day(c.updatedAt)}` : ""}</p>
 <p class="lead">${s.join(" ")}</p>
-<div class="btns"><a class="btn primary" href="/#isin=${isin}&q=${isin}">Apri nel radar: grafici, rendimento, confronto</a>${c.url ? `<a class="btn" href="${esc(c.url)}" rel="nofollow noopener" target="_blank">Scheda dell'emittente</a>` : ""}
-<a class="btn" href="https://www.borsaitaliana.it/borsa/cw-e-certificates/scheda/${isin}-SEDX.html?lang=it" rel="nofollow noopener" target="_blank">Borsa Italiana</a></div>
+<div class="btns"><a class="btn primary" href="/#isin=${isin}&q=${isin}">Apri nel radar: grafici, rendimento, confronto</a>${c.url && !/borsaitaliana\.it|vorvel\.eu/.test(c.url) ? `<a class="btn" href="${esc(c.url)}" rel="nofollow noopener" target="_blank">Scheda emittente (KID e documenti)</a>` : ""}
+${mktBtn(isin, c)}</div>
 <h2>Dati principali</h2><div class="card"><dl class="kv">${kv.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
 ${unds.length ? `<h2>Sottostanti</h2><div class="tw"><table><thead><tr><th>Sottostante</th><th class="r">Strike</th><th class="r">Distanza barriera</th><th class="r">Volatilità 1 anno</th></tr></thead><tbody>${undRows}</tbody></table></div>` : ""}
 ${scen}
@@ -179,14 +203,14 @@ function archivedPage(isin, c, lastSeen, hubs) {
   const why = c.expired || past ? `è arrivato a scadenza${c.maturity ? ` il ${day(c.maturity)}` : ""}`
     : `non risulta più quotato nei dati del radar dal ${day(lastSeen)}: può essere stato rimborsato in anticipo (autocall o richiamo dell'emittente), ritirato dalla quotazione o non più pubblicato dalle fonti`;
   const kv = [["ISIN", isin], ["Emittente", c.issuer], ["Tipologia", type], ["Mercato", c.market], ["Cedola annua", pct(c.couponPa)],
-    ["Barriera capitale", pct(c.barrierPct, 1)], ["Scadenza", day(c.maturity)], ["Ultima rilevazione", day(lastSeen)],
+    [c.category === "Protetto" || /protect|protezione|garantit/i.test(`${c.type || ""} ${c.typeMarket || ""}`) || +c.barrierPct > 100 ? "Barriera" : "Barriera capitale", pct(c.barrierPct, 1)], ["Scadenza", day(c.maturity)], ["Ultima rilevazione", day(lastSeen)],
     ["Ultimo prezzo denaro / lettera", c.bid && c.ask ? `${num(c.bid)} / ${num(c.ask)}` : null], ["Nominale", num(c.nominal)], ["Settore", c.sector]]
     .filter(r => r[1] != null && r[1] !== "");
   const body = `<p class="crumbs"><a href="/">Radar Certificati</a> › ${iss ? `<a href="/certificati/${iss}">${esc(c.issuer)}</a> › ` : ""}${esc(isin)}</p>
 <h1>${esc(type)} su ${esc(undTxt)} (non più quotato)</h1><p class="sub">ISIN ${esc(isin)} · ${esc(c.issuer || "")} · ultimo dato del ${day(lastSeen)}</p>
 <p class="lead">Il certificato <b>${esc(isin)}</b> (${esc(type)} di ${esc(c.issuer || "emittente non indicato")} su ${esc(undTxt)}) ${why}.
 L'esito effettivo (rimborso, importo, ultime cedole) è negli avvisi ufficiali dell'emittente e di Borsa Italiana.</p>
-<div class="btns"><a class="btn primary" href="/#q=${encodeURIComponent(unds[0] || c.issuer || "")}">Certificati simili oggi quotati</a>${iss ? `<a class="btn" href="/certificati/${iss}">Tutti i certificati ${esc(c.issuer)}</a>` : ""}<a class="btn" href="https://www.borsaitaliana.it/borsa/cw-e-certificates/scheda/${isin}-SEDX.html?lang=it" rel="nofollow noopener" target="_blank">Borsa Italiana</a></div>
+<div class="btns"><a class="btn primary" href="/#q=${encodeURIComponent(unds[0] || c.issuer || "")}">Certificati simili oggi quotati</a>${iss ? `<a class="btn" href="/certificati/${iss}">Tutti i certificati ${esc(c.issuer)}</a>` : ""}${mktBtn(isin, c)}</div>
 <h2>Ultimi dati noti</h2><div class="card"><dl class="kv">${kv.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
 <p class="warn"><b>Non è una raccomandazione.</b> Dati storici indicativi raccolti da fonti pubbliche, possono essere incompleti o errati. Fanno fede gli avvisi e i documenti ufficiali dell'emittente. <a href="/note-legali">Avvertenze complete</a></p>`;
   const desc = `${isin}, ${type} di ${c.issuer || ""} su ${undTxt}: non più quotato. Ultimi dati noti: cedola, barriera, scadenza e prezzo.`;
