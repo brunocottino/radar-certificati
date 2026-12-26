@@ -1361,7 +1361,7 @@ const SECW={"Banche":["banche","banca","bancari","bancario","bank","banks","fina
   "Telecom e media":["telecom","telecomunicazioni","media"],"Energia":["energia","energetici","petrolio","oil","gas","petroliferi"],
   "Utility":["utility","utilities","elettrici"],"Auto":["auto","automotive","automobili"],"Industria e difesa":["industria","industriali","difesa","defense","aerospazio"],
   "Trasporti e turismo":["trasporti","turismo","viaggi","compagnie","aeree","airlines","crociere"],"Consumi e lusso":["consumi","lusso","luxury","moda","alimentari"],
-  "Salute":["salute","farmaceutici","pharma","farmaceutica","biotech","sanita"],"Materie prime":["materie","prime","oro","argento","minerari","metalli","gold","mining"],
+  "Salute":["salute","farmaceutici","pharma","farmaceutica","biotech","sanita"],"Materie prime":["materie","prime","minerari","metalli","mining"],
   "Immobiliare":["immobiliare","real","estate"],"Crypto":["crypto","bitcoin","criptovalute"],"Indici":["indici","indice","index"],
   "Tassi e credito":["tassi","credito","euribor","btp"],"Valute":["valute","cambi","forex"]};
 function buildIndex(){
@@ -1380,7 +1380,7 @@ function buildIndex(){
     (FREQW[c.freq]||[]).forEach(w=>add(w,i));
     if(c.memory)["memoria","memory"].forEach(w=>add(w,i));
     if(c.callKind==="autocall")add("autocall",i);if(c.callKind==="callable")["softcallable","callable"].forEach(w=>add(w,i));
-    if(c.n>1)["worst","worstof"].forEach(w=>add(w,i));
+    if(c.n>1)["worst","worstof"].forEach(w=>add(w,i));else if(c.n===1)["single","singolo","monosottostante"].forEach(w=>add(w,i));
     c.secU.forEach(s=>(SECW[s]||[]).forEach(w=>add(w,i)));if(c.sector==="Misto")add("misto",i);
     add(c.isin.toLowerCase(),i);
   });
@@ -1390,8 +1390,10 @@ function buildIndex(){
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,j)=>j);
   for(let i=1;i<=a.length;i++){const q=[i];let mn=i;for(let j=1;j<=b.length;j++){q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q[j]<mn)mn=q[j]}if(mn>max)return max+1;p=q}return p[b.length]}
 // parole del vocabolario che corrispondono a un termine: prefisso esatto o con 1-2 errori di battitura
+const SECEXACT=new Set(Object.values(SECW).flat());
 function matchWords(t){if(!INDEX)buildIndex();
   const c=INDEX.cache.get(t);if(c)return c;
+  if(SECEXACT.has(t)&&INDEX.vocab.has(t)){INDEX.cache.set(t,[t]);return [t]}
   const max=t.length>=8?2:t.length>=4?1:0;const out=[],fz=[];
   for(const w of INDEX.words){
     if(w.startsWith(t)){out.push(w);continue}
@@ -1401,17 +1403,20 @@ function matchWords(t){if(!INDEX)buildIndex();
   const r=out.length?out:fz;INDEX.cache.set(t,r);return r;
 }
 /* parole che non restringono la ricerca ("certificati con cedola su enel") e sinonimi */
-const STOPW=new Set("cedola cedole barriera scadenza rendimento certificati certificato certificate certificates cert con su sul sulla sui sugli sulle di del della dei degli delle da dal dalla a al alla ai agli e ed o la il lo le i gli un una uno per che in nel nella mi ci cerco voglio cerca cercare trova trovami mostra mostrami quali quale tutti tutte piu molto alto alta alti alte migliori migliore buoni buone tipo tipi titolo titoli azioni azione".split(" "));
+const STOPW=new Set("cedola cedole barriera scadenza rendimento certificati certificato certificate certificates cert con su sul sulla sui sugli sulle di del della dei degli delle da dal dalla a al alla ai agli e ed o la il lo le i gli un una uno per che in nel nella mi ci cerco voglio cerca cercare trova trovami mostra mostrami quali quale tutti tutte piu molto alto alta alti alte migliori migliore buoni buone tipo tipi titolo titoli azioni azione minimo minima almeno oltre sopra sotto max massimo massima fino entro annuo annua annui percento scade scadono scadenze".split(" "));
 const SYN={garantito:"protetto",garantiti:"protetto",garantita:"protetto",protetti:"protetto",protezione:"protetto",protetta:"protetto",
   memory:"memoria",autocallable:"autocall",americane:"usa",americani:"usa",italiane:"italia",italiani:"italia",btp:"btp",
   petroliferi:"petrolio",bancarie:"banche",bancari:"banche",tecnologiche:"tecnologia",tecnologici:"tecnologia",lusso:"lusso",
-  cedolone:"cedola",mensilmente:"mensile",ogni:"",mese:"mensile",trimestre:"trimestrale",semestre:"semestrale",anno:"annuale"};
+  cedolone:"cedola",mensilmente:"mensile",ogni:"",mese:"mensile",trimestre:"trimestrale",semestre:"semestrale",anno:"annuale",incondizionata:"fisso",incondizionato:"fisso",fissa:"fisso",fissi:"fisso",fixed:"fisso",nvdia:"nvidia"};
+/* sigle e nomi alternativi: una parola cerca anche le altre ("isp" trova anche "Intesa Sanpaolo") */
+const ALIAS={isp:["isp","intesa"],ucg:["ucg","unicredit"],mps:["mps","paschi"],bmps:["mps","paschi"],nvda:["nvidia"],amzn:["amazon"],aapl:["apple"],tsla:["tesla"],race:["ferrari"],ldo:["leonardo"],
+  spx:["sp500"],ndx:["nasdaq"],sx5e:["eurostoxx50","estoxx50","stoxx50"],sx7e:["eurostoxxbanks","estoxxbanks","stoxxbanks"],oro:["oro","gold","xau"],argento:["argento","silver","xag"],fisso:["fisso","fissa","fissi","fixed"]};
 function searchSet(q){if(!INDEX)buildIndex();
   const toks=norm(q).replace(/\bs and p\b/,"s p").split(" ").map(t=>t in SYN?SYN[t]:t).filter(t=>t&&!STOPW.has(t));if(!toks.length)return null;
   let res=null;const matched=new Set();
   /* "s&p 500" o "s p500" devono trovare anche "S&P500": provo anche la versione senza spazi */
   const glue=toks.length>1?INDEX.vocab.get(toks.join("")):null;if(glue)matched.add(toks.join(""));
-  for(const t of toks){const ws=matchWords(t);ws.forEach(w=>matched.add(w));const s=new Set();for(const w of ws)for(const i of INDEX.vocab.get(w))s.add(i);
+  for(const t of toks){const ws=ALIAS[t]?[...new Set([...(INDEX.vocab.has(t)?[t]:[]),...ALIAS[t]].flatMap(a=>INDEX.vocab.has(a)?[a,...matchWords(a)]:matchWords(a)))]:matchWords(t);ws.forEach(w=>matched.add(w));const s=new Set();for(const w of ws)for(const i of INDEX.vocab.get(w))s.add(i);
     res=res?new Set([...res].filter(i=>s.has(i))):s;if(!res.size)break}
   if(glue){res=new Set([...(res||[]),...glue])}
   return {set:res,matched,toks};
@@ -1427,13 +1432,22 @@ function parseQ(q){
   take(/\bbarriera\s*(?:al|a|sotto|sotto il|max|massima|fino al?|<=?|≤)?\s*(\d{1,3}(?:\.\d+)?)\s*%?/g,(m,v)=>num(v)>0&&num(v)<=100&&[`barriera ≤ ${fmt(num(v),0)}%`,c=>(+c.barrierPct||999)<=num(v)]);
   take(/\bbarriera\s*(bassa|profonda)\b/g,()=>["barriera ≤ 50%",c=>(+c.barrierPct||999)<=50]);
   take(/\b(?:distanza|dist\.?|lontan[oi])\s*(?:dalla barriera)?\s*(?:di|almeno|>=?|≥)?\s*(\d{1,2}(?:\.\d+)?)\s*%?/g,(m,v)=>[`distanza ≥ ${fmt(num(v),0)}%`,c=>c.dist!=null&&c.dist>=num(v)]);
-  take(/\b(?:cedol[ae]|premi[oi]?|coupon|rendimento|rend\.?)\s*(?:annu[ae]|annuo|annui)?\s*(?:da|di|del|almeno|oltre|sopra|min(?:imo|ima)?|>=?|≥|dal)?\s*(\d{1,2}(?:\.\d+)?)\s*%?/g,(m,v)=>
+  /* "1% al mese", "cedola 2% trimestrale": cedola del periodo, portata ad annua; resta la frequenza come parola */
+  t=t.replace(/(?:\b(?:cedol[ae]|premi[oi]?|coupon)\s*(?:da|di|del|dal|al|a|almeno|min(?:imo|ima)?)?\s*)?(\d{1,2}(?:\.\d+)?)\s*%\s*(al mese|mensil[ei]|ogni mese|al trimestre|trimestral[ei]|ogni trimestre)\b/g,(m,v,u)=>{const k=/mese|mensil/.test(u)?12:4,x=num(v);
+    const a=x*k>30?x:x*k; // "8% mensile" è quasi sempre l'annuo pagato ogni mese
+    conds.push([`cedola ≥ ${fmt(a,a%1?1:0)}% annuo`,c=>(c.couponPa??-1)>=a-1e-9]);return k===12?" mensile ":" trimestrale "});
+  take(/\b(?:cedol[ae]|premi[oi]?|coupon|rendimento|rend\.?)\s*(?:annu[ae]|annuo|annui)?\s*(?:da|di|del|almeno|oltre|sopra|min(?:imo|ima)?|>=?|≥|dal|al|a)?\s*(\d{1,2}(?:\.\d+)?)(?!\.?\d|\s*(?:anni|anno|mesi|mese)\b)\s*%?/g,(m,v)=>
     /rend/.test(m)?[`rendimento annuo ≥ ${fmt(num(v),num(v)%1?1:0)}%`,c=>c.ytm!=null&&!c.ytmHigh&&c.ytm>=num(v)]:[`cedola ≥ ${fmt(num(v),num(v)%1?1:0)}% annuo`,c=>(c.couponPa??-1)>=num(v)]);
   take(/\b(entro|meno di|max|massimo|fino a|oltre|più di|piu di|almeno|a|da)?\s*(\d{1,2})\s*(anni|anno|mesi|mese)\b/g,(m,w,v,u)=>{let n=num(v);if(/mes/.test(u))n=n/12;if(!n||n>30)return null;
     const L=/mes/.test(u)?`${v} mesi`:`${v} ann${n===1?"o":"i"}`;
     if(/oltre|più|piu|almeno/.test(w||""))return [`scadenza oltre ${L}`,c=>c.years!=null&&c.years>n];
     if(/entro|meno|max|massimo|fino/.test(w||"")||/mes/.test(u))return [`scadenza entro ${L}`,c=>c.years!=null&&c.years<=n];
     const lo=Math.max(0,Math.ceil(n)-1);return [`scadenza tra ${lo} e ${L}`,c=>c.years!=null&&c.years>lo&&c.years<=n]});
+  take(/\b(?:a |di )?breve(?: termine| durata| scadenza| periodo)?(?=\s)/g,()=>["scadenza entro 1 anno",c=>c.years!=null&&c.years<=1]);
+  take(/\b(?:a |di )?medi[oa] (?:termine|durata|periodo)(?=\s)/g,()=>["scadenza tra 1 e 3 anni",c=>c.years!=null&&c.years>1&&c.years<=3]);
+  take(/\b(?:a |di )?lung[oa] (?:termine|durata|scadenza|periodo)(?=\s)/g,()=>["scadenza oltre 3 anni",c=>c.years!=null&&c.years>3]);
+  [["USD",/(?:^|\s)(?:in )?(?:dollari|dollaro|usd)(?=\s)/g,"dollari"],["GBP",/(?:^|\s)(?:in )?(?:sterline|sterlina|gbp)(?=\s)/g,"sterline"],["CHF",/(?:^|\s)(?:in )?(?:franchi svizzeri|franchi|chf)(?=\s)/g,"franchi"],["EUR",/(?:^|\s)in euro(?=\s)/g,"euro"]]
+    .forEach(([v,re,w])=>take(re,()=>[`valuta ${v} (${w})`,c=>c.currency===v]));
   take(/\b(?:scadenza|scade|scadono|nel|del)?\s*(?:entro il|entro|fino al)\s*(20[2-6]\d)\b/g,(m,y)=>[`scadenza entro il ${y}`,c=>c.matDate&&c.matDate.getFullYear()<=+y]);
   take(/\b(?:scadenza|scade|scadono|nel|del)?\s*(?:dopo il|dopo|dal)\s*(20[2-6]\d)\b/g,(m,y)=>[`scadenza dopo il ${y}`,c=>c.matDate&&c.matDate.getFullYear()>+y]);
   take(/\b(?:scadenza|scade|scadono|nel|del)?\s*(20[2-6]\d)\b/g,(m,y)=>[`scadenza nel ${y}`,QYR(+y)]);
@@ -1448,7 +1462,7 @@ let QP={text:"",conds:[]};
 
 /* ---------- ISIN ---------- */
 const CC=new Set("IT DE CH XS LU NL FR JE GB IE AT ES BE GG KY US FI SE DK NO PT CZ PL HU IM CA AU JP AN BM SG HK".split(" "));
-function isinMode(q){const s=q.trim().toUpperCase().replace(/\s+/g,"");if(/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(s))return s;
+function isinMode(q){const s=q.trim().toUpperCase().replace(/\s+/g,"");if(/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(s)&&CC.has(s.slice(0,2))&&(!/\s/.test(q.trim())||/\d/.test(s[2])))return s;
   if(s.length>=4&&s.length<12&&/^[A-Z]{2}\d[A-Z0-9]*$/.test(s)&&CC.has(s.slice(0,2)))return s;return null}
 
 /* ---------- preferiti e confronto ---------- */
@@ -1522,7 +1536,12 @@ function compute(){
   const g=SORT[state.sort.key]||SORT.score,d=state.sort.dir;
   out.sort((a,b)=>{const x=g(a),y=g(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return d*(x-y)});
   ROWS=out;
+  /* una ricerca per nome che i filtri azzerano ("mediobanca", "twin win"): mostro i risultati senza filtri e lo dico */
+  if(compute._r)return;RELAX=0;
+  if(!out.length&&state.q&&!f.fav){const sv=[state.f,state.iss,state.sec,DURN];state.f=Object.assign(neutral(),{illiq:true,lev:true});state.iss=new Set();state.sec=new Set();compute._r=1;
+    try{compute()}finally{[state.f,state.iss,state.sec,DURN]=sv;compute._r=0}RELAX=ROWS.length}
 }
+let RELAX=0;
 
 /* ---------- formattazione ---------- */
 const cls=v=>v==null?"":v<0?"neg":v<20?"ca":"pos";
@@ -2566,7 +2585,7 @@ function renderPlate(){const el=$("#plate");el.classList.remove("pre");const sho
   $("#pl-date").textContent=META?.updatedAt?"· "+new Date(META.updatedAt).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):"";
 }
 /* quanti certificati trova una ricerca da sola, senza i filtri */
-function qCount(q){const P=parseQ(q),S=P.text?searchSet(P.text):null;if(P.text&&!S)return 0;let n=0;
+function qCount(q){const P=parseQ(q),S=P.text?searchSet(P.text):null;let n=0; // S nullo: solo parole vuote, nessuna restrizione
   for(let i=0;i<CERTS.length;i++){if(S&&!S.set.has(i))continue;const c=CERTS[i];if(P.conds.length&&!P.conds.every(x=>x[1](c)))continue;n++}return n}
 function emptyHtml(){
   let h=`<div class="empty"><b>Nessun certificato con questa ricerca e questi filtri.</b>`;
@@ -2588,9 +2607,12 @@ function render(recompute=true){
   chips();objs();renderDur();syncControls();renderQuick();renderQint();toHash();
   clearTimeout(render._qh);if(state.q&&state.q.length>=2&&ROWS.length)render._qh=setTimeout(()=>{const q=state.q;if(!q)return;ls.set("rc-qh",[q,...ls.get("rc-qh",[]).filter(x=>x!==q&&!q.startsWith(x))].slice(0,5))},1800); // ricerche recenti
   if((state.q||ISIN)&&!$("#howto").hidden){$("#howto").hidden=true;ls.set("rc-howto",true)} // ha già capito come si cerca: la guida non copre più i risultati
-  $("#count").textContent=ISIN?`${ROWS.length} ${ROWS.length===1?"certificato":"certificati"} con ISIN ${ISIN}…`:`${ROWS.length.toLocaleString("it-IT")} certificati`;
-  $("#export").textContent=`Esporta ${ROWS.length.toLocaleString("it-IT")} risultati (Excel)`;$("#export").disabled=!ROWS.length;
-  $("#export2").textContent=`Esporta ${ROWS.length.toLocaleString("it-IT")} risultati in Excel`;$("#export2").disabled=!ROWS.length;
+  {const N=ROWS.length,nt=N.toLocaleString("it-IT"),cw=N===1?"certificato":"certificati",rw=N===1?"risultato":"risultati";
+  if(ISIN)$("#count").textContent=`${nt} ${cw} con ISIN ${ISIN}…`;
+  else if(RELAX)$("#count").innerHTML=`${nt} ${cw} · <b>filtri ignorati</b>: con i filtri attivi non ce n'è nessuno · <button class="linkbtn" data-act="nofilt">togli i filtri</button>`;
+  else{const n0=state.q&&N?qCount(state.q):0;$("#count").innerHTML=`${nt} ${cw}`+(n0>N?` · <button class="linkbtn" data-act="nofilt">altri ${(n0-N).toLocaleString("it-IT")} fuori dai filtri</button>`:"")}
+  $("#export").textContent=`Esporta ${nt} ${rw} (Excel)`;$("#export").disabled=!N;
+  $("#export2").textContent=`Esporta ${nt} ${rw} in Excel`;$("#export2").disabled=!N;}
   $("#sheet-apply").textContent=ROWS.length?`Mostra ${ROWS.length.toLocaleString("it-IT")} risultati`:"Nessun risultato";
   $("#n-fav").textContent=Object.keys(FAV).length;
   renderIsinBox();renderPlate();$("#results").removeAttribute("aria-busy");
@@ -2649,7 +2671,7 @@ function suggest(){
       for(const w of ws){if(w.startsWith(last)){best=0;break}if(max){const d=lev(last,w.slice(0,last.length),max);if(d<=max&&d+1<best)best=d+1}}
       if(best<9)sc.push([best,-s.n,s])}
     sc.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-    for(const[, ,s]of sc.slice(0,8-out.length))out.push({label:s.label,kind:`${s.kind} · ${s.n}`,rep:s.key});
+    for(const[, ,s]of sc.slice(0,8-out.length))out.push({label:s.label,kind:`${s.kind} · ${s.n.toLocaleString("it-IT")} in tutto`,rep:s.key});
   }
   SG=out;sgi=-1;
   ul.innerHTML=out.map((s,i)=>`<li role="option" id="sg${i}" data-i="${i}"><span class="v">${esc(s.label)}</span><span class="k">${esc(s.kind)}</span></li>`).join("");
