@@ -63,9 +63,11 @@ function spark(hist) {
 }
 
 // scheda del mercato di quotazione (come bi()/links() della pagina): Cert-X su EuroTLX, Vorvel sul suo sito, il resto su SeDeX
+// data dell'ultimo cambiamento dei dati della scheda (prezzo, distanza, dettaglio); se mancano, l'ultimo giro del robot
+const lastMod = c => [c.priceAt, c.distAt, c.detailAt].filter(Boolean).map(String).sort().pop() || (c.updatedAt ? String(c.updatedAt) : "");
 function mktLink(isin, c) {
   if (c.market === "Vorvel") return [c.url && /vorvel\.eu/.test(c.url) ? c.url : `https://www.vorvel.eu/en/hitmtf_info_cert/det/CERT${isin}`, "Vorvel"];
-  if (c.url && /borsaitaliana\.it/.test(c.url)) return [c.url, "Borsa Italiana"];
+  if (c.url && /borsaitaliana\.it/.test(c.url) && (/\/eurotlx\//.test(c.url) || /-SEDX\.html/.test(c.url))) return [c.url, "Borsa Italiana"];
   return [c.market === "Cert-X" ? `https://www.borsaitaliana.it/borsa/cw-e-certificates/eurotlx/scheda/${isin}-ETLX.html?lang=it`
     : `https://www.borsaitaliana.it/borsa/cw-e-certificates/scheda/${isin}-SEDX.html?lang=it`, "Borsa Italiana"];
 }
@@ -86,7 +88,7 @@ ${fut.length > show.length ? `<p class="note">Mostrate le prime ${show.length} s
 }
 
 function certPage(isin, c, hist, hubs, sim) {
-  const unds = c.underlyings || [];
+  const unds = (c.underlyings || []).filter(u => u && !/^[-–\s]*$/.test(u));
   const undTxt = unds.length > 3 ? unds.slice(0, 3).join(", ") + ` e altri ${unds.length - 3}` : unds.join(", ") || "sottostanti non indicati";
   const type = c.type || c.category || "Certificato";
   const freq = FREQ[c.freq];
@@ -101,6 +103,7 @@ function certPage(isin, c, hist, hubs, sim) {
   if (hiB || (D != null && D >= 100)) D = null;
   const below = D != null && D < 0, Dsotto = below ? (1 - 1 / (1 - D / 100)) * 100 : null;
   const prot = c.category === "Protetto" || /protect|protezione|garantit/i.test(`${c.type || ""} ${c.typeMarket || ""}`);
+  const callOk = /^(no|-|–|\s*)$/i.test(String(c.callable || "")) ? null : c.callable;
   const barLbl = prot || hiB ? "Barriera" : "Barriera capitale";
   const distTxt = D == null ? null : below ? `sotto la barriera del ${pct(Dsotto, 1)}` : pct(D, 1);
 
@@ -109,7 +112,7 @@ function certPage(isin, c, hist, hubs, sim) {
   s.push(`Il certificato <b>${esc(isin)}</b> è un <b>${esc(type)}</b> emesso da ${esc(c.issuer || "emittente non indicato")}${c.platform && c.platform !== c.issuer ? ` (piattaforma ${esc(c.platform)})` : ""}${c.market ? `, quotato su ${esc(c.market)}` : ""}, con sottostante ${unds.length > 1 ? "i titoli" : ""} ${esc(undTxt)}.`);
   if (c.couponPa) s.push(`Prevede una cedola${c.triggerPct ? " condizionata" : ""} del <b>${pct(c.couponPa)} annuo</b>${freq ? `, pagata con frequenza ${freq}` : ""}${c.triggerPct ? `, se ${unds.length > 1 ? "tutti i sottostanti sono" : "il sottostante è"} sopra il ${pct(c.triggerPct, 1)} dello strike` : ""}${c.memory ? ", con effetto memoria (le cedole non pagate vengono recuperate)" : ""}.`);
   if (c.barrierPct) s.push(`La ${barLbl.toLowerCase()} è al <b>${pct(c.barrierPct, 1)}</b> dello strike${c.barrierType ? ` (osservazione ${c.barrierType === "continua" ? "continua" : "solo a scadenza"})` : ""}${D != null ? `; il sottostante peggiore${c.worstName ? `, ${esc(c.worstName)},` : ""} ${!below ? `può scendere ancora del ${pct(D, 1)} prima di toccarla` : `è <b class="bad">sotto la barriera del ${pct(Dsotto, 1)}</b> (dovrebbe risalire del ${pct(-D, 1)} per tornarci)`}` : ""}${prot ? ". Il capitale è protetto a scadenza nella misura indicata nel KID" : ""}.`);
-  if (c.autocallPct || c.callable) s.push(`Rimborso anticipato: ${esc(c.callable || "previsto")}${c.autocallPct ? ` se i sottostanti sono sopra il ${pct(c.autocallPct, 1)} dello strike` : ""}${c.nextCallDate ? `, prossima data ${day(c.nextCallDate)}` : ""}.`);
+  if (c.autocallPct || callOk) s.push(`Rimborso anticipato: ${esc(callOk || "previsto")}${c.autocallPct ? ` se i sottostanti sono sopra il ${pct(c.autocallPct, 1)} dello strike` : ""}${c.nextCallDate ? `, prossima data ${day(c.nextCallDate)}` : ""}.`);
   if (c.maturity) s.push(c.maturity >= "2090" ? "È un certificato <b>open end</b>, senza scadenza." : `Scadenza il <b>${day(c.maturity)}</b>.`);
   if (price) s.push(`Ultimo prezzo denaro/lettera: ${price}${c.nominal ? ` su nominale ${num(c.nominal)}` : ""}${c.priceAt ? ` (${day(c.priceAt)})` : ""}.`);
   if (prob != null) s.push(`Probabilità stimata che la barriera tenga fino a scadenza: <b>${prob}%</b> (simulazione statistica sulla volatilità storica, non una previsione).`);
@@ -124,7 +127,7 @@ function certPage(isin, c, hist, hubs, sim) {
   // scenari a scadenza (ipotesi semplificata): rimborso in % del nominale se il sottostante peggiore cambia di X% da oggi
   let scen = "";
   // esclusi protetti e strutture con rimborso diverso da «100 se la barriera tiene» (bonus, twin win, airbag, shark fin, discount, tracker, reverse)
-  const noScen = prot || /bonus|twin|airbag|shark|discount|tracker|reverse/i.test(`${c.type || ""} ${c.typeMarket || ""}`);
+  const noScen = prot || /bonus|twin|airbag|shark|discount|tracker|reverse(?! convertible)/i.test(`${c.type || ""} ${c.typeMarket || ""}`);
   if (!noScen && B > 5 && B < 100 && D != null && D > -100 && D < 100 && !c.expired && !/leva|turbo|mini|warrant/i.test(type)) {
     const x = (B / 100) / (1 - D / 100);  // livello di oggi del peggiore rispetto allo strike
     const px = c.ask && c.nominal ? c.ask / c.nominal * 100 : null;
@@ -159,15 +162,15 @@ ${sc.map(([ch, lv, rb, bar]) => `<tr><td>${ch > 0 ? "+" : ""}${num(ch, 1)}%${bar
   const qa = [];
   if (c.couponPa) qa.push([`Quanto rende il certificato ${isin}?`, `Prevede una cedola${c.triggerPct ? " condizionata" : ""} del ${pct(c.couponPa)} annuo${freq ? ` con pagamento ${freq}` : ""}${c.memory ? " ed effetto memoria" : ""}. ${c.triggerPct ? "La cedola è pagata solo se alla data di osservazione i sottostanti sono sopra il livello trigger: non è garantita." : "Il rendimento effettivo dipende dal prezzo di acquisto e dal rimborso a scadenza."}`]);
   if (c.barrierPct) qa.push([`Dov'è la barriera del certificato ${isin}?`, `La ${barLbl.toLowerCase()} è al ${pct(c.barrierPct, 1)} del valore iniziale${D != null ? (!below ? `; oggi il sottostante peggiore è sopra la barriera del ${pct(c.distBarrier, 1)}` : `; oggi il sottostante peggiore è sotto la barriera del ${pct(Dsotto, 1)}`) : ""}. ${prot ? "Il capitale è protetto a scadenza nella misura indicata nel KID, salvo insolvenza dell'emittente; la barriera riguarda cedole o premio." : hiB ? "La barriera è sopra il livello iniziale: il suo funzionamento è descritto nel KID e nelle condizioni definitive." : "Se a scadenza il peggiore è sotto la barriera, il rimborso segue la sua perdita."}`]);
-  if (c.maturity) qa.push([`Quando scade il certificato ${isin}?`, `${c.maturity >= "2090" ? "Non ha una scadenza (open end)" : `Scade il ${day(c.maturity)}`}${c.callable || c.autocallPct ? `, ma può essere rimborsato in anticipo${c.nextCallDate ? ` (prossima data ${day(c.nextCallDate)})` : ""}` : ""}.`]);
+  if (c.maturity) qa.push([`Quando scade il certificato ${isin}?`, `${c.maturity >= "2090" ? "Non ha una scadenza (open end)" : `Scade il ${day(c.maturity)}`}${callOk || c.autocallPct ? `, ma può essere rimborsato in anticipo${c.nextCallDate ? ` (prossima data ${day(c.nextCallDate)})` : ""}` : ""}.`]);
   if (c.issuer) qa.push([`Chi emette il certificato ${isin}?`, `È emesso da ${c.issuer}${c.market ? ` ed è quotato su ${c.market}` : ""}. Chi lo compra è esposto anche al rischio che l'emittente non sia in grado di pagare.`]);
   const desc = [`${type} di ${c.issuer || "emittente n.d."} su ${undTxt}`, c.couponPa && `cedola ${pct(c.couponPa)} annua`,
     c.barrierPct && `barriera ${pct(c.barrierPct, 1)}`, c.distBarrier != null && c.distBarrier >= 0 && c.distBarrier < 100 && !(c.barrierPct > 100) && `distanza ${pct(c.distBarrier, 1)}`,
-    c.maturity && `scadenza ${day(c.maturity)}`].filter(Boolean).join(", ") + ". Prezzo, probabilità di tenuta della barriera e storico.";
+    c.maturity && `scadenza ${day(c.maturity)}`].filter(Boolean).join(", ") + (prob != null ? ". Prezzo, probabilità di tenuta della barriera e storico." : ". Prezzo e storico.");
   const url = `${SITE}/certificato/${isin}`;
   const ld = [{
     "@context": "https://schema.org", "@type": "FinancialProduct", name: `${type} ${isin}`, identifier: isin, url,
-    ...(c.priceAt || c.firstSeen || c.updatedAt ? { dateModified: String(c.priceAt || c.firstSeen || c.updatedAt).slice(0, 10) } : {}), publisher: { "@type": "Organization", name: "Radar Certificati", url: SITE + "/" },
+    ...(lastMod(c) ? { dateModified: lastMod(c).slice(0, 10) } : {}), publisher: { "@type": "Organization", name: "Radar Certificati", url: SITE + "/" },
     description: desc, category: c.category || type, provider: c.issuer ? { "@type": "Organization", name: c.issuer } : undefined,
     ...(c.couponPa ? { annualPercentageRate: c.couponPa } : {}),
     additionalProperty: kv.map(([k, v]) => ({ "@type": "PropertyValue", name: k, value: String(v) })),
@@ -353,6 +356,7 @@ async function countRequest(request, env, u) {
 async function countBeacon(request, env) {
   if (!env.VISITE) return new Response(null, { status: 204 });
   let d = {}; try { d = await request.json(); } catch {}
+  if (!d || typeof d.p !== "string") return new Response(null, { status: 204 });  // segnale non valido: non si conta
   const ua = request.headers.get("user-agent") || "", cf = request.cf || {}, day = romeDay();
   const path = String(d.p || "/").slice(0, 120).replace(/[?#].*$/, "");
   const site = new URL(request.url).hostname;
@@ -567,7 +571,7 @@ async function handle(request, env, ctx) {
       return new Response(archivedPage(isin, a.certificate, a.lastSeen, hubs), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
-    const ce = e.certificate, lm = Date.parse(ce.priceAt || ce.firstSeen || ce.updatedAt || "");
+    const ce = e.certificate, lm = Date.parse(lastMod(ce) || "");
     const ims = Date.parse(request.headers.get("if-modified-since") || "");
     // la pagina non è cambiata dall'ultima visita del motore di ricerca: 304 senza corpo (date al secondo, come nell'intestazione)
     if (lm && ims && ims >= Math.floor(lm / 1000) * 1000) return new Response(null, { status: 304, headers: {
