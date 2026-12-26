@@ -1928,7 +1928,8 @@ function keepStore(){try{navigator.storage&&navigator.storage.persist&&navigator
   setTimeout(()=>toast(`Portafoglio ripristinato dal link${L.length?`: ${L.length} certificati`:""}`),400)})();
 const inMyp=isin=>MYP.some(x=>x.isin===isin);
 // importazione da testo libero (dossier titoli, estratto conto): ISIN + primo importo plausibile sulla stessa riga
-function pfImport(t){let n=0;for(const line of String(t||"").toUpperCase().split(/\n/)){for(const m of line.matchAll(/\b([A-Z]{2}[A-Z0-9]{9}\d)\b/g)){const i=m[1];if(!ISRE.test(i)||inMyp(i))continue;
+function isinOk(i){let d="";for(const ch of i.slice(0,11))d+=/\d/.test(ch)?ch:String(ch.charCodeAt(0)-55);let sum=0;for(let k=0;k<d.length;k++){let n=+d[d.length-1-k];if(k%2===0){n*=2;if(n>9)n-=9}sum+=n}return (10-sum%10)%10===+i[11]}
+function pfImport(t){let n=0;for(const line of String(t||"").toUpperCase().split(/\n/)){for(const m of line.matchAll(/\b([A-Z]{2}[A-Z0-9]{9}\d)\b/g)){const i=m[1];if(!ISRE.test(i)||!isinOk(i)||inMyp(i))continue;
   let amt=0;const rest=line.slice(m.index+12);for(const v of rest.matchAll(/(\d{1,3}(?:[.\s]\d{3})+(?:,\d+)?|\d+,\d{2}|\d{4,7})/g)){const x=+v[1].replace(/[.\s]/g,"").replace(",",".");if(x>=100&&x<=5e6){amt=x;break}}
   MYP.push({isin:i,amt:Math.round(amt||PF.amt||5000)});n++}}if(n){saveMyp();try{PF.mode="mine";ls.set("rc-pf",PF)}catch(e){}}return n}
 setTimeout(saveMyp);
@@ -2589,7 +2590,7 @@ function chips(){
   // filtri che si scostano dal profilo scelto (cambiati, tolti o aggiunti): il profilo da solo non conta come «filtri»
   const pre=PRESETS[state.profile]||{},nul=v=>v===""||v===false||v==null?null:v;
   let ex=ISIN?0:Object.keys(pre).filter(k=>nul(state.f[k])!==nul(pre[k])).length+(state.f.illiq?1:0)+(state.f.lev?1:0)
-    +[...NUMF,...SELF,...BOOLF].filter(k=>!(k in pre)&&k!=="illiq"&&k!=="lev"&&nul(state.f[k])!=null).length+state.iss.size+state.sec.size;if(!out.length)ex=0;
+    +[...NUMF,...SELF,...BOOLF].filter(k=>!(k in pre)&&k!=="illiq"&&k!=="lev"&&k!=="fav"&&nul(state.f[k])!=null).length+state.iss.size+state.sec.size;if(!out.length)ex=0;
   const MAXC=innerWidth<1400?1:innerWidth<1700?2:3,more=out.length-MAXC,cut=more>1&&innerWidth>=820;
   $("#chips").innerHTML=(out.length?`<span class="lab">Filtri attivi</span>`:"")+(cut?out.slice(0,MAXC):out).join("")
     +(cut?`<button class="chip more" id="chips-more" title="Apre tutti i filtri">+${more} altri</button>`:"")
@@ -2822,7 +2823,7 @@ $("#export2").addEventListener("click",()=>$("#export").click());
 $("#bnav").addEventListener("click",e=>{const b=e.target.closest("[data-nav]");if(!b)return;const n=b.dataset.nav;
   if(n==="list"||n==="map"){closeDrawers();openSheet(false);state.view=n==="map"?"map":"cards";ls.set("rc-view",state.view);render(false);
     // la mappa sta sotto la tavola del giorno: si porta in vista, altrimenti il tasto sembra non fare nulla
-    requestAnimationFrame(()=>{const r=$(n==="map"?"#plot":"#results");scrollTo({top:n==="map"&&r?Math.max(0,r.getBoundingClientRect().top+scrollY-($("#top").offsetHeight+(innerWidth<820?topCut(r.getBoundingClientRect().top+scrollY>400):0)+8)):0,behavior:"smooth"})})}
+    requestAnimationFrame(()=>{const r=$(n==="map"?"#plot":"#results");scrollTo({top:n==="map"&&r?Math.max(0,r.getBoundingClientRect().top+scrollY-($("#top").offsetHeight+(innerWidth<820?topCut(false):0)+8)):0,behavior:"smooth"})})}
   else if(n==="pf")openPf();
   else if(n==="filters")openSheet(true);
   else if(n==="fav"){state.f.fav=!state.f.fav;update();scrollTo({top:0});toast(state.f.fav?"Solo preferiti":"Tutti i certificati")}});
