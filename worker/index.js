@@ -162,7 +162,7 @@ ${sc.map(([ch, lv, rb, bar]) => `<tr><td>${ch > 0 ? "+" : ""}${num(ch, 1)}%${bar
   if (c.maturity) qa.push([`Quando scade il certificato ${isin}?`, `${c.maturity >= "2090" ? "Non ha una scadenza (open end)" : `Scade il ${day(c.maturity)}`}${c.callable || c.autocallPct ? `, ma può essere rimborsato in anticipo${c.nextCallDate ? ` (prossima data ${day(c.nextCallDate)})` : ""}` : ""}.`]);
   if (c.issuer) qa.push([`Chi emette il certificato ${isin}?`, `È emesso da ${c.issuer}${c.market ? ` ed è quotato su ${c.market}` : ""}. Chi lo compra è esposto anche al rischio che l'emittente non sia in grado di pagare.`]);
   const desc = [`${type} di ${c.issuer || "emittente n.d."} su ${undTxt}`, c.couponPa && `cedola ${pct(c.couponPa)} annua`,
-    c.barrierPct && `barriera ${pct(c.barrierPct, 1)}`, c.distBarrier != null && `distanza ${pct(c.distBarrier, 1)}`,
+    c.barrierPct && `barriera ${pct(c.barrierPct, 1)}`, c.distBarrier != null && c.distBarrier >= 0 && c.distBarrier < 100 && !(c.barrierPct > 100) && `distanza ${pct(c.distBarrier, 1)}`,
     c.maturity && `scadenza ${day(c.maturity)}`].filter(Boolean).join(", ") + ". Prezzo, probabilità di tenuta della barriera e storico.";
   const url = `${SITE}/certificato/${isin}`;
   const ld = [{
