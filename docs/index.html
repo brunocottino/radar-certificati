@@ -2132,7 +2132,7 @@ function levels(c,full){
   rows=rows.filter(r=>r.s!=null&&isFinite(r.s)&&r.s>0).sort((a,b)=>a.s-b.s);
   // distanze per sottostante non allineate a quella del peggiore (es. di una data precedente): vale solo quella del peggiore
   let mis=false;
-  if(bp&&c.spotPct&&c.dist!=null&&rows.length&&Math.abs(negD((1-bp/rows[0].s)*100)-c.dist)>2){mis=true;const rk=risk.get(c.worst)||{};
+  if(bp&&c.spotPct&&c.dist!=null&&rows.length&&Math.abs(negD((1-bp/rows[0].s)*100)-c.dist)>5){mis=true;const rk=risk.get(c.worst)||{};
     rows=[{name:c.worst||rows[0].name,s:c.spotPct,vol:rk.vol1y??(c.wvol!=null?c.wvol/100:null),tk:rk.ticker||null}]}
   return {bp,tp,ap,rows,mis,T:openEnd(c)?1:Math.max(c.years||1,.1)}
 }

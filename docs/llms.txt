@@ -29,9 +29,9 @@ Dati aggiornati al 26/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2815 certificati
 - [Certificati con barriera lontana e cedola](https://radarcertificati.com/certificati/difensivi): 1726 certificati
 - [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3247 certificati
-- [Certificati con cedola mensile oltre il 10% annuo](https://radarcertificati.com/certificati/cedola-mensile-alta): 1308 certificati
-- [Certificati a capitale protetto con cedola](https://radarcertificati.com/certificati/capitale-protetto-con-cedola): 836 certificati
-- [Certificati con sottostante sotto la barriera](https://radarcertificati.com/certificati/sotto-barriera): 1321 certificati
+- [Certificati con cedola mensile dal 10% annuo in su](https://radarcertificati.com/certificati/cedola-mensile-alta): 1308 certificati
+- [Certificati a capitale protetto con cedola](https://radarcertificati.com/certificati/capitale-protetto-con-cedola): 523 certificati
+- [Certificati con sottostante sotto la barriera](https://radarcertificati.com/certificati/sotto-barriera): 667 certificati
 - [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3972 certificati
 - [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 482 certificati
 - [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 1996 certificati
@@ -42,7 +42,7 @@ Dati aggiornati al 26/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1503 certificati
 - [Certificati Express e Autocallable](https://radarcertificati.com/certificati/express-autocallable): 7560 certificati
 - [Certificati Credit Linked](https://radarcertificati.com/certificati/credit-linked): 2131 certificati
-- [Certificati a capitale protetto](https://radarcertificati.com/certificati/capitale-protetto): 2663 certificati
+- [Certificati a capitale protetto](https://radarcertificati.com/certificati/capitale-protetto): 2655 certificati
 - [Certificati Bonus Cap](https://radarcertificati.com/certificati/bonus-cap): 506 certificati
 - [Certificati Reverse Convertible](https://radarcertificati.com/certificati/reverse-convertible): 861 certificati
 - [Certificati Discount](https://radarcertificati.com/certificati/discount): 320 certificati
