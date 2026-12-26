@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Certificati d'investimento: screener gratuito | Radar Certificati</title>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"Radar Certificati","alternateName":"radarcertificati.com","url":"https://radarcertificati.com/","inLanguage":"it","description":"Screener gratuito dei certificati d'investimento quotati in Italia.","potentialAction":{"@type":"SearchAction","target":"https://radarcertificati.com/#q={search_term_string}","query-input":"required name=search_term_string"}},
-{"@context":"https://schema.org","@type":"WebApplication","name":"Radar Certificati","url":"https://radarcertificati.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web, iOS, Android","inLanguage":"it","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Cerca e confronta oltre 13.000 certificati d'investimento quotati su SeDeX e Cert-X: cedola annua, effetto memoria, barriera, distanza dalla barriera, scadenza, prezzo e probabilità di tenuta della barriera. Aggiornato due volte al giorno.","featureList":["Ricerca per ISIN, sottostante, emittente e tipologia","Distanza dalla barriera e probabilità di tenuta","Profili prudente, bilanciato, aggressivo","Confronto e portafoglio","Esportazione Excel","API JSON aperta"]},{"@context":"https://schema.org","@type":"Organization","name":"Radar Certificati","url":"https://radarcertificati.com/","logo":"https://radarcertificati.com/icon-512.png?v=10","description":"Screener gratuito e indipendente dei certificati d'investimento quotati in Italia.","publishingPrinciples":"https://radarcertificati.com/metodologia"}]</script>
+{"@context":"https://schema.org","@type":"WebApplication","name":"Radar Certificati","url":"https://radarcertificati.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web, iOS, Android","inLanguage":"it","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Cerca e confronta oltre 13.000 certificati d'investimento quotati su SeDeX e Cert-X: cedola annua, effetto memoria, barriera, distanza dalla barriera, scadenza, prezzo e probabilità di tenuta della barriera. Aggiornato due volte al giorno.","featureList":["Ricerca per ISIN, sottostante, emittente e tipologia","Distanza dalla barriera e probabilità di tenuta","Filtri preimpostati: barriera lontana, equilibrio, cedola alta","Confronto e portafoglio","Esportazione Excel","API JSON aperta"]},{"@context":"https://schema.org","@type":"Organization","name":"Radar Certificati","url":"https://radarcertificati.com/","logo":"https://radarcertificati.com/icon-512.png?v=10","description":"Screener gratuito e indipendente dei certificati d'investimento quotati in Italia.","publishingPrinciples":"https://radarcertificati.com/metodologia"}]</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=10" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=10">
@@ -989,8 +989,8 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
         <div class="quick" id="quick"></div>
         <details class="more-f" id="more-f"><summary>Altri filtri e valori esatti</summary>
         <div class="grid-f" style="margin-top:12px">
-          <label>Rendimento annuo min % (cedole + rimborso, al prezzo lettera)<input id="f-y" type="number" step="0.5"></label>
-          <label>Rendimento annuo max % (oltre: perdita probabile già nel prezzo)<input id="f-ym" type="number" step="1"></label>
+          <label>Rend. lordo stimato annuo min % (cedole + rimborso, al prezzo lettera)<input id="f-y" type="number" step="0.5"></label>
+          <label>Rend. lordo stimato annuo max % (oltre: perdita probabile già nel prezzo)<input id="f-ym" type="number" step="1"></label>
           <label>Rend. atteso min % (pesato con la probabilità)<input id="f-er" type="number" step="0.5"></label>
           <label>Peggiore: distanza barriera min %<input id="f-b" type="number" step="5"></label>
           <label>Peggiore: distanza trigger cedola min %<input id="f-t" type="number" step="5"></label>
@@ -1604,7 +1604,7 @@ const starBtn=c=>`<button class="star" data-fav="${esc(c.isin)}" aria-pressed="$
 const cmpBox=c=>`<label class="check" title="Confronta"><input type="checkbox" class="sel" data-cmp="${esc(c.isin)}" aria-label="Confronta ${esc(c.isin)}" ${CMP.has(c.isin)?"checked":""}></label>`;
 
 /* ---------- tabella virtualizzata ---------- */
-const COLS=[["","",null],["Pt.","","score"],["ISIN / emittente","l",null],["Sottostanti","l",null],["Settore","l",null],["Peggiore","l",null],["Dist. barr.","","dist"],["Rend. annuo","","ytm"],["Scadenza","","mat"],["vs simili","","xr"],["Cedola","","coupon"],["Prob. tenuta","","prob"],["Rend. atteso","","er"],["Vol pegg.","","vol"],["Dist. trigger","","trig"],["Barr.","",null],["Lettera %","","price"],["Spread","","spread"],["Rend. ced.","","cy"],["Rend. rich.","","ytc"],["Richiamo","","call"]];
+const COLS=[["","",null],["Pt.","","score"],["ISIN / emittente","l",null],["Sottostanti","l",null],["Settore","l",null],["Peggiore","l",null],["Dist. barr.","","dist"],["Rend. lordo","","ytm"],["Scadenza","","mat"],["vs simili","","xr"],["Cedola","","coupon"],["Prob. tenuta","","prob"],["Rend. atteso","","er"],["Vol pegg.","","vol"],["Dist. trigger","","trig"],["Barr.","",null],["Lettera %","","price"],["Spread","","spread"],["Rend. ced.","","cy"],["Rend. rich.","","ytc"],["Richiamo","","call"]];
 function rowHtml(c){
   return `<tr class="r" tabindex="0" data-open="${esc(c.isin)}">
 <td class="t">${starBtn(c)}${cmpBox(c)}</td><td class="pt" title="${esc(scoreTitle(c))}">${c.score}</td>
@@ -2454,7 +2454,7 @@ async function openCmp(){
 /* ---------- cursori con istogramma (valori numerici) ---------- */
 /* lo/hi: campi di state.f per il minimo e il massimo; agli estremi il filtro vale "Qualsiasi" (null) */
 const SL=[
-  {g:"Rendimento",id:"ytm",lab:"Rendimento annuo",help:"cedole + rimborso, al prezzo lettera",min:0,max:50,step:1,lo:"y",hi:"ym",val:c=>c.ytmHigh?null:c.ytm,f:v=>fmt(v,0)+"%"},
+  {g:"Rendimento",id:"ytm",lab:"Rend. lordo stimato annuo",help:"cedole + rimborso, al prezzo lettera",min:0,max:50,step:1,lo:"y",hi:"ym",val:c=>c.ytmHigh?null:c.ytm,f:v=>fmt(v,0)+"%"},
   {g:"Rendimento",id:"cpn",lab:"Cedola annua",help:"minima, in % del nominale",min:0,max:30,step:0.5,lo:"cmin",val:c=>c.couponPa,f:v=>fmt(v,v%1?1:0)+"%"},
   {g:"Rischio",id:"dist",lab:"Distanza dalla barriera",help:"del sottostante peggiore",min:0,max:70,step:1,lo:"b",val:c=>c.dist,f:v=>fmt(v,0)+"%"},
   {g:"Rischio",id:"prob",lab:"Probabilità di tenuta",help:"stima statistica",min:0,max:95,step:5,lo:"prob",val:c=>c.prob,f:v=>fmt(v,0)+"%"},
