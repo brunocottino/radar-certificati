@@ -15,6 +15,7 @@ Uso: python scraper/risk.py [--offline] [--force]
   --force    ricalcola le volatilità anche se già fatte oggi
 """
 import hashlib
+import itertools
 import json
 import math
 import re
@@ -398,6 +399,7 @@ def log_returns(closes):
 
 def vols(closes):
     r = log_returns(closes)
+    r = r[np.abs(r) <= 0.4]  # salti oltre il 40% in un giorno: dati sbagliati (frazionamenti, cambi di scala), non volatilità
     v1 = float(np.std(r[-252:], ddof=1) * math.sqrt(252)) if len(r) >= 40 else None
     v3 = float(np.std(r[-63:], ddof=1) * math.sqrt(252)) if len(r) >= 20 else None
     return v1, v3
@@ -526,6 +528,14 @@ def refresh_distance(c, m, st):
         return fill_missing_distances(c, det, bp, m, st)
     if not det or not bp or not all(u.get("strike") for u in det):
         return False
+    if not strike_order_ok(c, det, m, st):
+        c["distNote"] = "strike dei sottostanti in ordine non verificabile"
+        if c.get("distSource") == "chiusure sottostanti":
+            for k in ("distBarrier", "worstName", "distAt", "distSource"):
+                c.pop(k, None)
+        for x in det:
+            x.pop("dist", None)
+        return False
     U = st.get("underlyings", {})
     rows = []
     for u in det:
@@ -551,6 +561,37 @@ def refresh_distance(c, m, st):
     c.update({"distBarrier": w[0]["dist"], "worstName": w[0].get("name"),
               "distAt": min(v["lastDate"] for _, v in rows), "distSource": "chiusure sottostanti"})
     c.pop("distNote", None)  # nota di un calcolo precedente non riuscito
+    return True
+
+
+def strike_order_ok(c, det, m, st):
+    """UniCredit: gli strike (ordine della pagina) potevano finire sui sottostanti in ordine alfabetico (Eni ↔ Enel).
+    Se i rapporti chiusura/strike non stanno tutti tra 0,4 e 2,5 si prova a scambiare gli strike: vale l'abbinamento
+    con i rapporti più vicini a 1, se li porta tutti tra 1/3 e 3. Se l'ordine attuale è già il migliore il sottostante
+    si è mosso davvero (crollo, rialzo forte) e resta com'è; altrimenti l'ordine non è verificabile (False: niente distanza)."""
+    if not 2 <= len(det) <= 4 or "unicredit" not in (c.get("issuer") or "").lower():
+        return True
+    U, cl = st.get("underlyings", {}), []
+    for u in det:
+        t = ticker_of(m, u.get("name"))
+        v = U.get(t or "")
+        if not v or not v.get("lastClose"):
+            return True  # ci pensano i controlli successivi
+        cl.append((t, v["lastClose"]))
+    rat = lambda ks: [comparable_close(t, x, k) / k for (t, x), (k, _) in zip(cl, ks)]
+    ks = [(u["strike"], u.get("barrierLevel")) for u in det]
+    if all(0.4 <= r <= 2.5 for r in rat(ks)):
+        return True
+    score = lambda ks: sum(abs(math.log(r)) for r in rat(ks))
+    best = min(itertools.permutations(ks), key=score)
+    if [k for k, _ in best] == [k for k, _ in ks]:
+        return True
+    if not all(1 / 3 <= r <= 3 for r in rat(best)):
+        return False
+    for u, (k, b) in zip(det, best):
+        u["strike"] = k
+        if b is not None:
+            u["barrierLevel"] = b
     return True
 
 
@@ -704,9 +745,19 @@ def risk_for(c, m, st):
     # il prezzo non serve: la probabilità dipende da distanza, volatilità e tempo (prima mancava a chi era senza prezzo)
     if T is None or T <= 0 or dist is None or not rows:
         return out
+    # capitale protetto, barriera dal 100% in su o reverse bonus (si perde se il sottostante sale): la «tenuta della
+    # barriera» del modello non ha senso
+    kind = " ".join(str(c.get(k) or "") for k in ("type", "typeMarket", "category", "commercialName"))
+    bp = as_num(c.get("barrierPct"))
+    if c.get("category") == "Protetto" or re.search(r"protet|protection|garantit|capital ?prot|reverse(?! ?conv)", kind, re.I) \
+            or (bp is not None and bp >= 100):
+        return out
     T = min(T, 15.0)
     continuous = c.get("barrierType") == "continua"
     full = all(r["dist"] is not None and r["_vol"] for r in rows)
+    # distanze per sottostante che non tornano con quella del peggiore (es. Vontobel letta giorni prima): solo il peggiore
+    if full and abs(min(r["dist"] for r in rows) - dist) > 2:
+        full = False
     if full:
         sel = rows
         method = "mc_continua" if continuous else "mc_europea"

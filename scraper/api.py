@@ -11,7 +11,7 @@ import os
 import re
 import shutil
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from risk import core, norm
@@ -193,6 +193,7 @@ LIST_COLS = ["isin", "issuer", "platform", "type", "typeMarket", "category", "un
              "probBarrierHold", "probMethod", "worstVol", "updatedAt", "sector", "sectors", "firstSeen", "chg1d", "undCanon"]
 
 CATEGORIES = [  # (categoria, regex sul testo tipo/nome/richiamo) - il primo che corrisponde vince
+    ("Altro", r"credit ?-?linked"),  # rischio di credito di un emittente terzo, non capitale protetto
     ("Leva", r"turbo|mini ?future|leva fissa|leverage|factor|warrant|knock.?out|\bcw\b"),
     ("Protetto", r"protet|protection|garantit|capital ?prot|benchmark"),
     ("Bonus Cap", r"bonus"),
@@ -225,6 +226,33 @@ def canonical_names(certs):
         clean = [(n, k) for n, k in cn.items() if not re.search(r"[®™]|\bindex\b|\(|\bprice\b", n, re.I)] or list(cn.items())
         out[t] = max(clean, key=lambda x: (x[1], -len(x[0])))[0]
     return out
+
+
+CODE = re.compile(r"[A-Z0-9.\-&]{1,6}")  # sigle di borsa (UCG, CBK, SX5E): non sono nomi da mostrare
+
+
+def display_names(certs):
+    """Nome da mostrare per ticker, per unire le grafie dello stesso sottostante (S&P 500 / S&P 500 (Price Return)):
+    senza simboli di marca né sigle, preferendo le grafie non tutte maiuscole, poi la più usata."""
+    by = {}
+    for c in certs:
+        for u in c.get("underlyingsRisk") or []:
+            t = TICKER_SAME.get(u.get("ticker"), u.get("ticker"))
+            if t and u.get("name"):
+                by.setdefault(t, Counter())[re.sub(r"\s+", " ", u["name"]).strip()] += 1
+    out = {}
+    for t, cn in by.items():
+        ok = [n for n in cn if not CODE.fullmatch(n) and not re.search(r"[®™,]|\bindex\b|\(|\bprice\b|\bnet\b|\btr\b|\bregistered\b|\bshs\b", n, re.I)]
+        if ok:
+            out[t] = max(ok, key=lambda n: (not n.isupper(), cn[n], len(n)))
+    return out
+
+
+def same_und(a, b):
+    """Due grafie dello stesso sottostante? (contro i ticker sbagliati nella mappa: niente nomi di società diverse)"""
+    from difflib import SequenceMatcher
+    ka, kb = und_key(a), und_key(b)
+    return bool(ka and kb) and (CODE.fullmatch(a) or ka in kb or kb in ka or SequenceMatcher(None, ka, kb).ratio() >= 0.6)
 
 
 def category(c):
@@ -264,7 +292,11 @@ def load(p, default):
 # tipologie scritte in codice dalle fonti (Citi, Iccrea…): nome leggibile in italiano
 TYPE_SAME = {"CreditLinked": "Credit Linked Certificate", "Credit Linked": "Credit Linked Certificate", "Equity Protection Con Cap": "Equity Protection with Cap",
              "Barrier Reverse Convertibles": "Barrier Reverse Convertible", "Cash Collect Worst-Of": "Cash Collect Worst Of",
-             "Reverse Convertibles": "Reverse Convertible", "Cash Collect Airbag": "Airbag Cash Collect", "Protection": "Protection Certificate"}
+             "Reverse Convertibles": "Reverse Convertible", "Cash Collect Airbag": "Airbag Cash Collect", "Protection": "Protection Certificate",
+             "Cash Collect Worst-of": "Cash Collect Worst Of", "Credit-Linked": "Credit Linked Certificate", "Credit Linked Certificates": "Credit Linked Certificate",
+             "Wof Memory PhoenixAutocall": "Wof Memory Phoenix Autocall", "Digital": "Digitale"}
+# campo "richiamo" scritto in modi diversi dalle fonti: "-" e "No" = nessun richiamo; numeri o "Si" senza tipo = non noto
+CALLABLE_SAME = {"-": "No", "no": "No", "si": None, "sì": None, "yes": None}
 TYPE_IT = {
     "AUTO_CALLABLE_COUPON_BARRIER": "Phoenix Autocallable", "ISSUER_CALLABLE_COUPON_BARRIER": "Phoenix richiamabile dall'emittente",
     "AUTO_CALLABLE_GUARANTEED_COUPON": "Autocallable a cedola fissa", "AUTO_CALLABLE_TWIN_WIN": "Twin Win Autocallable",
@@ -348,7 +380,7 @@ def normalize_unds(certs):
     return n
 
 
-def tidy(c):
+def tidy(c, canon=None):
     # sottostanti: spazi in più e più nomi scritti in una sola voce ("Leonardo, Stellantis, Poste Italiane")
     if isinstance(c.get("underlyings"), list):
         out = []
@@ -357,11 +389,35 @@ def tidy(c):
             parts = SPLIT_UND.split(u) if u.count(",") >= 2 else [u]
             out += [p.strip() for p in parts if p.strip() and p.strip() not in out]
         c["underlyings"] = out
+        # stesso ticker scritto in modi diversi (S&P 500 / S&P 500 (Price Return), Alphabet A / C): il nome canonico
+        if canon:
+            ren = {}
+            for u in c.get("underlyingsRisk") or []:
+                n = canon.get(TICKER_SAME.get(u.get("ticker"), u.get("ticker")))
+                if n and u.get("name") and same_und(u["name"], n):
+                    ren[und_key(u["name"])] = n
+            new = []
+            for u in out:
+                v = ren.get(und_key(u), u)
+                if v not in new:
+                    new.append(v)
+            c["underlyings"] = new
+        if len(c["underlyings"]) == 1 and not c.get("worstName") and c.get("distBarrier") is not None:
+            c["worstName"] = c["underlyings"][0]
     for k in ("type", "typeMarket"):
+        if isinstance(c.get(k), str):
+            c[k] = re.sub(r"\s+", " ", c[k]).strip()
         if c.get(k) in TYPE_IT:
             c[k] = TYPE_IT[c[k]]
         if c.get(k):
             c[k] = TYPE_SAME.get(c[k], c[k].rstrip(". "))
+    if isinstance(c.get("callable"), str):
+        v = re.sub(r"\s+", " ", c["callable"]).strip()
+        v = CALLABLE_SAME.get(v.lower(), v)
+        c["callable"] = v if v and re.search(r"[a-z]", v, re.I) else None
+    # premio sopra il 40% annuo senza frequenza nota (es. BNP 78%): non si sa come annualizzarlo, resta fuori dai filtri
+    if isinstance(c.get("couponPa"), (int, float)) and c["couponPa"] > 40 and not c.get("freq"):
+        c["couponSuspect"] = c.pop("couponPa")
     # distanze oltre -100% (formule diverse tra le fonti): il sottostante non può perdere più del 100%
     if isinstance(c.get("distBarrier"), (int, float)) and c["distBarrier"] < -100:
         c["distBarrier"] = -100.0
@@ -396,8 +452,22 @@ def main():
     print(f"[api] scartate {n0 - len(certs)} righe che non sono certificati")
     m = load(MAP, {})
     certs = [c for c in certs if ISIN_RE.match(c["isin"]) and isin_ok(c["isin"])]
+    # scaduti (scadenza passata) e righe che nessuna fonte aggiorna da 3 settimane: fuori dalla lista, archive_gone
+    # le mette nell'archivio (la scheda resta online con l'ultimo stato noto)
+    stale = (datetime.fromisoformat(TODAY) - timedelta(days=21)).date().isoformat()
+    n1 = len(certs)
+    certs = [c for c in certs if not (c.get("maturity") and str(c["maturity"])[:10] < TODAY)
+             and not (c.get("updatedAt") and str(c["updatedAt"])[:10] < stale)]
+    print(f"[api] tolti {n1 - len(certs)} certificati scaduti o non più aggiornati (vanno nell'archivio)")
+    # prezzo di oltre 30 giorni fa: meglio nessun prezzo che uno vecchio
+    old_px = (datetime.fromisoformat(TODAY) - timedelta(days=30)).date().isoformat()
     for c in certs:
-        tidy(c)
+        if c.get("priceAt") and str(c["priceAt"])[:10] < old_px:
+            for k in ("bid", "ask"):
+                c[k] = None
+    disp = display_names(certs)
+    for c in certs:
+        tidy(c, disp)
     print(f"[api] nomi dei sottostanti uniformati: {normalize_unds(certs)}")
     for c in certs:
         c["category"] = category(c)

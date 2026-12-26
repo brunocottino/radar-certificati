@@ -134,6 +134,10 @@ def bnp_cert(r, src, NOW):
         cpa = round(min(per * ppy, per / k * ppy), 4)
         if re.search(r"con cap", r.get("derivativeTypeName") or "", re.I):
             cpa = None  # Equity Protection con Cap: nessuna cedola, il "premio" è il rendimento massimo a scadenza
+    # premio sopra il 40% annuo senza frequenza nota (es. 78% su un Cash Collect): non si sa come annualizzarlo
+    suspect = None
+    if cpa and cpa > 40 and not freq:
+        suspect, cpa = cpa, None
     return clean({
         "couponRaw": raw_coupon(r, kf, f) if odd_coupon(cpa) or odd_coupon(raw_cpa) else None,
         "isin": r["isin"], "issuer": src["issuer"], "source": src["name"],
@@ -144,7 +148,7 @@ def bnp_cert(r, src, NOW):
                               for u in items] if items else None,
         "barrierType": barrier_type(items[0].get("barrierTypeName") if items else None),
         "worstName": worst.get("underlyingName") if worst else None,
-        "couponPa": cpa,
+        "couponPa": cpa, "couponSuspect": suspect,
         "freq": freq,
         "distBarrier": dist, "barrierPct": f.get("knockInPercent"), "triggerPct": trig,
         "maturity": pdate(kf.get("maturityDate") or r.get("maturityDate")),
@@ -449,7 +453,10 @@ async def vontobel_details(DISC, src, NOW, ctx):
             return None
         if r.status != 200:
             raise RuntimeError(f"HTTP {r.status}")
-        return vontobel_cert(await r.text(), c)
+        out = vontobel_cert(await r.text(), c)
+        if out:
+            out["detailAt"] = NOW  # distanze della scheda: risk.py le aggiorna dalle chiusure nei giorni seguenti
+        return out
 
     return await rotate(DISC, src, "Vontobel", VONTOBEL_DETAIL_STATE, int(os.environ.get("VONTOBEL_DETAIL_BUDGET_MIN", "6")) * 60, one, {})
 
@@ -750,6 +757,23 @@ def unicredit_detail_cert(html, c):
     strikes = [num(re.sub(r"[^\d,.]", "", x)) for x in ms.group(1).split(" / ")]
     bars = [num(re.sub(r"[^\d,.]", "", x)) for x in mb.group(1).split(" / ")] if mb else []
     names = c.get("underlyings") or []
+    # i nomi della lista possono essere in ordine alfabetico, gli strike sono nell'ordine della pagina: si leggono
+    # i nomi dalla tabella "Sottostante" (ISIN | Nome | Prezzo | Strike | Barriera) e si riordinano quelli della lista
+    hdr = t.find("|Sottostante|ISIN|Nome|")
+    page = []
+    if hdr >= 0:
+        for isin, nm, _, sk in re.findall(r"\|([A-Z]{2}[A-Z0-9]{9}\d)\|([^|]+)\|([^|]*)\|([^|]*)(?=\|)", t[hdr:hdr + 4000]):
+            if isin not in [x[0] for x in page]:
+                page.append((isin, nm.strip(), num(re.sub(r"[^\d,.]", "", sk))))
+            if len(page) == len(strikes):
+                break
+    if len(page) == len(strikes) and all(p[2] == s for p, s in zip(page, strikes)):
+        key = lambda x: re.sub(r"[^a-z0-9]", "", norm(x))
+        pn = [p[1] for p in page]
+        if sorted(map(key, pn)) == sorted(map(key, names)):
+            names = sorted(names, key=lambda n: [key(x) for x in pn].index(key(n)))
+        elif len(names) == len(pn):
+            names = pn  # grafie diverse: valgono i nomi della pagina, nell'ordine degli strike
     if len(bars) != len(strikes):
         bars = [None] * len(strikes)
     pcts = {round(b / s * 100, 2) for s, b in zip(strikes, bars) if s and b}
@@ -1058,7 +1082,10 @@ def leonteq_detail_cert(d):
                           "dist": round(dist * 100, 4) if dist is not None else None}))
     dists = [u for u in det if u.get("dist") is not None]
     worst = min(dists, key=lambda u: u["dist"]) if dists else None
+    cs = [e["rawObservationDate"][:10] for e in ((p.get("early-redemptions") or {}).get("values") or []) if e.get("rawObservationDate")]
     return {
+        # frequenza dalle date di osservazione (la ricerca non la dà): la mediana degli intervalli, come per Citi
+        "freq": citi_freq(cs),
         "underlyings": [u["name"] for u in det],
         "underlyingsDetail": det,
         "worstName": worst["name"] if worst else None,
