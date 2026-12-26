@@ -1445,7 +1445,7 @@ function searchSet(q){if(!INDEX)buildIndex();
   let res=null;const matched=new Set();
   /* "s&p 500" o "s p500" devono trovare anche "S&P500": provo anche la versione senza spazi */
   const glue=toks.length>1?INDEX.vocab.get(toks.join("")):null;if(glue)matched.add(toks.join(""));
-  for(const t of toks){const ws=ALIAS[t]?[...new Set([...(INDEX.vocab.has(t)?[t]:[]),...ALIAS[t]].flatMap(a=>INDEX.vocab.has(a)?[a,...matchWords(a)]:matchWords(a)))]:matchWords(t);ws.forEach(w=>matched.add(w));const s=new Set();for(const w of ws)for(const i of INDEX.vocab.get(w))s.add(i);
+  for(const t of toks){const ws=ALIAS[t]?[...new Set([...matchWords(t),...ALIAS[t].filter(a=>INDEX.vocab.has(a))])]:matchWords(t);ws.forEach(w=>matched.add(w));const s=new Set();for(const w of ws)for(const i of INDEX.vocab.get(w))s.add(i);
     res=res?new Set([...res].filter(i=>s.has(i))):s;if(!res.size)break}
   if(glue){res=new Set([...(res||[]),...glue])}
   return {set:res,matched,toks};
@@ -1456,6 +1456,9 @@ function searchSet(q){if(!INDEX)buildIndex();
 const QYR=y=>c=>c.matDate&&c.matDate.getFullYear()===y;
 function parseQ(q){
   let t=" "+q.toLowerCase().replace(/,/g,".").replace(/\s+/g," ")+" ";const conds=[];
+  // numeri scritti a parole davanti ad anni/mesi: «due anni e mezzo» → «2.5 anni»
+  const NW={un:1,uno:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,dodici:12,diciotto:18,ventiquattro:24,trentasei:36};
+  t=t.replace(/\b(un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|diciotto|ventiquattro|trentasei)\s+(anni|anno|mesi|mese)(\s+e\s+mezzo)?\b/g,(m,n,u,h)=>` ${NW[n]+(h?.5:0)} ${u} `);
   const num=v=>parseFloat(v);
   const take=(re,f)=>{t=t.replace(re,(...m)=>{const r=f(...m);if(r){conds.push(r);return " "}return m[0]})};
   take(/\bbarriera\s*(?:al|a|sotto|sotto il|max|massima|fino al?|<=?|≤)?\s*(\d{1,3}(?:\.\d+)?)\s*%?/g,(m,v)=>num(v)>0&&num(v)<=100&&[`barriera ≤ ${fmt(num(v),0)}%`,c=>(+c.barrierPct||999)<=num(v)]);
@@ -2582,7 +2585,7 @@ function fsumText(n){const R=`${ROWS.length.toLocaleString("it-IT")} ${ROWS.leng
 /* ---------- filtri: controlli, chip, profilo ---------- */
 const IDS={ym:"#f-ym",er:"#f-er",cpn:"#f-cpn",probx:"#f-probx",y:"#f-y",b:"#f-b",t:"#f-t",prob:"#f-prob",cmin:"#f-cmin",matmin:"#f-matmin",mat:"#f-mat",price:"#f-price",sp:"#f-sp",n:"#f-n",freq:"#f-freq",call:"#f-call",cat:"#f-cat",active:"#f-active",mem:"#f-mem",illiq:"#f-illiq",lev:"#f-lev",excl:"#f-excl"};
 function syncControls(){for(const[k,s]of Object.entries(IDS)){const el=$(s);if(el.type==="checkbox")el.checked=!!state.f[k];else el.value=state.f[k]??""}
-  $("#q").value=state.q;$("#q-clear").hidden=!state.q;$("#b-fav").setAttribute("aria-pressed",state.f.fav);
+  if(document.activeElement!==$("#q"))$("#q").value=state.q;$("#q-clear").hidden=!state.q;$("#b-fav").setAttribute("aria-pressed",state.f.fav);
   document.querySelectorAll("#profile button,#profile-top button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===state.profile));
   $("#nb-fav").setAttribute("aria-pressed",!!state.f.fav);$("#nb-nfav").textContent=Object.keys(FAV).length||"";
   const P=PRESETS[state.profile],mod=Object.keys(P).some(k=>state.f[k]!==P[k]);$("#prof-note").textContent=mod?"profilo modificato a mano":"imposta i filtri qui sotto; puoi modificarli dopo";
@@ -2826,7 +2829,7 @@ $("#q").addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==
 $("#sugg").addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();pickSugg(+li.dataset.i)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b&&b.closest("#results")){state.q=b.dataset.q;$("#q").value=state.q;update();return}
   if(e.target.closest('[data-act="nofilt"]')){state.f=neutral();state.f.illiq=true;state.f.lev=true;state.iss.clear();state.sec.clear();update()}});
-$("#q-clear").addEventListener("click",()=>{state.q="";update();$("#q").focus()});
+$("#q-clear").addEventListener("click",()=>{state.q="";$("#q").value="";update();$("#q").focus()});
 Object.values(IDS).forEach(s=>$(s).addEventListener("input",()=>{readControls();update()}));
 const onProfile=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const dk=durKey();applyPreset(b.dataset.p);if(dk&&dk!=="all"){const d=DUR.find(x=>x[0]===dk);state.f.matmin=d[2];state.f.mat=d[3]} /* la durata scelta resta */rescore();pickDaily();update();toast(`Profilo ${b.textContent}: filtri impostati`)};
 $("#profile").addEventListener("click",onProfile);$("#profile-top").addEventListener("click",onProfile);
