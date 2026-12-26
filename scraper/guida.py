@@ -62,7 +62,7 @@ SECTIONS = [
          "Sono strumenti molto diversi. Il conto deposito paga un interesse stabilito in anticipo e le somme sono tutelate dal Fondo "
          "interbancario di tutela dei depositi (FITD) fino a 100.000 euro per depositante e per banca. Il certificato non ha un rendimento "
          "garantito: cedole e rimborso dipendono dal sottostante, si può perdere anche tutto il capitale e, se l'emittente fallisce, non c'è "
-         "nessuna garanzia del FITD. Una cedola più alta paga questi rischi in più."),
+         "nessuna garanzia del FITD. Una cedola più alta di solito riflette questi rischi in più."),
         ("Certificati o fondi comuni?",
          "Anche qui le differenze sono di struttura. Nel fondo comune i costi sono commissioni di gestione esplicite, prelevate ogni anno dal "
          "patrimonio; nel certificato i costi sono impliciti nel prezzo, già calcolati all'emissione. Cambia anche la tassazione: i proventi dei "
@@ -183,13 +183,13 @@ SECTIONS = [
         ("Certificati o BTP: che differenza c'è?",
          "Sono strumenti molto diversi. Un BTP è un titolo di Stato con cedola e rimborso a scadenza garantiti dallo Stato italiano e tassazione "
          "agevolata al 12,5%; un certificato è un derivato emesso da una banca, con cedole e rimborso che dipendono dal sottostante, rischio "
-         "emittente e tassazione al 26%. Una cedola più alta dei certificati paga questi rischi in più."),
+         "emittente e tassazione al 26%. Una cedola più alta dei certificati di solito riflette questi rischi in più."),
         ("Sui certificati si paga l'imposta di bollo?",
          "In genere sì: l'imposta di bollo dello 0,20% annuo si applica al controvalore dei prodotti finanziari nel deposito titoli, "
          "certificati compresi. Verificare con il proprio intermediario."),
         ("Quando vengono tassate le cedole dei certificati?",
-         "Dipende dall'intermediario e dal regime: nel regime amministrato la banca applica il 26% sulle cedole (o le compensa con le "
-         "minusvalenze disponibili); nel regime dichiarativo si indicano nella dichiarazione dei redditi. Verificare il proprio caso."),
+         "Di norma al pagamento: nel regime amministrato la banca applica subito il 26% su cedole e premi, compensandoli con le "
+         "minusvalenze disponibili; nel regime dichiarativo vanno indicati nella dichiarazione dei redditi. Verificare il proprio caso."),
     ]),
     ("Usare Radar Certificati", [
         ("Cos'è Radar Certificati?",
@@ -197,8 +197,8 @@ SECTIONS = [
          "borse: cedola annua, barriera, distanza del peggiore dalla barriera, scadenza, prezzi, settore, rendimento e probabilità stimata "
          "di tenuta. Si cerca per ISIN, sottostante, emittente o tipologia, senza registrazione."),
         ("Come si confrontano i certificati?",
-         "Non esiste un certificato migliore in assoluto: dipende da quanto rischio si accetta. Nel radar si sceglie un insieme di filtri preimpostati (prudente, "
-         "bilanciato, aggressivo) e i certificati vengono ordinati per un punteggio che bilancia cedola, distanza dalla barriera, "
+         "Non esiste un certificato migliore in assoluto: dipende da quanto rischio si accetta. Nel radar si sceglie un insieme di filtri preimpostati (Barriera lontana, "
+         "Equilibrio, Cedola alta) e i certificati vengono ordinati per un punteggio che bilancia cedola, distanza dalla barriera, "
          "probabilità di tenuta e scadenza. Le liste <a href=\"/certificati/cedole-piu-alte\">cedole più alte</a> e "
          "<a href=\"/certificati/difensivi\">barriera lontana</a> sono ordinamenti automatici per criterio, non raccomandazioni."),
         ("Come si calcola la probabilità di tenuta della barriera?",

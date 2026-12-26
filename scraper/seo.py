@@ -404,7 +404,7 @@ LEGAL = [
         "Raccolte, classifiche (per esempio «cedole più alte» o «barriera lontana»), punteggi, certificati in evidenza e portafogli d'esempio sono il "
         "risultato di ordinamenti e filtri automatici su criteri numerici dichiarati (cedola, distanza dalla barriera, scadenza, probabilità "
         "stimata e simili). Non esprimono un giudizio sul singolo strumento né sul suo emittente e non sono un consiglio a comprarlo.",
-        "I profili «prudente», «bilanciato» e «aggressivo» sono soltanto filtri preimpostati che chiunque può modificare: non sono una "
+        "I criteri «Barriera lontana», «Equilibrio» e «Cedola alta» sono soltanto filtri preimpostati che chiunque può modificare: non sono una "
         "profilazione dell'utente né una valutazione di adeguatezza. Espressioni come «migliori» o «più alte» indicano solo la posizione in un "
         "ordinamento per un dato criterio."]),
     ("Rischi dei certificati", [
@@ -453,7 +453,7 @@ LEGAL = [
         "essere sospesa in qualsiasi momento."]),
     ("Privacy e cookie", [
         "Il sito non usa cookie, non ha pubblicità né strumenti di profilazione, e non chiede registrazione. Per sapere quante pagine vengono "
-        "viste usa un proprio contatore anonimo, senza cookie: per sapere quanti visitatori ci sono in un giorno usa un'impronta cifrata (non reversibile) di indirizzo e browser, che non viene mai salvata in chiaro e si cancella il giorno dopo. "
+        "viste usa un proprio contatore anonimo, senza cookie: per sapere quanti visitatori ci sono in un giorno usa un'impronta calcolata (hash) (non reversibile) di indirizzo e browser, che non viene mai salvata in chiaro e si cancella il giorno dopo. "
         "Il contatore tiene anche un elenco delle ultime 300 visite (ora, pagina, sito di provenienza, paese o città, tipo di dispositivo), senza indirizzo IP. Preferiti, profilo, "
         "tema e impostazioni restano solo nel browser di chi lo usa (memoria locale) e non vengono inviati a nessuno. Il sito è ospitato da "
         "Cloudflare, che tratta i dati tecnici delle connessioni (per esempio l'indirizzo IP) per erogarlo.",
@@ -661,7 +661,7 @@ def main():
                   [c for c in certs if c.get("couponPa") and (c.get("distBarrier") or -1) >= 40],
                   intro="Certificati a cedola con il sottostante peggiore ad almeno il 40% sopra la barriera capitale: un margine ampio prima della barriera, che però non elimina il rischio di perdere il capitale né il rischio emittente."))
     sp.append(hub("cedola-mensile", "Certificati con cedola mensile", "con cedola mensile", [c for c in certs if c.get("freq") == "1m"], crumb="mensile"))
-    sp.append(hub("cedola-mensile-alta", "Certificati con cedola mensile oltre il 10% annuo", "con cedola mensile oltre il 10% annuo (peggiore ad almeno il 20% dalla barriera)",
+    sp.append(hub("cedola-mensile-alta", "Certificati con cedola mensile dal 10% annuo in su", "con cedola mensile dal 10% annuo in su (peggiore ad almeno il 20% dalla barriera)",
                   [c for c in certs if c.get("freq") == "1m" and (c.get("couponPa") or 0) >= 10 and (c.get("distBarrier") or -1) >= 20],
                   intro="Certificati con cedola mensile pari ad almeno il 10% annuo e il sottostante peggiore ad almeno il 20% sopra la barriera, ordinati per cedola. "
                         "Cedole più alte significano rischi più alti: sottostanti più volatili, barriere più vicine nel tempo, rischio emittente."))
@@ -828,7 +828,7 @@ def main():
              ("Guida e glossario", "Le regole dei certificati spiegate in parole semplici, con le domande più cercate.")]
     gbody = ('<p class="crumbs"><a href="/">Radar Certificati</a> › Tutto gratis</p><h1>Tutto gratis, senza registrazione</h1>'
              '<p class="lead">Radar Certificati è gratuito: niente account, niente abbonamenti, niente funzioni a pagamento, niente cookie di profilazione. '
-             'Tutte le funzioni sono aperte a tutti, senza account.</p>'
+             'Nessuna funzione è riservata.</p>'
              + "".join(f"<h2>{esc(t)}</h2><p>{esc(d)}</p>" for t, d in feats)
              + '<div class="btns"><a class="btn primary" href="/">Apri il radar</a><a class="btn" href="/guida-certificati">Guida ai certificati</a></div>'
              '<p class="note">Il sito è un servizio informativo indipendente, non collegato agli emittenti e non offre consulenza: le informazioni non sono raccomandazioni. '

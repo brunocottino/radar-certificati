@@ -158,7 +158,7 @@ ${sc.map(([ch, lv, rb, bar]) => `<tr><td>${ch > 0 ? "+" : ""}${num(ch, 1)}%${bar
   // domande in chiaro sotto la scheda: sono quelle che si scrivono cercando un ISIN
   const qa = [];
   if (c.couponPa) qa.push([`Quanto rende il certificato ${isin}?`, `Prevede una cedola${c.triggerPct ? " condizionata" : ""} del ${pct(c.couponPa)} annuo${freq ? ` con pagamento ${freq}` : ""}${c.memory ? " ed effetto memoria" : ""}. ${c.triggerPct ? "La cedola è pagata solo se alla data di osservazione i sottostanti sono sopra il livello trigger: non è garantita." : "Il rendimento effettivo dipende dal prezzo di acquisto e dal rimborso a scadenza."}`]);
-  if (c.barrierPct) qa.push([`Dov'è la barriera del certificato ${isin}?`, `La ${barLbl.toLowerCase()} è al ${pct(c.barrierPct, 1)} del valore iniziale${D != null ? (!below ? `; oggi il sottostante peggiore è sopra la barriera del ${pct(c.distBarrier, 1)}` : `; oggi il sottostante peggiore è sotto la barriera del ${pct(Dsotto, 1)}`) : ""}. ${prot ? "Il capitale è protetto a scadenza nella misura indicata nel KID; la barriera riguarda cedole o premio." : hiB ? "La barriera è sopra il livello iniziale: il suo funzionamento è descritto nel KID e nelle condizioni definitive." : "Se a scadenza il peggiore è sotto la barriera, il rimborso segue la sua perdita."}`]);
+  if (c.barrierPct) qa.push([`Dov'è la barriera del certificato ${isin}?`, `La ${barLbl.toLowerCase()} è al ${pct(c.barrierPct, 1)} del valore iniziale${D != null ? (!below ? `; oggi il sottostante peggiore è sopra la barriera del ${pct(c.distBarrier, 1)}` : `; oggi il sottostante peggiore è sotto la barriera del ${pct(Dsotto, 1)}`) : ""}. ${prot ? "Il capitale è protetto a scadenza nella misura indicata nel KID, salvo insolvenza dell'emittente; la barriera riguarda cedole o premio." : hiB ? "La barriera è sopra il livello iniziale: il suo funzionamento è descritto nel KID e nelle condizioni definitive." : "Se a scadenza il peggiore è sotto la barriera, il rimborso segue la sua perdita."}`]);
   if (c.maturity) qa.push([`Quando scade il certificato ${isin}?`, `${c.maturity >= "2090" ? "Non ha una scadenza (open end)" : `Scade il ${day(c.maturity)}`}${c.callable || c.autocallPct ? `, ma può essere rimborsato in anticipo${c.nextCallDate ? ` (prossima data ${day(c.nextCallDate)})` : ""}` : ""}.`]);
   if (c.issuer) qa.push([`Chi emette il certificato ${isin}?`, `È emesso da ${c.issuer}${c.market ? ` ed è quotato su ${c.market}` : ""}. Chi lo compra è esposto anche al rischio che l'emittente non sia in grado di pagare.`]);
   const desc = [`${type} di ${c.issuer || "emittente n.d."} su ${undTxt}`, c.couponPa && `cedola ${pct(c.couponPa)} annua`,
@@ -404,8 +404,8 @@ export class Visite extends DurableObject {
   add(day, items, h, rec, first) {
     if (Math.random() < 0.02) {
       this.sql.exec("DELETE FROM uv WHERE day < ?", day);  // pulizia delle impronte dei giorni passati
-      this.sql.exec("DELETE FROM recent WHERE id < (SELECT MAX(id) - 300 FROM recent)");
     }
+    this.sql.exec("DELETE FROM recent WHERE id < (SELECT MAX(id) - 300 FROM recent)");
     for (const [k, v] of items) this.inc(day, k, v);
     // visitatore nuovo del giorno: l'impronta non c'era ancora → paese, dispositivo e fonte si contano una volta per persona
     if (h && this.sql.exec("INSERT OR IGNORE INTO uv VALUES(?,?)", day, h).rowsWritten) {
