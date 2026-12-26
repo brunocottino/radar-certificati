@@ -277,6 +277,34 @@ def update_history(c, day):
     return h
 
 
+def list_columns(certs, cols=LIST_COLS):
+    """list.json per colonne: c[col] = valori nell'ordine dei certificati. Testi ripetuti (emittente, tipo, date…)
+    e liste (sottostanti, settori) usano il dizionario d[col]: c[col][i] è l'indice in d[col] (per le liste, una lista di indici).
+    null resta null. Il sito (load() in docs/index.html) ricostruisce gli oggetti; legge ancora il vecchio formato a righe."""
+    c, d = {}, {}
+    for k in cols:
+        vals = [x.get(k) for x in certs]
+        if any(isinstance(v, list) for v in vals):
+            idx, d[k] = {}, []
+            def pos(x, idx=idx, dk=d[k]):
+                key = json.dumps(x, ensure_ascii=False)
+                if key not in idx:
+                    idx[key] = len(dk)
+                    dk.append(x)
+                return idx[key]
+            c[k] = [[pos(x) for x in v] if isinstance(v, list) else None for v in vals]
+        elif all(v is None or isinstance(v, str) for v in vals) and len(set(vals)) * 3 < len(vals):
+            idx, d[k] = {}, []
+            for v in vals:
+                if v is not None and v not in idx:
+                    idx[v] = len(d[k])
+                    d[k].append(v)
+            c[k] = [None if v is None else idx[v] for v in vals]
+        else:
+            c[k] = vals
+    return c, d
+
+
 def dump(p, obj):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
@@ -518,10 +546,10 @@ def main():
     add_similar(groups)
     for g, items in groups.items():
         dump(OUT / "isin" / f"{g}.json", {"version": 2, "updatedAt": updated, "disclaimer": DISCLAIMER, "certificates": items})
-    # file leggero per la lista del sito: colonne + righe (niente chiavi ripetute)
-    dump(LIST, {"version": 1, "updatedAt": updated, "riskAt": meta.get("riskAt"), "count": len(certs),
-                "sources": meta.get("sources", []), "cols": LIST_COLS,
-                "rows": [[c.get(k) for k in LIST_COLS] for c in certs]})
+    # file leggero per la lista del sito: per colonne, con dizionari per i testi ripetuti (vedi list_columns)
+    c, d = list_columns(certs)
+    dump(LIST, {"version": 2, "updatedAt": updated, "riskAt": meta.get("riskAt"), "count": len(certs),
+                "sources": meta.get("sources", []), "cols": LIST_COLS, "c": c, "d": d})
 
     st = load(STATE, {})
     vols = st.get("underlyings", {})

@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<script>/* la lista parte subito, mentre il resto della pagina si carica (la legge load()) */try{window.__LJ=fetch("data/list.json",{cache:"no-cache"});window.__LJ.catch(()=>{})}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Cerca e confronta oltre 14.000 certificati quotati in Italia: Cash Collect, Phoenix, Express. Cedole, barriere e scadenze, aggiornati due volte al giorno. Gratis.">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
@@ -907,9 +908,7 @@ button.primary{border-radius:999px;font-weight:600}
   .brand .row{flex-wrap:nowrap}
   #status{flex:1 1 0;min-width:0}
 }
-@media (max-width:420px){.brand .row{flex-wrap:wrap;row-gap:4px!important}#status{order:3;flex:1 0 100%}.brand .hbtns{margin-left:auto}}
-@media (prefers-reduced-motion:reduce){.top{transition:none}}
-.band{grid-template-columns:minmax(0,1fr)}.band>*{min-width:0}
+@media(max-width:819px){#dur{min-height:47px}} /* spazio dei pulsanti durata riservato: niente salto quando arrivano */
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cos'è un certificato d'investimento?", "acceptedAnswer": {"@type": "Answer", "text": "È uno strumento finanziario emesso da una banca, quotato in borsa, che replica in modo particolare l'andamento di uno o più sottostanti (azioni, indici, materie prime). Molti pagano cedole periodiche e proteggono il capitale finché il sottostante resta sopra una barriera."}}, {"@type": "Question", "name": "Cosa vuol dire barriera e distanza dalla barriera?", "acceptedAnswer": {"@type": "Answer", "text": "La barriera è il livello, in percentuale del valore iniziale, sotto il quale la protezione del capitale si perde. La distanza dice quanto può ancora scendere il sottostante peggiore prima di toccarla: più è alta, più margine c'è."}}, {"@type": "Question", "name": "Cosa sono Cash Collect e Phoenix?", "acceptedAnswer": {"@type": "Answer", "text": "Sono certificati che pagano una cedola periodica se il sottostante è sopra una soglia; con l'effetto memoria le cedole non pagate vengono recuperate in seguito. I Phoenix possono anche essere rimborsati in anticipo (autocall)."}}, {"@type": "Question", "name": "Come trovo certificati a 1, 2 o 3 anni?", "acceptedAnswer": {"@type": "Answer", "text": "Nel radar c'è la scelta Durata: ≤ 1 anno, 1–2 anni, 2–3 anni, oltre 3 anni. Si può anche scrivere nella ricerca, per esempio «cedola 8% 2 anni barriera 60»."}}, {"@type": "Question", "name": "Quanto costa usare Radar Certificati?", "acceptedAnswer": {"@type": "Answer", "text": "È gratuito, senza registrazione e senza cookie. I dati sono aggiornati ogni giorno di borsa alle 09:35 e alle 16:15 da fonti pubbliche."}}, {"@type": "Question", "name": "Si può perdere il capitale con i certificati?", "acceptedAnswer": {"@type": "Answer", "text": "Sì. Se a scadenza il sottostante è sotto la barriera il rimborso segue la sua perdita, fino a perdere tutto; c'è inoltre il rischio che l'emittente non paghi. Le informazioni del sito non sono una raccomandazione: fanno fede KID e prospetto."}}]}</script>
 <link rel="alternate" type="application/rss+xml" title="Nuove emissioni di certificati" href="/feed.xml">
@@ -965,6 +964,7 @@ Per usare la ricerca serve JavaScript; senza, si possono sfogliare <a href="/cer
 
 <main class="wrap">
   <div id="mobbar" class="only-narrow"></div>
+  <script>/* telefono: profilo e obiettivi subito al loro posto (come placeBars), niente salto della pagina */try{if(innerWidth<820)document.getElementById("mobbar").append(document.getElementById("profile-top"),document.getElementById("objs"))}catch(e){}</script>
   <section class="howto" id="howto" hidden aria-label="Come si usa"><script>try{if(!JSON.parse(localStorage.getItem("rc-howto")))document.currentScript.parentNode.hidden=false}catch(e){document.currentScript.parentNode.hidden=false}</script>
     <p class="howto-l"><b>Come si usa:</b> scegli profilo e durata, scrivi come parli («enel cedola 8% 2 anni») e tocca un certificato.<span class="only-wide"> Il punteggio ordina con i filtri impostati, non è un consiglio.</span></p>
     <button class="howto-x" id="howto-x" aria-label="Chiudi la guida">✕</button>
@@ -1214,6 +1214,8 @@ function fromHash(){const h=location.hash.slice(1);if(!h)return false;const p=ne
 /* ---------- dati ---------- */
 let CERTS=[],META={},INDEX=null,BYISIN=new Map();
 const DETAIL=new Map();
+/* settore di un sottostante del certificato, calcolato solo quando serve (prima una Map per ognuno dei 14.000 certificati) */
+class SecOf{constructor(c){this.c=c}get(u){const a=this.c.underlyings,i=Array.isArray(a)?a.lastIndexOf(u):-1;return i<0?null:(this.c.sectors||[])[i]||null}}
 function enrich(c){
   const r=c;
   const ask=+c.ask||null,bid=+c.bid||null;
@@ -1231,7 +1233,7 @@ function enrich(c){
   r.years=r.matDate?Math.max((r.matDate-today)/(365.25*864e5),.05):null;
   r.couponPa=c.couponPa==null||c.couponPa===""?null:+c.couponPa;
   /* settori: uno per sottostante (stesso ordine di underlyings) e del certificato ("Misto" se diversi) */
-  r.secOf=new Map((Array.isArray(c.underlyings)?c.underlyings:[]).map((u,i)=>[u,(c.sectors||[])[i]||null]));
+  r.secOf=new SecOf(c);
   r.secU=[...new Set((c.sectors||[]).filter(Boolean))];r.sector=c.sector||null;
   r.unds=Array.isArray(c.underlyings)?c.underlyings.filter(u=>u&&!/^ISIN\b|^[A-Z]{2}[A-Z0-9]{9}\d$/.test(u)):String(c.underlyings||"").split("|").map(s=>s.trim()).filter(Boolean);
   r.undCanon=Array.isArray(c.undCanon)?c.undCanon.filter(Boolean):[];
@@ -1364,12 +1366,15 @@ const SECW={"Banche":["banche","banca","bancari","bancario","bank","banks","fina
   "Salute":["salute","farmaceutici","pharma","farmaceutica","biotech","sanita"],"Materie prime":["materie","prime","minerari","metalli","mining"],
   "Immobiliare":["immobiliare","real","estate"],"Crypto":["crypto","bitcoin","criptovalute"],"Indici":["indici","indice","index"],
   "Tassi e credito":["tassi","credito","euribor","btp"],"Valute":["valute","cambi","forex"]};
-function buildIndex(){
-  const vocab=new Map();       // parola -> Set(indici certificati)
-  const sugg=new Map();        // norm(frase) -> {label,kind,n}
+/* indice costruito a pezzi nei momenti liberi (buildIndex(true)); buildIndex() lo completa subito quando serve
+   (ricerca scritta prima della fine). Se CERTS cresce (leva aggiunta in coda) riprende da dove era arrivato. */
+let IB=null;
+function buildIndex(idle){
+  if(!IB||IB.c0!==CERTS[0]||IB.i>CERTS.length||(IB.i&&CERTS[IB.i-1]!==IB.last))IB={vocab:new Map(),sugg:new Map(),i:0,c0:CERTS[0],done:-1,sched:false};
+  const B=IB,{vocab,sugg}=B;
   const add=(w,i)=>{if(w.length<2&&!/\d/.test(w))return;let s=vocab.get(w);if(!s)vocab.set(w,s=new Set());s.add(i)};
   const addS=(label,kind)=>{const k=kind+"|"+norm(label);if(!norm(label))return;const e=sugg.get(k);if(e)e.n++;else sugg.set(k,{label,kind,key:norm(label),n:1})};
-  CERTS.forEach((c,i)=>{
+  const step=(c,i)=>{
     c.undW=c.unds.map(u=>norm(u).split(" ").filter(Boolean));
     c.undW.forEach(ws=>ws.forEach(w=>add(w,i)));
     /* stesso sottostante scritto in modi diversi (S&P500, S AND P 500, Nikkei225): nome canonico e forma compatta, per trovarli tutti */
@@ -1383,10 +1388,16 @@ function buildIndex(){
     if(c.n>1)["worst","worstof"].forEach(w=>add(w,i));else if(c.n===1)["single","singolo","monosottostante"].forEach(w=>add(w,i));
     c.secU.forEach(s=>(SECW[s]||[]).forEach(w=>add(w,i)));if(c.sector==="Misto")add("misto",i);
     add(c.isin.toLowerCase(),i);
-  });
-  ["mensile","trimestrale","semestrale","annuale","memoria","autocall","softcallable"].forEach(w=>{if(vocab.has(w))sugg.set("Caratteristica|"+w,{label:w,kind:"Caratteristica",key:w,n:vocab.get(w).size})});
-  INDEX={vocab,words:[...vocab.keys()],sugg:[...sugg.values()],cache:new Map()};
+  };
+  const run=d=>{if(B!==IB)return;B.sched=false;if(B.done===CERTS.length&&INDEX)return;
+    while(B.i<CERTS.length){step(CERTS[B.i],B.i);B.last=CERTS[B.i];B.i++;if(d&&!(B.i&127)&&d.timeRemaining()<=2)break}
+    if(B.i<CERTS.length){if(!B.sched){B.sched=true;idleRun(run)}return}
+    ["mensile","trimestrale","semestrale","annuale","memoria","autocall","softcallable"].forEach(w=>{if(vocab.has(w))sugg.set("Caratteristica|"+w,{label:w,kind:"Caratteristica",key:w,n:vocab.get(w).size})});
+    B.done=CERTS.length;INDEX={vocab,words:[...vocab.keys()],sugg:[...sugg.values()],cache:new Map()}};
+  if(idle){if(!B.sched&&!(B.done===CERTS.length&&INDEX)){B.sched=true;idleRun(run)}}else run(null);
 }
+/* requestIdleCallback (Safari non lo ha: pezzi da ~8 ms con setTimeout) */
+function idleRun(f){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:500});else setTimeout(()=>{const t=performance.now()+8;f({timeRemaining:()=>Math.max(0,t-performance.now())})},16)}
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,j)=>j);
   for(let i=1;i<=a.length;i++){const q=[i];let mn=i;for(let j=1;j<=b.length;j++){q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q[j]<mn)mn=q[j]}if(mn>max)return max+1;p=q}return p[b.length]}
 // parole del vocabolario che corrispondono a un termine: prefisso esatto o con 1-2 errori di battitura
@@ -2902,10 +2913,18 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{update
 fromHash();setTopH();syncControls();
 if(innerWidth<820)$("#q").placeholder="Cerca ISIN, sottostante, emittente";
 let LOADN=0,LOADN_DONE=0;
+/* list.json: nuovo formato per colonne (c: valori, d: dizionari dei testi ripetuti) o vecchio a righe */
+function listRows(j){
+  if(j.rows)return j.rows.map(row=>{const o={};j.cols.forEach((k,i)=>{if(row[i]!=null)o[k]=row[i]});return o});
+  const C=j.c,D=j.d||{},n=(C[j.cols[0]]||[]).length,out=new Array(n);for(let i=0;i<n;i++)out[i]={};
+  for(const k of j.cols){const a=C[k],dk=D[k];if(!a)continue;
+    if(dk)for(let i=0;i<n;i++){const v=a[i];if(v!=null)out[i][k]=Array.isArray(v)?v.map(x=>dk[x]):dk[v]}
+    else for(let i=0;i<n;i++){const v=a[i];if(v!=null)out[i][k]=v}}
+  return out}
 async function load(){
   let j;$("#results").setAttribute("aria-busy","true");const di=new URLSearchParams(location.hash.slice(1)).get("isin"); // letto subito: render() riscrive l'indirizzo
-  try{const r=await fetch("data/list.json",{cache:"no-cache"});if(!r.ok)throw 0;j=await r.json();
-    CERTS=j.rows.map(row=>{const o={};j.cols.forEach((k,i)=>{if(row[i]!=null)o[k]=row[i]});return o})}
+  try{const r=await(window.__LJ||fetch("data/list.json",{cache:"no-cache"}));window.__LJ=null;if(!r.ok)throw 0;j=await r.json();
+    CERTS=listRows(j)}
   catch(e){ // ripiego: archivio completo
     try{const r=await fetch("data/certs.json?t="+Date.now(),{cache:"no-store"});j=await r.json();CERTS=j.certs||[]}
     catch(e2){const off=OFFLINE(),n=++LOADN;
@@ -2913,9 +2932,12 @@ async function load(){
       $("#results").setAttribute("aria-busy","false");$("#status").textContent=off?"Offline":"Dati non disponibili";
       for(const x of ["#plate","#daily"]){$(x).classList.remove("pre");$(x).hidden=true}
       if(!off&&n<4)setTimeout(()=>{if(!CERTS.length)load()},n*4000);return}}
+  await new Promise(r=>setTimeout(r)); // pausa: il telefono resta reattivo tra lettura dei dati e primo disegno
   $("#results").setAttribute("aria-busy","false");
-  META=j;CERTS.forEach(enrich);peerStats();BYISIN=new Map(CERTS.map(c=>[c.isin,c]));
-  rescore();if(state.q)buildIndex();renderStatus();pickDaily();renderAlerts();render();ensureLeva();if(!INDEX)(window.requestIdleCallback||setTimeout)(()=>{if(!INDEX)buildIndex()});
+  META=j;CERTS.forEach(enrich);peerStats();BYISIN=new Map(CERTS.map(c=>[c.isin,c]));INDEX=null;
+  rescore();if(state.q)buildIndex();pickDaily();renderAlerts();render();ensureLeva();
+  (window.requestIdleCallback||setTimeout)(()=>{renderStatus();syncControls()},{timeout:800}); // stato ed elenco emittenti dopo il primo disegno
+  if(!INDEX)buildIndex(true); // indice di ricerca a pezzi nei momenti liberi
   if(!$("#pf").hidden)renderPf(); // portafoglio aperto mentre i dati arrivavano: si ridisegna con i certificati
   // arrivo dalla scheda statica /certificato/<ISIN>: apre subito il dettaglio
   if(di&&!LOADN_DONE++){if(!BYISIN.has(di))await ensureLeva();openDetail(di)}
