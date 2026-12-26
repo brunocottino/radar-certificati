@@ -182,6 +182,7 @@ tr.sp td{height:auto;border:none;padding:0}
 .hi{color:var(--accent);font-weight:600}
 .stale{color:var(--stale)!important;background:var(--stale-bg)}
 .star{border:none;background:none;padding:0 4px;font-size:1.05rem;color:var(--muted);line-height:1}
+.card .star{min-width:44px;min-height:44px;display:inline-grid;place-items:center;font-size:1.35rem;margin:-12px -8px}
 .star[aria-pressed="true"]{color:var(--brass)}
 .sel{width:auto;margin:0}
 /* schede */
@@ -902,7 +903,13 @@ button.primary{border-radius:999px;font-weight:600}
   .band{padding-top:10px;padding-bottom:12px;gap:8px}
   .band .brandmark{font-size:1.12rem}
   .band .search input{min-height:48px;font-size:1rem}
+  .top{transition:top .25s ease}
+  .brand .row{flex-wrap:nowrap}
+  #status{flex:1 1 0;min-width:0}
 }
+@media (max-width:420px){.brand .row{flex-wrap:wrap;row-gap:4px!important}#status{order:3;flex:1 0 100%}.brand .hbtns{margin-left:auto}}
+@media (prefers-reduced-motion:reduce){.top{transition:none}}
+.band{grid-template-columns:minmax(0,1fr)}.band>*{min-width:0}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cos'è un certificato d'investimento?", "acceptedAnswer": {"@type": "Answer", "text": "È uno strumento finanziario emesso da una banca, quotato in borsa, che replica in modo particolare l'andamento di uno o più sottostanti (azioni, indici, materie prime). Molti pagano cedole periodiche e proteggono il capitale finché il sottostante resta sopra una barriera."}}, {"@type": "Question", "name": "Cosa vuol dire barriera e distanza dalla barriera?", "acceptedAnswer": {"@type": "Answer", "text": "La barriera è il livello, in percentuale del valore iniziale, sotto il quale la protezione del capitale si perde. La distanza dice quanto può ancora scendere il sottostante peggiore prima di toccarla: più è alta, più margine c'è."}}, {"@type": "Question", "name": "Cosa sono Cash Collect e Phoenix?", "acceptedAnswer": {"@type": "Answer", "text": "Sono certificati che pagano una cedola periodica se il sottostante è sopra una soglia; con l'effetto memoria le cedole non pagate vengono recuperate in seguito. I Phoenix possono anche essere rimborsati in anticipo (autocall)."}}, {"@type": "Question", "name": "Come trovo certificati a 1, 2 o 3 anni?", "acceptedAnswer": {"@type": "Answer", "text": "Nel radar c'è la scelta Durata: ≤ 1 anno, 1–2 anni, 2–3 anni, oltre 3 anni. Si può anche scrivere nella ricerca, per esempio «cedola 8% 2 anni barriera 60»."}}, {"@type": "Question", "name": "Quanto costa usare Radar Certificati?", "acceptedAnswer": {"@type": "Answer", "text": "È gratuito, senza registrazione e senza cookie. I dati sono aggiornati ogni giorno di borsa alle 09:35 e alle 16:15 da fonti pubbliche."}}, {"@type": "Question", "name": "Si può perdere il capitale con i certificati?", "acceptedAnswer": {"@type": "Answer", "text": "Sì. Se a scadenza il sottostante è sotto la barriera il rimborso segue la sua perdita, fino a perdere tutto; c'è inoltre il rischio che l'emittente non paghi. Le informazioni del sito non sono una raccomandazione: fanno fede KID e prospetto."}}]}</script>
 <link rel="alternate" type="application/rss+xml" title="Nuove emissioni di certificati" href="/feed.xml">
@@ -1473,7 +1480,7 @@ function compute(){
   for(let i=0;i<CERTS.length;i++){const c=CERTS[i];
     if(S&&!S.set.has(i))continue;
     if(QP.conds.length&&!QP.conds.every(x=>x[1](c)))continue;
-    if(f.fav&&!FAV[c.isin])continue;
+    if(f.fav){if(!FAV[c.isin])continue;const bd=durBand(c.years);if(bd)dn[bd]++;dn.all++;out.push(c);continue} // preferiti: sempre visibili, i filtri non li nascondono
     if(f.nuovi&&!c.isNew)continue;
     if(!f.illiq&&!c.liq)continue;
     if(f.cat){if(c.cat!==f.cat)continue}else if(!f.lev&&c.lev)continue;
@@ -1666,7 +1673,7 @@ function drawMap(pts,fr,bg=[]){
   const xmax=Math.min(100,Math.max(50,Math.ceil(q(D,.99)/10)*10)),ymax=Math.min(50,Math.max(15,Math.ceil(q(Yv,.98)/5)*5));
   const xmin=Math.max(-20,Math.min(0,Math.floor(q(D,.03)/10)*10)),ymin=Math.max(-10,Math.min(0,Math.floor(q(Yv,.03)/5)*5));
   const X=v=>m.l+(clamp(v,xmin,xmax)-xmin)/(xmax-xmin)*(W-m.l-m.r),Y=v=>H-m.b-(clamp(v,ymin,ymax)-ymin)/(ymax-ymin)*(H-m.t-m.b);
-  const g=[];for(let v=Math.ceil(xmin/10)*10;v<=xmax;v+=10)g.push(`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)" stroke-width="1"/><text class="ax" x="${X(v)}" y="${H-m.b+15}" text-anchor="middle">${v}%</text>`);
+  const g=[];const xs=innerWidth<820?20:10;for(let v=Math.ceil(xmin/xs)*xs;v<=xmax;v+=xs)g.push(`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)" stroke-width="1"/><text class="ax" x="${X(v)}" y="${H-m.b+15}" text-anchor="middle">${v}%</text>`);
   for(let v=Math.ceil(ymin/5)*5;v<=ymax;v+=5)g.push(`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`);
   if(xmin<0)g.push(`<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--bad)" stroke-width="1" stroke-dasharray="3 3"/>`);
   const f=state.f;let zone="";
@@ -1728,8 +1735,10 @@ ${n?`<button id="pff-reset" style="align-self:end">Azzera filtri</button>`:""}
 let PF=Object.assign({},PFD,ls.get("rc-pf",{}));
 const GENERIC=new Set(["banco","banca","bank","deutsche","the","credit","societe","royal","general","first","united","international","american"]);
 function undKey(u){const w=norm(u).split(" ").filter(x=>x.length>1&&!/^(spa|ag|se|sa|nv|plc|inc|corp|co|group|holding|holdings|ltd)$/.test(x));return GENERIC.has(w[0])?w.slice(0,2).join(" "):w[0]||norm(u)}
+/* portafoglio automatico: usa i filtri ma non la ricerca scritta (con «enel» resterebbe un solo certificato) */
+let PFR=null;function pfRows(){if(!state.q)return ROWS;if(PFR&&PFR[0]===ROWS)return PFR[1];const q=state.q;let r;state.q="";try{compute();r=ROWS}finally{state.q=q;compute()}PFR=[ROWS,r];return r}
 function buildPf(o){
-  const base=o.src==="fav"?Object.keys(FAV).map(i=>BYISIN.get(i)).filter(Boolean):o.src==="all"?CERTS.filter(c=>!c.lev):ROWS;
+  const base=o.src==="fav"?Object.keys(FAV).map(i=>BYISIN.get(i)).filter(Boolean):o.src==="all"?CERTS.filter(c=>!c.lev):pfRows();
   const src=base.filter(c=>c.liq&&!c.priceBad&&c.couponPa!=null&&c.ytm!=null&&!c.ytmHigh&&!c.belowBarrier&&c.pricePct&&!(c.call?.lvl==="alto"&&c.call.poor)&&pfOk(c));
   const key=o.key==="cd"?(c=>c.cdScore??-99):o.key==="ytm"?(c=>c.ytm):o.key==="prob"?(c=>c.prob??-1):(c=>c.score);
   src.sort((a,b)=>key(b)-key(a));
@@ -1771,8 +1780,8 @@ ${mine?myEditor(L):`<div class="pfin">
 <label>Capitale (€)<input id="pf-cap" type="number" step="1000" min="1000" inputmode="numeric" value="${PF.cap}"></label>
 <label>Certificati<select id="pf-n">${[3,4,5,6,8,10,12].map(n=>opt(n,n,PF.n)).join("")}</select></label>
 <label>Max per emittente<select id="pf-iss">${[1,2,3,99].map(n=>opt(n,n===99?"senza limite":n,PF.iss)).join("")}</select></label>
-<label>Ordina per<select id="pf-key">${opt("score","Punteggio",PF.key)}${opt("cd","Cedola e distanza",PF.key)}${opt("ytm","Rend. lordo stimato",PF.key)}${opt("prob","Probabilità di tenuta",PF.key)}</select></label>
-<label>Da<select id="pf-src">${opt("rows",`Risultati filtrati (${ROWS.length.toLocaleString("it-IT")})`,PF.src)}${opt("all","Tutto il radar",PF.src)}${opt("fav",`Preferiti (${Object.keys(FAV).length})`,PF.src)}</select></label>
+<label>Ordina per<select id="pf-key">${opt("score","Punteggio",PF.key)}${opt("cd","Cedola e distanza",PF.key)}${opt("ytm","Rendimento annuo",PF.key)}${opt("prob","Probabilità di tenuta",PF.key)}</select></label>
+<label>Da<select id="pf-src">${opt("rows",`${state.q&&!mine?"Filtri, senza ricerca":"Risultati filtrati"} (${(state.q&&!mine?pfRows():ROWS).length.toLocaleString("it-IT")})`,PF.src)}${opt("all","Tutto il radar",PF.src)}${opt("fav",`Preferiti (${Object.keys(FAV).length})`,PF.src)}</select></label>
 <label class="check" style="align-self:end"><input type="checkbox" id="pf-uniq" ${PF.uniq?"checked":""}> Un sottostante una volta sola</label>
 </div>`}
 ${L.some(x=>x.c.call)?`<div class="verdict v-ca"><div class="cap">Richiami in arrivo</div>${L.filter(x=>x.c.call).sort((a,b)=>a.c.callDate-b.c.callDate).map(x=>`<p><button class="isin" data-open="${esc(x.c.isin)}">${esc(x.c.isin)}</button> ${esc(x.c.unds.join(", "))}: ${callTxt(x.c)}</p>`).join("")}<p class="note">Se rimborsano, il capitale torna disponibile prima della scadenza.</p></div>`:""}
@@ -2349,7 +2358,7 @@ ${calendar1(c,full)}
 <details open><summary>Tutti i dati dell'emittente</summary><div class="kv" style="margin-top:10px">${KV.map(([l,k])=>`<div><span>${l}</span><span>${kvVal(k,full[k])}</span></div>`).join("")}</div></details>
 <p class="note">Probabilità e scenari sono stime statistiche (volatilità storica, nessun salto di mercato, nessun rischio emittente): non sono previsioni né consulenza. Verificare sempre KID e term sheet.</p>`;
   return `<div class="dview"><div class="ponly"><b>Radar Certificati</b> · scheda al ${new Date().toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})} · prezzi del ${c.priceAt?dtime(c.priceAt):"n.d."} · radarcertificati.com/certificato/${esc(c.isin)}</div><div class="dtop"><div class="dhead"><div style="min-width:0"><div class="c-iss"><b>${esc(c.issuer||"")}</b>${c.type?" · "+esc(c.type):""}</div>
-<div class="row" style="gap:6px;font-size:.85rem"><button class="isin" data-copy="${esc(c.isin)}" title="Copia ISIN">${esc(c.isin)}</button>${starBtn(c)}<span class="only-wide"><label class="check">${cmpBox(c)} confronta</label></span><button class="share only-wide ${inMyp(c.isin)?"on":""}" data-myp="${esc(c.isin)}">${inMyp(c.isin)?"✓ Portafoglio":"+ Portafoglio"}</button><button class="share" data-share="${esc(c.isin)}" aria-label="Condividi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Condividi</button></div></div>
+<div class="row" style="gap:6px;font-size:.85rem"><button class="isin" data-copy="${esc(c.isin)}" title="Copia ISIN">${esc(c.isin)}</button><span class="only-wide">${starBtn(c)}</span><span class="only-wide"><label class="check">${cmpBox(c)} confronta</label></span><button class="share only-wide ${inMyp(c.isin)?"on":""}" data-myp="${esc(c.isin)}">${inMyp(c.isin)?"✓ Portafoglio":"+ Portafoglio"}</button><button class="share" data-share="${esc(c.isin)}" aria-label="Condividi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Condividi</button></div></div>
 <div class="dnav">${dnavHtml(c)}<button data-close aria-label="Chiudi" title="Chiudi (Esc)">✕</button></div></div>
 <nav class="dtabs" role="tablist">${[["o","Panoramica"],["u","Sottostanti"],["p","Prezzo"],["d","Dettagli"]].map(([k,t],i)=>`<button role="tab" data-dtab="${k}" aria-selected="${!i}">${t}</button>`).join("")}</nav></div>
 <div class="dtitle">${undsHtml(c)}</div>${sub.length?`<div class="dsub">${sub.map(esc).join(" · ")}</div>`:""}
@@ -2568,7 +2577,8 @@ function emptyHtml(){
       alt.sort((a,b)=>b[0]-a[0]);
       h+=alt.length?`<p>Prova senza una parola:</p><p class="row" style="justify-content:center;flex-wrap:wrap">${alt.slice(0,4).map(([n,q,x])=>`<button data-q="${esc(q)}">${esc(q)} <small>(${n.toLocaleString("it-IT")}, senza «${esc(x)}»)</small></button>`).join("")}</p>`
         :`<p>Controlla come è scritto, oppure cerca un sottostante (es. <button class="linkbtn" data-q="enel">enel</button>), un emittente o una caratteristica (es. <button class="linkbtn" data-q="mensile memoria">mensile memoria</button>).</p>`}}
-  else h+=`<p>Togli qualche filtro dai chip in alto o usa «Azzera tutto».</p>`;
+  else if(state.f.fav&&!Object.keys(FAV).length)h=`<div class="empty"><b>Nessun preferito: tocca ☆ su un certificato.</b>`;
+  else h+=`<p>Togli qualche filtro o usa «Azzera tutto».</p><button class="primary" data-act="nofilt">Togli i filtri</button>`;
   return h+`</div>`}
 function renderQint(){const el=$("#qint");if(!el)return;const P=state.q&&!ISIN?QP:null;
   if(!P||!P.conds.length){el.hidden=true;return}
@@ -2744,7 +2754,7 @@ $("#export2").addEventListener("click",()=>$("#export").click());
 $("#bnav").addEventListener("click",e=>{const b=e.target.closest("[data-nav]");if(!b)return;const n=b.dataset.nav;
   if(n==="list"||n==="map"){closeDrawers();openSheet(false);state.view=n==="map"?"map":"cards";ls.set("rc-view",state.view);render(false);
     // la mappa sta sotto la tavola del giorno: si porta in vista, altrimenti il tasto sembra non fare nulla
-    requestAnimationFrame(()=>{const r=$(n==="map"?"#plot":"#results");scrollTo({top:n==="map"&&r?Math.max(0,r.getBoundingClientRect().top+scrollY-150):0,behavior:"smooth"})})}
+    requestAnimationFrame(()=>{const r=$(n==="map"?"#plot":"#results");scrollTo({top:n==="map"&&r?Math.max(0,r.getBoundingClientRect().top+scrollY-($("#top").offsetHeight+(innerWidth<820?topCut(r.getBoundingClientRect().top+scrollY>400):0)+8)):0,behavior:"smooth"})})}
   else if(n==="pf")openPf();
   else if(n==="filters")openSheet(true);
   else if(n==="fav"){state.f.fav=!state.f.fav;update();scrollTo({top:0});toast(state.f.fav?"Solo preferiti":"Tutti i certificati")}});
@@ -2813,7 +2823,13 @@ let rT=null;addEventListener("resize",()=>{clearTimeout(rT);rT=setTimeout(()=>{s
 function placeBars(){const narrow=innerWidth<820,mb=$("#mobbar"),ti=$(".top-in");
   if(narrow&&$("#objs").parentNode!==mb){mb.append($("#profile-top"),$("#objs"))}
   else if(!narrow&&$("#objs").parentNode===mb){$("#steprow").append($("#profile-top"),$("#objs"))}
-  $("#top").style.top=narrow?-Math.max(0,$(".search").offsetTop-8)+"px":"0px"}
+  $("#top").style.top=narrow?topCut(topMin)+"px":"0px"}
+/* telefono: scorrendo in giù resta solo la riga riepilogo e ordinamento; scorrendo in su torna la ricerca */
+let topMin=false,lastY=scrollY;
+const topCut=min=>min?-Math.max(0,$(".resrow").offsetTop-4):-Math.max(0,$(".search").offsetTop-8);
+addEventListener("scroll",()=>{const y=scrollY,dy=y-lastY;if(Math.abs(dy)<6&&y>=400)return;lastY=y;
+  if(innerWidth>=820||document.activeElement===$("#q"))return;
+  const m=y>400&&dy>0?true:dy<0||y<=400?false:topMin;if(m!==topMin){topMin=m;$("#top").style.top=topCut(m)+"px"}},{passive:true});
 function setTopH(){placeBars();document.documentElement.style.setProperty("--top-h",$("#top").offsetHeight+"px")}
 new ResizeObserver(setTopH).observe($("#top"));
 
