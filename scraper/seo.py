@@ -55,7 +55,7 @@ FAMILIES = [
     ("Phoenix", "phoenix", r"phoenix"),
     ("Express e Autocallable", "express-autocallable", r"express|autocall|athena"),
     ("Credit Linked", "credit-linked", r"credit ?linked"),
-    ("a capitale protetto", "capitale-protetto", r"protect|protez|protett|garantit"),
+    ("a capitale protetto", "capitale-protetto", r"^(?!.*condizionatamente).*(protect|protez|protett|garantit)"),
     ("Bonus Cap", "bonus-cap", r"bonus"),
     ("Reverse Convertible", "reverse-convertible", r"reverse ?conv"),
     ("Discount", "discount", r"discount"),
@@ -667,14 +667,16 @@ def main():
                         "Cedole più alte significano rischi più alti: sottostanti più volatili, barriere più vicine nel tempo, rischio emittente."))
     prot = re.compile(dict((f[1], f[2]) for f in FAMILIES)["capitale-protetto"], re.I)
     sp.append(hub("capitale-protetto-con-cedola", "Certificati a capitale protetto con cedola", "a capitale protetto con cedola",
-                  [c for c in certs if c.get("couponPa") and prot.search(f"{c.get('type') or ''} {c.get('callable') or ''} {c.get('typeMarket') or ''}")],
+                  [c for c in certs if c.get("couponPa") and c.get("freq") and prot.search(f"{c.get('type') or ''} {c.get('callable') or ''} {c.get('typeMarket') or ''}")],
                   intro="Certificati della famiglia a capitale protetto che prevedono anche una cedola. La protezione vale a scadenza, nella misura "
                         "indicata dall'emittente (non sempre il 100%), e dipende dalla solidità dell'emittente: prima della scadenza il prezzo può scendere."))
     sp.append(hub("sotto-barriera", "Certificati con sottostante sotto la barriera", "con il sottostante peggiore sotto la barriera",
-                  [c for c in certs if c.get("distBarrier") is not None and c["distBarrier"] < 0],
+                  [c for c in certs if c.get("distBarrier") is not None and -100 <= c["distBarrier"] < 0 and (c.get("barrierPct") or 0) < 100
+                   and not prot.search(f"{c.get('type') or ''} {c.get('callable') or ''} {c.get('typeMarket') or ''}")
+                   and not re.search(r"reverse|shark", c.get("type") or "", re.I)],
                   sort=lambda cs: sorted(cs, key=lambda c: -c["distBarrier"]), order="per distanza dalla barriera, dalla più piccola",
                   intro="Certificati in cui il sottostante peggiore oggi quota sotto la barriera capitale. Con barriera a scadenza conta solo l'ultimo giorno; "
-                        "con barriera continua il tocco è definitivo e il rimborso a scadenza segue il sottostante peggiore. Le cedole condizionate si "
+                        "con barriera continua il tocco è definitivo e il rimborso a scadenza dipende dal sottostante peggiore (di solito al massimo il nominale). Le cedole condizionate si "
                         "fermano finché il peggiore resta sotto il trigger."))
     sp.append(hub("effetto-memoria", "Certificati con effetto memoria", "con effetto memoria", [c for c in certs if c.get("memory")],
                   intro="Con l'effetto memoria le cedole non pagate in una data di osservazione vengono recuperate alla prima data successiva in cui la condizione è rispettata."))

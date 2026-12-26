@@ -121,8 +121,8 @@ SECTIONS = [
          "È una cedola pagata comunque, qualunque sia l'andamento dei sottostanti (certificati Fixed Cash Collect). La cedola condizionata, "
          "invece, è pagata solo se alla data di osservazione i sottostanti sono sopra il livello trigger."),
         ("Cosa succede se il sottostante scende sotto la barriera?",
-         "Con barriera a scadenza conta solo l'ultimo giorno; con barriera continua il tocco è definitivo e il rimborso a scadenza segue il "
-         "sottostante peggiore. Le cedole condizionate si fermano finché il peggiore resta sotto il trigger. Elenco: "
+         "Con barriera a scadenza conta solo l'ultimo giorno; con barriera continua il tocco è definitivo e il rimborso a scadenza dipende dal "
+         "sottostante peggiore (di solito al massimo il nominale). Le cedole condizionate si fermano finché il peggiore resta sotto il trigger. Elenco: "
          "<a href=\"/certificati/sotto-barriera\">certificati con sottostante sotto la barriera</a>."),
     ]),
     ("Rischi e tasse", [
