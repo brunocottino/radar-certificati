@@ -566,7 +566,7 @@ async function handle(request, env, ctx) {
     const l = u.pathname.match(/^\/api\/live\/([A-Z0-9]{12})$/);
     if (l) return ISIN_RE.test(l[1]) && LIVE_URL[u.searchParams.get("m")] ? live(l[1], u.searchParams.get("m"), ctx)
       : new Response('{"ok":false}', { status: 400, headers: { "content-type": "application/json" } });
-    const m = u.pathname.match(/^\/certificato\/([A-Za-z0-9]{12})\/?$/);
+    const m = u.pathname.match(/^\/certificato\/([A-Za-z0-9]{12})(?:\.html)?\/?$/);
     if (!m) {
       // pagine e file del sito (il worker passa per primo sulle pagine: vedi run_worker_first in wrangler.jsonc)
       if (request.method !== "GET" && request.method !== "HEAD") return notFound(null);
@@ -587,7 +587,7 @@ async function handle(request, env, ctx) {
       return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
     }
     const isin = m[1].toUpperCase();
-    if (m[1] !== isin || u.pathname.endsWith("/")) return Response.redirect(`${u.origin}/certificato/${isin}`, 301);
+    if (m[1] !== isin || u.pathname.endsWith("/") || u.pathname.endsWith(".html")) return Response.redirect(`${u.origin}/certificato/${isin}`, 301);
     if (!ISIN_RE.test(isin)) return notFound(isin);
     const [g, hubs] = await Promise.all([asset(env, `/api/v1/isin/${bucket(isin)}.json`), asset(env, "/certificati/hubs.json").catch(() => null)]);
     const e = g?.certificates?.[isin];
