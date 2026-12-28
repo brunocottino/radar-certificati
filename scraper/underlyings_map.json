@@ -836,6 +836,17 @@
   "type": null,
   "yahooName": null
  },
+ "amd intel nvidia": {
+  "checkedAt": "2026-12-28",
+  "exchange": null,
+  "isin": null,
+  "manual": null,
+  "name": "AMD, Intel, Nvidia",
+  "score": null,
+  "ticker": null,
+  "type": null,
+  "yahooName": null
+ },
  "amd intel sandisk": {
   "checkedAt": "2026-11-19",
   "exchange": null,
@@ -859,6 +870,17 @@
   "ticker": "TSM",
   "type": "EQUITY",
   "yahooName": "Taiwan Semiconductor Manufacturing Company Limited"
+ },
+ "amd meta microsoft nvidia": {
+  "checkedAt": "2026-12-28",
+  "exchange": null,
+  "isin": null,
+  "manual": null,
+  "name": "AMD, Meta, Microsoft, Nvidia",
+  "score": null,
+  "ticker": null,
+  "type": null,
+  "yahooName": null
  },
  "amd sandisk western digital": {
   "checkedAt": "2026-11-18",
@@ -1659,6 +1681,19 @@
   "type": "EQUITY",
   "yahooName": "Banca Generali S.p.A."
  },
+ "banca generali bper banca deutsche bank unicredit": {
+  "checkedAt": "2026-12-28",
+  "exchange": "MIL",
+  "industry": "Banks—Regional",
+  "isin": null,
+  "manual": null,
+  "name": "Banca Generali, BPER Banca, Deutsche Bank, UniCredit",
+  "score": 0.8,
+  "sector": "Financial Services",
+  "ticker": "BGN.MI",
+  "type": "EQUITY",
+  "yahooName": "Banca Generali S.p.A."
+ },
  "banca generali s p a": {
   "checkedAt": "2026-10-09",
   "exchange": "MIL",
@@ -2128,6 +2163,17 @@
   "isin": null,
   "manual": null,
   "name": "BBVA, Banco BPM, Commerzbank",
+  "score": null,
+  "ticker": null,
+  "type": null,
+  "yahooName": null
+ },
+ "bbva deutsche bank societe generale unicredit": {
+  "checkedAt": "2026-12-28",
+  "exchange": null,
+  "isin": null,
+  "manual": null,
+  "name": "BBVA, Deutsche Bank, Société Générale, UniCredit",
   "score": null,
   "ticker": null,
   "type": null,
@@ -2826,6 +2872,19 @@
   "manual": null,
   "name": "BPER Banca",
   "score": 1.0,
+  "ticker": "BPE.MI",
+  "type": "EQUITY",
+  "yahooName": "BPER Banca SpA"
+ },
+ "bper banca ferrari prysmian stmicroelectronics": {
+  "checkedAt": "2026-12-28",
+  "exchange": "MIL",
+  "industry": "Banks—Regional",
+  "isin": null,
+  "manual": null,
+  "name": "BPER Banca, Ferrari, Prysmian, STMicroelectronics",
+  "score": 0.8,
+  "sector": "Financial Services",
   "ticker": "BPE.MI",
   "type": "EQUITY",
   "yahooName": "BPER Banca SpA"
@@ -4930,14 +4989,16 @@
  },
  "estee lauder cos": {
   "checkedAt": "2026-12-28",
-  "exchange": null,
-  "isin": null,
+  "exchange": "NYQ",
+  "industry": "Household & Personal Products",
+  "isin": "US5184391044",
   "manual": null,
   "name": "Estee Lauder Cos Inc/The",
-  "score": null,
-  "ticker": null,
-  "type": null,
-  "yahooName": null
+  "score": 0.842,
+  "sector": "Consumer Defensive",
+  "ticker": "EL",
+  "type": "EQUITY",
+  "yahooName": "The Estée Lauder Companies Inc."
  },
  "estoxx 50": {
   "checkedAt": "2026-12-28",
@@ -14523,6 +14584,19 @@
   "ticker": "DRS",
   "type": "EQUITY",
   "yahooName": "Leonardo DRS, Inc."
+ },
+ "leonardo rheinmetall": {
+  "checkedAt": "2026-12-28",
+  "exchange": "GER",
+  "industry": "Aerospace & Defense",
+  "isin": null,
+  "manual": null,
+  "name": "Leonardo, Rheinmetall",
+  "score": 0.71,
+  "sector": "Industrials",
+  "ticker": "RHM.DE",
+  "type": "EQUITY",
+  "yahooName": "Rheinmetall AG"
  },
  "leonardo s p a": {
   "checkedAt": "2026-10-15",
