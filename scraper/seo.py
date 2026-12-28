@@ -694,6 +694,33 @@ def main():
                   intro="Certificati con cedola mensile pari ad almeno il 10% annuo e il sottostante peggiore ad almeno il 20% sopra la barriera, ordinati per cedola. "
                         "Cedole più alte significano rischi più alti: sottostanti più volatili, barriere più vicine nel tempo, rischio emittente."))
     prot = re.compile(dict((f[1], f[2]) for f in FAMILIES)["capitale-protetto"], re.I)
+    # per paese delle azioni sottostanti (dal ticker: .MI Milano, senza suffisso Stati Uniti, ecc.); solo certificati con tutti i sottostanti azioni di quell'area
+    def area(c):
+        ts = [u.get("ticker") for u in (c.get("underlyingsRisk") or [])]
+        if not ts or not all(t and not t.startswith("^") and "=" not in t and "-" not in t for t in ts):
+            return None
+        suf = {t.rsplit(".", 1)[1] if "." in t else "US" for t in ts}
+        if suf == {"MI"}: return "it"
+        if suf == {"US"}: return "us"
+        if suf <= {"MI", "DE", "PA", "AS", "MC", "BR", "LS", "HE", "VI", "IR", "F"}: return "eu"
+        return None
+    for key, slug, h1, what, intro in [
+        ("it", "su-azioni-italiane", "Certificati su azioni italiane", "su azioni italiane (Piazza Affari)",
+         "Certificati con sottostanti soltanto azioni quotate a Piazza Affari (Enel, ENI, Intesa Sanpaolo, UniCredit, Stellantis, Leonardo e altre), ordinati per cedola. "),
+        ("us", "su-azioni-americane", "Certificati su azioni americane", "su azioni americane (Stati Uniti)",
+         "Certificati con sottostanti soltanto azioni quotate negli Stati Uniti (tecnologia, banche, farmaceutica e altre), ordinati per cedola. "
+         "Anche se il certificato è in euro, il sottostante si muove in dollari: conta la clausola quanto, se c'è. "),
+        ("eu", "su-azioni-europee", "Certificati su azioni europee dell'area euro", "su azioni dell'area euro",
+         "Certificati con sottostanti soltanto azioni quotate nelle borse dell'area euro (Milano, Francoforte, Parigi, Amsterdam, Madrid e altre), ordinati per cedola. ")]:
+        sp.append(hub(slug, h1, what, [c for c in certs if area(c) == key or (key == "eu" and area(c) == "it")],
+                      intro=intro + "Con più sottostanti conta di solito il peggiore: più azioni nel paniere significano più probabilità che una scenda sotto la barriera."))
+    for lv in (8, 10, 12):
+        dal = "dall'" if lv == 8 else "dal "
+        sp.append(hub(f"cedola-dal-{lv}-per-cento", f"Certificati con cedola {dal}{lv}% annuo in su", f"con cedola {dal}{lv}% annuo in su",
+                      [c for c in certs if c.get("freq") and (c.get("couponPa") or 0) >= lv and not c.get("belowBarrier") and (c.get("distBarrier") is None or c["distBarrier"] >= 0)],
+                      intro=f"Certificati con cedola periodica pari ad almeno il {lv}% annuo e sottostante peggiore oggi sopra la barriera, ordinati per cedola. "
+                            "La cedola è lorda e quasi sempre condizionata: si incassa solo se il sottostante peggiore resta sopra il trigger. "
+                            "Cedole più alte significano rischi più alti: sottostanti più volatili, barriere più vicine, rischio emittente."))
     sp.append(hub("capitale-protetto-con-cedola", "Certificati a capitale protetto con cedola", "a capitale protetto con cedola",
                   [c for c in certs if c.get("couponPa") and c.get("freq") and prot.search(f"{c.get('type') or ''} {c.get('callable') or ''} {c.get('typeMarket') or ''}")],
                   intro="Certificati della famiglia a capitale protetto che prevedono anche una cedola. La protezione vale a scadenza, nella misura "

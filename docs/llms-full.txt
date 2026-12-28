@@ -723,6 +723,12 @@ Fonte: https://radarcertificati.com/guida-certificati
 - [Certificati con barriera lontana e cedola](https://radarcertificati.com/certificati/difensivi): 1700 certificati
 - [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3291 certificati
 - [Certificati con cedola mensile dal 10% annuo in su](https://radarcertificati.com/certificati/cedola-mensile-alta): 1300 certificati
+- [Certificati su azioni italiane](https://radarcertificati.com/certificati/su-azioni-italiane): 3154 certificati
+- [Certificati su azioni americane](https://radarcertificati.com/certificati/su-azioni-americane): 1314 certificati
+- [Certificati su azioni europee dell'area euro](https://radarcertificati.com/certificati/su-azioni-europee): 5634 certificati
+- [Certificati con cedola dall'8% annuo in su](https://radarcertificati.com/certificati/cedola-dal-8-per-cento): 2486 certificati
+- [Certificati con cedola dal 10% annuo in su](https://radarcertificati.com/certificati/cedola-dal-10-per-cento): 1866 certificati
+- [Certificati con cedola dal 12% annuo in su](https://radarcertificati.com/certificati/cedola-dal-12-per-cento): 1343 certificati
 - [Certificati a capitale protetto con cedola](https://radarcertificati.com/certificati/capitale-protetto-con-cedola): 523 certificati
 - [Certificati con sottostante sotto la barriera](https://radarcertificati.com/certificati/sotto-barriera): 1010 certificati
 - [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3844 certificati
