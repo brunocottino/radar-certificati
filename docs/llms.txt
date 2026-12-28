@@ -1,16 +1,16 @@
 # Radar Certificati
 
-> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14712 certificati di 35 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
+> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX di Borsa Italiana, Cert-X/EuroTLX di Euronext): 14107 certificati di 35 emittenti con cedola annua, frequenza, effetto memoria, barriera capitale, distanza del sottostante peggiore dalla barriera, scadenza, prezzo denaro/lettera e probabilità stimata di tenuta della barriera (simulazione Monte Carlo sulla volatilità storica). Aggiornato ogni giorno di borsa alle 09:35 e alle 16:15 ora di Roma. Senza registrazione.
 
-Dati aggiornati al 26/12/2026. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
+Dati aggiornati al 28/12/2026. I dati sono indicativi e raccolti da fonti pubbliche (siti degli emittenti, Borsa Italiana, Euronext); non sono consulenza. In italiano.
 
-## Fatti chiave (al 26/12/2026)
-- Certificati d'investimento quotati in Italia seguiti: 14712 di 35 emittenti
-- Cedola annua mediana: 10.2%; con effetto memoria: 27.0%; con cedola mensile: 53.7% di quelli con cedola
-- Con il sottostante peggiore sotto la barriera: 22.6%; distanza mediana dalla barriera: 34.0%
-- Nuove emissioni negli ultimi 30 giorni: 550
+## Fatti chiave (al 28/12/2026)
+- Certificati d'investimento quotati in Italia seguiti: 14107 di 35 emittenti
+- Cedola annua mediana: 10.2%; con effetto memoria: 27.2%; con cedola mensile: 55.6% di quelli con cedola
+- Con il sottostante peggiore sotto la barriera: 22.3%; distanza mediana dalla barriera: 33.8%
+- Nuove emissioni negli ultimi 30 giorni: 518
 - Fonti: siti degli emittenti, Borsa Italiana (SeDeX), Euronext (Cert-X). Metodo: https://radarcertificati.com/metodologia
-- Come citare: «Radar Certificati, dati al 26/12/2026, https://radarcertificati.com/statistiche/»
+- Come citare: «Radar Certificati, dati al 28/12/2026, https://radarcertificati.com/statistiche/»
 
 ## Pagine principali
 - [Radar (app di ricerca)](https://radarcertificati.com/): ricerca per ISIN, sottostante, emittente, tipologia; filtri, profili di rischio, confronto, portafoglio, esportazione Excel
@@ -27,112 +27,111 @@ Dati aggiornati al 26/12/2026. I dati sono indicativi e raccolti da fonti pubbli
 - Scheda di ogni certificato: https://radarcertificati.com/certificato/{ISIN} (es. https://radarcertificati.com/certificato/CH0587328193)
 
 ## Liste
-- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2815 certificati
-- [Certificati con barriera lontana e cedola](https://radarcertificati.com/certificati/difensivi): 1726 certificati
-- [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3247 certificati
-- [Certificati con cedola mensile dal 10% annuo in su](https://radarcertificati.com/certificati/cedola-mensile-alta): 1308 certificati
+- [Certificati con le cedole più alte](https://radarcertificati.com/certificati/cedole-piu-alte): 2754 certificati
+- [Certificati con barriera lontana e cedola](https://radarcertificati.com/certificati/difensivi): 1700 certificati
+- [Certificati con cedola mensile](https://radarcertificati.com/certificati/cedola-mensile): 3291 certificati
+- [Certificati con cedola mensile dal 10% annuo in su](https://radarcertificati.com/certificati/cedola-mensile-alta): 1300 certificati
 - [Certificati a capitale protetto con cedola](https://radarcertificati.com/certificati/capitale-protetto-con-cedola): 523 certificati
-- [Certificati con sottostante sotto la barriera](https://radarcertificati.com/certificati/sotto-barriera): 667 certificati
-- [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3972 certificati
-- [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 482 certificati
-- [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 1996 certificati
-- [Certificati con cedola trimestrale](https://radarcertificati.com/certificati/cedola-trimestrale): 812 certificati
+- [Certificati con sottostante sotto la barriera](https://radarcertificati.com/certificati/sotto-barriera): 1010 certificati
+- [Certificati con effetto memoria](https://radarcertificati.com/certificati/effetto-memoria): 3844 certificati
+- [Certificati con barriera bassa](https://radarcertificati.com/certificati/barriera-bassa): 476 certificati
+- [Certificati sotto la pari](https://radarcertificati.com/certificati/sotto-la-pari): 1904 certificati
+- [Certificati con cedola trimestrale](https://radarcertificati.com/certificati/cedola-trimestrale): 825 certificati
 
 ## Per tipologia
-- [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3467 certificati
-- [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1503 certificati
-- [Certificati Express e Autocallable](https://radarcertificati.com/certificati/express-autocallable): 7560 certificati
-- [Certificati Credit Linked](https://radarcertificati.com/certificati/credit-linked): 2131 certificati
-- [Certificati a capitale protetto](https://radarcertificati.com/certificati/capitale-protetto): 2655 certificati
-- [Certificati Bonus Cap](https://radarcertificati.com/certificati/bonus-cap): 506 certificati
-- [Certificati Reverse Convertible](https://radarcertificati.com/certificati/reverse-convertible): 861 certificati
-- [Certificati Discount](https://radarcertificati.com/certificati/discount): 320 certificati
-- [Certificati Twin Win](https://radarcertificati.com/certificati/twin-win): 67 certificati
-- [Certificati Airbag](https://radarcertificati.com/certificati/airbag): 108 certificati
-- [Certificati Digital](https://radarcertificati.com/certificati/digital): 355 certificati
+- [Certificati Cash Collect](https://radarcertificati.com/certificati/cash-collect): 3377 certificati
+- [Certificati Phoenix](https://radarcertificati.com/certificati/phoenix): 1480 certificati
+- [Certificati Express e Autocallable](https://radarcertificati.com/certificati/express-autocallable): 7236 certificati
+- [Certificati Credit Linked](https://radarcertificati.com/certificati/credit-linked): 2121 certificati
+- [Certificati a capitale protetto](https://radarcertificati.com/certificati/capitale-protetto): 2598 certificati
+- [Certificati Bonus Cap](https://radarcertificati.com/certificati/bonus-cap): 440 certificati
+- [Certificati Reverse Convertible](https://radarcertificati.com/certificati/reverse-convertible): 800 certificati
+- [Certificati Discount](https://radarcertificati.com/certificati/discount): 218 certificati
+- [Certificati Twin Win](https://radarcertificati.com/certificati/twin-win): 66 certificati
+- [Certificati Airbag](https://radarcertificati.com/certificati/airbag): 107 certificati
+- [Certificati Digital](https://radarcertificati.com/certificati/digital): 327 certificati
 - [Certificati a leva (Turbo, Mini Future)](https://radarcertificati.com/certificati/leva): 18 certificati
 - [Certificati Maxi Cash Collect](https://radarcertificati.com/certificati/maxi-cash-collect): 161 certificati
 - [Certificati Low Barrier](https://radarcertificati.com/certificati/low-barrier): 129 certificati
 - [Certificati Fixed Cash Collect (cedola incondizionata)](https://radarcertificati.com/certificati/fixed-cash-collect): 130 certificati
 - [Certificati Top Bonus](https://radarcertificati.com/certificati/top-bonus): 86 certificati
-- [Certificati Step Down](https://radarcertificati.com/certificati/step-down): 54 certificati
+- [Certificati Step Down](https://radarcertificati.com/certificati/step-down): 53 certificati
 - [Certificati Recovery](https://radarcertificati.com/certificati/recovery): 43 certificati
 - [Certificati Outperformance](https://radarcertificati.com/certificati/outperformance): 90 certificati
-- [Certificati Tracker e Benchmark](https://radarcertificati.com/certificati/tracker-benchmark): 246 certificati
+- [Certificati Tracker e Benchmark](https://radarcertificati.com/certificati/tracker-benchmark): 239 certificati
 
 ## Per emittente
-- [Certificati BNP Paribas](https://radarcertificati.com/certificati/emittente-bnp-paribas): 2739 certificati
-- [Certificati Vontobel](https://radarcertificati.com/certificati/emittente-vontobel): 1443 certificati
-- [Certificati Barclays](https://radarcertificati.com/certificati/emittente-barclays): 1354 certificati
-- [Certificati UniCredit](https://radarcertificati.com/certificati/emittente-unicredit): 1313 certificati
-- [Certificati Société Générale](https://radarcertificati.com/certificati/emittente-societe-generale): 1126 certificati
+- [Certificati BNP Paribas](https://radarcertificati.com/certificati/emittente-bnp-paribas): 2733 certificati
+- [Certificati Vontobel](https://radarcertificati.com/certificati/emittente-vontobel): 1358 certificati
+- [Certificati UniCredit](https://radarcertificati.com/certificati/emittente-unicredit): 1290 certificati
+- [Certificati Barclays](https://radarcertificati.com/certificati/emittente-barclays): 1270 certificati
 - [Certificati Intesa Sanpaolo](https://radarcertificati.com/certificati/emittente-intesa-sanpaolo): 987 certificati
-- [Certificati Leonteq Securities](https://radarcertificati.com/certificati/emittente-leonteq-securities): 967 certificati
-- [Certificati Mediobanca](https://radarcertificati.com/certificati/emittente-mediobanca): 927 certificati
-- [Certificati Citigroup](https://radarcertificati.com/certificati/emittente-citigroup): 687 certificati
-- [Certificati Goldman Sachs](https://radarcertificati.com/certificati/emittente-goldman-sachs): 649 certificati
-- [Certificati Marex](https://radarcertificati.com/certificati/emittente-marex): 615 certificati
-- [Certificati UBS](https://radarcertificati.com/certificati/emittente-ubs): 328 certificati
-- [Certificati Deutsche Bank](https://radarcertificati.com/certificati/emittente-deutsche-bank): 268 certificati
-- [Certificati Crédit Agricole](https://radarcertificati.com/certificati/emittente-credit-agricole): 268 certificati
-- [Certificati Banco BPM](https://radarcertificati.com/certificati/emittente-banco-bpm): 264 certificati
-- [Certificati Santander](https://radarcertificati.com/certificati/emittente-santander): 209 certificati
-- [Certificati Natixis](https://radarcertificati.com/certificati/emittente-natixis): 171 certificati
+- [Certificati Leonteq Securities](https://radarcertificati.com/certificati/emittente-leonteq-securities): 965 certificati
+- [Certificati Société Générale](https://radarcertificati.com/certificati/emittente-societe-generale): 914 certificati
+- [Certificati Mediobanca](https://radarcertificati.com/certificati/emittente-mediobanca): 896 certificati
+- [Certificati Citigroup](https://radarcertificati.com/certificati/emittente-citigroup): 686 certificati
+- [Certificati Goldman Sachs](https://radarcertificati.com/certificati/emittente-goldman-sachs): 627 certificati
+- [Certificati Marex](https://radarcertificati.com/certificati/emittente-marex): 593 certificati
+- [Certificati UBS](https://radarcertificati.com/certificati/emittente-ubs): 308 certificati
+- [Certificati Deutsche Bank](https://radarcertificati.com/certificati/emittente-deutsche-bank): 265 certificati
+- [Certificati Crédit Agricole](https://radarcertificati.com/certificati/emittente-credit-agricole): 252 certificati
+- [Certificati Banco BPM](https://radarcertificati.com/certificati/emittente-banco-bpm): 223 certificati
+- [Certificati Santander](https://radarcertificati.com/certificati/emittente-santander): 195 certificati
+- [Certificati Natixis](https://radarcertificati.com/certificati/emittente-natixis): 168 certificati
 - [Certificati Nomura](https://radarcertificati.com/certificati/emittente-nomura): 76 certificati
 - [Certificati BIL](https://radarcertificati.com/certificati/emittente-bil): 63 certificati
-- [Certificati Morgan Stanley](https://radarcertificati.com/certificati/emittente-morgan-stanley): 57 certificati
+- [Certificati Morgan Stanley](https://radarcertificati.com/certificati/emittente-morgan-stanley): 54 certificati
 - [Certificati Otala P.L.C.](https://radarcertificati.com/certificati/emittente-otala-p-l-c): 51 certificati
 - [Certificati BPER Banca](https://radarcertificati.com/certificati/emittente-bper-banca): 48 certificati
-- [Certificati BBVA](https://radarcertificati.com/certificati/emittente-bbva): 37 certificati
+- [Certificati BBVA](https://radarcertificati.com/certificati/emittente-bbva): 36 certificati
 - [Certificati J.P. Morgan](https://radarcertificati.com/certificati/emittente-j-p-morgan): 34 certificati
-- [Certificati Dynamic Certificates And Notes Plc](https://radarcertificati.com/certificati/emittente-dynamic-certificates-and-notes-plc): 21 certificati
+- [Certificati Dynamic Certificates And Notes Plc](https://radarcertificati.com/certificati/emittente-dynamic-certificates-and-notes-plc): 19 certificati
 - [Certificati Banca Cesare Ponti](https://radarcertificati.com/certificati/emittente-banca-cesare-ponti): 7 certificati
 - [Certificati Defensive Certificates Plc](https://radarcertificati.com/certificati/emittente-defensive-certificates-plc): 6 certificati
-- [Certificati Iccrea Banca](https://radarcertificati.com/certificati/emittente-iccrea-banca): 5 certificati
 - [Certificati Infinity Etn Public Limited Company](https://radarcertificati.com/certificati/emittente-infinity-etn-public-limited-company): 5 certificati
-- [Certificati Exane](https://radarcertificati.com/certificati/emittente-exane): 4 certificati
+- [Certificati Exane](https://radarcertificati.com/certificati/emittente-exane): 3 certificati
 
 ## Sottostanti più seguiti
-- [Certificati su UniCredit](https://radarcertificati.com/certificati/su-unicredit): 1314 certificati
-- [Certificati su Stellantis](https://radarcertificati.com/certificati/su-stellantis): 1285 certificati
-- [Certificati su Intesa Sanpaolo](https://radarcertificati.com/certificati/su-intesa-sanpaolo): 940 certificati
-- [Certificati su Banco BPM](https://radarcertificati.com/certificati/su-banco-bpm): 939 certificati
-- [Certificati su STMicroelectronics](https://radarcertificati.com/certificati/su-stmicroelectronics): 937 certificati
-- [Certificati su Euro Stoxx Banks](https://radarcertificati.com/certificati/su-euro-stoxx-banks): 825 certificati
-- [Certificati su Enel](https://radarcertificati.com/certificati/su-enel): 773 certificati
-- [Certificati su Eni](https://radarcertificati.com/certificati/su-eni): 737 certificati
-- [Certificati su Euro Stoxx 50](https://radarcertificati.com/certificati/su-euro-stoxx-50): 722 certificati
-- [Certificati su Banca Monte dei Paschi di Siena](https://radarcertificati.com/certificati/su-banca-monte-dei-paschi-di-siena): 700 certificati
-- [Certificati su Leonardo](https://radarcertificati.com/certificati/su-leonardo): 667 certificati
-- [Certificati su BPER Banca](https://radarcertificati.com/certificati/su-bper-banca): 581 certificati
-- [Certificati su Ferrari](https://radarcertificati.com/certificati/su-ferrari): 441 certificati
-- [Certificati su Generali](https://radarcertificati.com/certificati/su-generali): 408 certificati
-- [Certificati su S&P 500](https://radarcertificati.com/certificati/su-s-p-500): 399 certificati
-- [Certificati su Société Générale](https://radarcertificati.com/certificati/su-societe-generale): 396 certificati
-- [Certificati su Commerzbank](https://radarcertificati.com/certificati/su-commerzbank): 387 certificati
-- [Certificati su Nikkei 225](https://radarcertificati.com/certificati/su-nikkei-225): 379 certificati
-- [Certificati su Nvidia](https://radarcertificati.com/certificati/su-nvidia): 347 certificati
-- [Certificati su FTSE MIB](https://radarcertificati.com/certificati/su-ftse-mib): 337 certificati
-- [Certificati su Kering](https://radarcertificati.com/certificati/su-kering): 326 certificati
-- [Certificati su Moncler](https://radarcertificati.com/certificati/su-moncler): 324 certificati
-- [Certificati su Deutsche Bank](https://radarcertificati.com/certificati/su-deutsche-bank): 309 certificati
-- [Certificati su Intel](https://radarcertificati.com/certificati/su-intel): 300 certificati
-- [Certificati su Nasdaq 100](https://radarcertificati.com/certificati/su-nasdaq-100): 269 certificati
-- [Certificati su BNP Paribas](https://radarcertificati.com/certificati/su-bnp-paribas): 268 certificati
-- [Certificati su Saipem](https://radarcertificati.com/certificati/su-saipem): 225 certificati
-- [Certificati su Euro Stoxx Select Dividend 30](https://radarcertificati.com/certificati/su-euro-stoxx-select-dividend-30): 224 certificati
-- [Certificati su Tesla](https://radarcertificati.com/certificati/su-tesla): 223 certificati
-- [Certificati su Poste Italiane](https://radarcertificati.com/certificati/su-poste-italiane): 221 certificati
-- [Certificati su Advanced Micro Devices](https://radarcertificati.com/certificati/su-advanced-micro-devices): 214 certificati
-- [Certificati su LVMH Moët Hennessy Louis Vuitton](https://radarcertificati.com/certificati/su-lvmh-moet-hennessy-louis-vuitton): 209 certificati
-- [Certificati su Novo Nordisk](https://radarcertificati.com/certificati/su-novo-nordisk): 208 certificati
-- [Certificati su Prysmian](https://radarcertificati.com/certificati/su-prysmian): 205 certificati
-- [Certificati su ASML](https://radarcertificati.com/certificati/su-asml): 200 certificati
-- [Certificati su AXA](https://radarcertificati.com/certificati/su-axa): 199 certificati
-- [Certificati su Bayer](https://radarcertificati.com/certificati/su-bayer): 198 certificati
-- [Certificati su Rheinmetall](https://radarcertificati.com/certificati/su-rheinmetall): 193 certificati
-- [Certificati su Renault](https://radarcertificati.com/certificati/su-renault): 189 certificati
-- [Certificati su Nexi](https://radarcertificati.com/certificati/su-nexi): 182 certificati
+- [Certificati su Stellantis](https://radarcertificati.com/certificati/su-stellantis): 1266 certificati
+- [Certificati su UniCredit](https://radarcertificati.com/certificati/su-unicredit): 1252 certificati
+- [Certificati su STMicroelectronics](https://radarcertificati.com/certificati/su-stmicroelectronics): 912 certificati
+- [Certificati su Banco BPM](https://radarcertificati.com/certificati/su-banco-bpm): 897 certificati
+- [Certificati su Intesa Sanpaolo](https://radarcertificati.com/certificati/su-intesa-sanpaolo): 878 certificati
+- [Certificati su Euro Stoxx Banks](https://radarcertificati.com/certificati/su-euro-stoxx-banks): 807 certificati
+- [Certificati su Enel](https://radarcertificati.com/certificati/su-enel): 719 certificati
+- [Certificati su Euro Stoxx 50](https://radarcertificati.com/certificati/su-euro-stoxx-50): 703 certificati
+- [Certificati su Eni](https://radarcertificati.com/certificati/su-eni): 688 certificati
+- [Certificati su Banca Monte dei Paschi di Siena](https://radarcertificati.com/certificati/su-banca-monte-dei-paschi-di-siena): 648 certificati
+- [Certificati su Leonardo](https://radarcertificati.com/certificati/su-leonardo): 643 certificati
+- [Certificati su BPER Banca](https://radarcertificati.com/certificati/su-bper-banca): 549 certificati
+- [Certificati su Ferrari](https://radarcertificati.com/certificati/su-ferrari): 418 certificati
+- [Certificati su S&P 500](https://radarcertificati.com/certificati/su-s-p-500): 384 certificati
+- [Certificati su Société Générale](https://radarcertificati.com/certificati/su-societe-generale): 382 certificati
+- [Certificati su Generali](https://radarcertificati.com/certificati/su-generali): 373 certificati
+- [Certificati su Nikkei 225](https://radarcertificati.com/certificati/su-nikkei-225): 364 certificati
+- [Certificati su Commerzbank](https://radarcertificati.com/certificati/su-commerzbank): 358 certificati
+- [Certificati su Nvidia](https://radarcertificati.com/certificati/su-nvidia): 332 certificati
+- [Certificati su FTSE MIB](https://radarcertificati.com/certificati/su-ftse-mib): 322 certificati
+- [Certificati su Kering](https://radarcertificati.com/certificati/su-kering): 322 certificati
+- [Certificati su Moncler](https://radarcertificati.com/certificati/su-moncler): 316 certificati
+- [Certificati su Deutsche Bank](https://radarcertificati.com/certificati/su-deutsche-bank): 301 certificati
+- [Certificati su Intel](https://radarcertificati.com/certificati/su-intel): 292 certificati
+- [Certificati su Nasdaq 100](https://radarcertificati.com/certificati/su-nasdaq-100): 265 certificati
+- [Certificati su BNP Paribas](https://radarcertificati.com/certificati/su-bnp-paribas): 250 certificati
+- [Certificati su Tesla](https://radarcertificati.com/certificati/su-tesla): 217 certificati
+- [Certificati su Saipem](https://radarcertificati.com/certificati/su-saipem): 214 certificati
+- [Certificati su Euro Stoxx Select Dividend 30](https://radarcertificati.com/certificati/su-euro-stoxx-select-dividend-30): 213 certificati
+- [Certificati su Poste Italiane](https://radarcertificati.com/certificati/su-poste-italiane): 211 certificati
+- [Certificati su Advanced Micro Devices](https://radarcertificati.com/certificati/su-advanced-micro-devices): 209 certificati
+- [Certificati su LVMH Moët Hennessy Louis Vuitton](https://radarcertificati.com/certificati/su-lvmh-moet-hennessy-louis-vuitton): 203 certificati
+- [Certificati su Novo Nordisk](https://radarcertificati.com/certificati/su-novo-nordisk): 203 certificati
+- [Certificati su Prysmian](https://radarcertificati.com/certificati/su-prysmian): 202 certificati
+- [Certificati su ASML](https://radarcertificati.com/certificati/su-asml): 190 certificati
+- [Certificati su Rheinmetall](https://radarcertificati.com/certificati/su-rheinmetall): 189 certificati
+- [Certificati su Renault](https://radarcertificati.com/certificati/su-renault): 188 certificati
+- [Certificati su Bayer](https://radarcertificati.com/certificati/su-bayer): 186 certificati
+- [Certificati su AXA](https://radarcertificati.com/certificati/su-axa): 175 certificati
+- [Certificati su Meta Platforms](https://radarcertificati.com/certificati/su-meta-platforms): 172 certificati
 
 ## Dati aperti (JSON)
 - [Metadati e metodologia](https://radarcertificati.com/api/v1/meta.json)
