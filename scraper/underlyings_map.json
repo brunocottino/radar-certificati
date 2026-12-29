@@ -5177,7 +5177,7 @@
   "yahooName": null
  },
  "euribor 3 mesi": {
-  "checkedAt": "2026-12-21",
+  "checkedAt": "2026-12-29",
   "exchange": null,
   "isin": "EU0009652783",
   "manual": null,
@@ -5463,7 +5463,7 @@
   "yahooName": null
  },
  "euro istoxx 50 utilities tilted nr decrement 5": {
-  "checkedAt": "2026-12-21",
+  "checkedAt": "2026-12-29",
   "exchange": null,
   "isin": null,
   "manual": null,
@@ -8101,6 +8101,19 @@
   "ticker": "EWT",
   "type": "ETF",
   "yahooName": "iShares MSCI Taiwan ETF"
+ },
+ "ishares russell 2000 etf": {
+  "checkedAt": "2026-12-29",
+  "exchange": "PCX",
+  "industry": null,
+  "isin": null,
+  "manual": null,
+  "name": "iShares Russell 2000 ETF",
+  "score": 1.0,
+  "sector": null,
+  "ticker": "IWM",
+  "type": "ETF",
+  "yahooName": "iShares Russell 2000 ETF"
  },
  "ishares semiconductor etf": {
   "checkedAt": "2026-11-18",
@@ -16045,7 +16058,7 @@
   "yahooName": null
  },
  "msci world ex usa with minimum economic exposure to usa top 50 select 3 5 decrement idx eur net return": {
-  "checkedAt": "2026-12-21",
+  "checkedAt": "2026-12-29",
   "exchange": null,
   "isin": null,
   "manual": null,
