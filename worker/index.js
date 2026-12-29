@@ -95,7 +95,13 @@ function certPage(isin, c, hist, hubs, sim) {
   const price = c.bid && c.ask ? `${num(c.bid)} / ${num(c.ask)}${c.currency && c.currency !== "EUR" ? " " + c.currency : ""}` : null;
   const prob = c.probBarrierHold != null ? Math.round(c.probBarrierHold * 100) : null;
   const iss = hubs?.issuers?.[c.issuer], cat = hubs?.families?.filter(f => new RegExp(f[2], "i").test(`${c.type || ""} ${c.callable || ""} ${c.typeMarket || ""}`)) || [];
+  const RK = new Map();
+  // ticker per nome; i nomi dei sottostanti uniformati («Stellantis») possono differire da quelli del calcolo del rischio («Stellantis N.V.»)
   const tick = new Map((c.underlyingsRisk || []).map(u => [u.name, u.ticker]));
+  { const nk = x => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""), rl = c.underlyingsRisk || [];
+    (c.underlyings || []).forEach((n, i) => { if (tick.has(n)) return; const k = nk(n);
+      const r = rl.find(u => { const q = nk(u.name); return q && k && (q.startsWith(k) || k.startsWith(q)); }) || (rl.length === (c.underlyings || []).length ? rl[i] : null);
+      if (r) { tick.set(n, r.ticker); RK.set(n, r); } }); }
   // distanza come nella pagina: con barriera sopra il 100% (bonus, protetti, reverse) o distanza ≥100% non ha senso;
   // sotto barriera si dice di quanto il peggiore è sotto (in % della barriera) e quanto dovrebbe risalire
   const B = +c.barrierPct || 0, hiB = B > 100;
@@ -143,7 +149,7 @@ ${sc.map(([ch, lv, rb, bar]) => `<tr><td>${ch > 0 ? "+" : ""}${num(ch, 1)}%${bar
   }
 
   const det = new Map((c.underlyingsDetail || []).map(u => [u.name, u]));
-  const risk = new Map((c.underlyingsRisk || []).map(u => [u.name, u]));
+  const risk = new Map([...(c.underlyingsRisk || []).map(u => [u.name, u]), ...RK]);
   const undRows = unds.map(n => {
     const d = det.get(n) || {}, r = risk.get(n) || {}, t = tick.get(n), hub = t && hubs?.tickers?.[t];
     return `<tr><td>${hub ? `<a href="/certificati/${hub}">${esc(n)}</a>` : esc(n)}</td><td class="r">${num(d.strike, 4) ?? "–"}</td><td class="r">${pct(d.dist ?? r.dist, 1) ?? "–"}</td><td class="r">${r.vol1y != null ? pct(r.vol1y * 100, 0) : "–"}</td></tr>`;
@@ -154,6 +160,22 @@ ${sc.map(([ch, lv, rb, bar]) => `<tr><td>${ch > 0 ? "+" : ""}${num(ch, 1)}%${bar
   for (const f of cat) links.push(`<a href="/certificati/${f[1]}">Certificati ${esc(f[0])}</a>`);
   for (const n of unds) { const h = hubs?.tickers?.[tick.get(n)]; if (h) links.push(`<a href="/certificati/${h}">Certificati su ${esc(n)}</a>`); }
   if (c.sector && hubs?.sectors?.[c.sector]) links.push(`<a href="/certificati/${hubs.sectors[c.sector]}">Settore ${esc(c.sector)}</a>`);
+  // liste tematiche che contengono questo certificato (solo se la pagina esiste)
+  const sp = new Set(hubs?.special || []), addSp = (slug, t) => { if (sp.has(slug)) links.push(`<a href="/certificati/${slug}">${t}</a>`); };
+  const ts = (c.underlyingsRisk || []).map(u => u.ticker);
+  if (ts.length && ts.every(t => t && !/^\^|=|-/.test(t))) {
+    const suf = new Set(ts.map(t => t.includes(".") ? t.split(".").pop() : "US"));
+    const EU = ["MI", "DE", "PA", "AS", "MC", "BR", "LS", "HE", "VI", "IR", "F"];
+    if (suf.size === 1 && suf.has("MI")) addSp("su-azioni-italiane", "Certificati su azioni italiane");
+    else if (suf.size === 1 && suf.has("US")) addSp("su-azioni-americane", "Certificati su azioni americane");
+    if ([...suf].every(x => EU.includes(x))) addSp("su-azioni-europee", "Certificati su azioni dell'area euro");
+  }
+  const okDist = c.distBarrier == null || c.distBarrier >= 0;
+  if (c.freq && okDist) { const lv = [12, 10, 8].find(v => (c.couponPa || 0) >= v); if (lv) addSp(`cedola-dal-${lv}-per-cento`, `Certificati con cedola ${lv === 8 ? "dall'" : "dal "}${lv}% annuo in su`); }
+  const FQ = { "1m": ["cedola-mensile", "Certificati con cedola mensile"], "3m": ["cedola-trimestrale", "Certificati con cedola trimestrale"], "12m": ["cedola-annuale", "Certificati con cedola annuale"] }[c.freq];
+  if (FQ) addSp(FQ[0], FQ[1]);
+  if (c.memory) addSp("effetto-memoria", "Certificati con effetto memoria");
+  if (c.maturity && c.maturity < "2090") addSp(`scadenza-${String(c.maturity).slice(0, 4)}`, `Certificati in scadenza nel ${String(c.maturity).slice(0, 4)}`);
   links.push(`<a href="/statistiche/">Statistiche del mercato dei certificati</a>`);
 
   const nums = [c.couponPa && `cedola ${pct(c.couponPa)}`, c.barrierPct && `barriera ${pct(c.barrierPct, 0)}`].filter(Boolean).join(", ");

@@ -823,6 +823,7 @@ def main():
     flush(groups)
     groups["elenchi"] = elenchi
     redirects(old_hubs, old_pages, hubs)
+    hubs["special"] = sorted(h["slug"] for h in groups.get("special", []))  # liste tematiche: la scheda collega solo quelle che esistono
     (OUT / "hubs.json").write_text(json.dumps(hubs, ensure_ascii=False, separators=(",", ":")))
 
     # indice delle raccolte
