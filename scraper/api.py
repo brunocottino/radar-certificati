@@ -190,7 +190,7 @@ def add_similar(groups):
 LIST_COLS = ["isin", "issuer", "platform", "type", "typeMarket", "category", "underlyings", "worstName", "distBarrier", "distAt",
              "barrierPct", "barrierType", "triggerPct", "autocallPct", "couponPa", "freq", "memory", "callable",
              "maturity", "bid", "ask", "nominal", "priceAt", "nextCouponDate", "nextCallDate", "market", "currency",
-             "probBarrierHold", "probMethod", "worstVol", "updatedAt", "sector", "sectors", "firstSeen", "chg1d", "undCanon"]
+             "probBarrierHold", "probMethod", "worstVol", "updatedAt", "sector", "sectors", "firstSeen", "chg1d", "undCanon", "area"]
 
 CATEGORIES = [  # (categoria, regex sul testo tipo/nome/richiamo) - il primo che corrisponde vince
     ("Altro", r"credit ?-?linked"),  # rischio di credito di un emittente terzo, non capitale protetto
@@ -275,6 +275,18 @@ def update_history(c, day):
         h = sorted(h)[-HIST_DAYS:]
         dump(f, h)
     return h
+
+
+EU_SUF = {"MI", "DE", "PA", "AS", "MC", "BR", "LS", "HE", "VI", "IR", "F"}
+
+
+def und_area(c):
+    """Area delle azioni sottostanti dal ticker (.MI Milano, senza suffisso Stati Uniti): «it», «us», «eu» o None (misti, indici, altro)."""
+    ts = [u.get("ticker") for u in (c.get("underlyingsRisk") or [])]
+    if not ts or not all(t and not t.startswith("^") and "=" not in t and "-" not in t for t in ts):
+        return None
+    suf = {t.rsplit(".", 1)[1] if "." in t else "US" for t in ts}
+    return "it" if suf == {"MI"} else "us" if suf == {"US"} else "eu" if suf <= EU_SUF else None
 
 
 def list_columns(certs, cols=LIST_COLS):
@@ -551,6 +563,9 @@ def main():
     add_similar(groups)
     for g, items in groups.items():
         dump(OUT / "isin" / f"{g}.json", {"version": 2, "updatedAt": updated, "disclaimer": DISCLAIMER, "certificates": items})
+    # area delle azioni sottostanti per la ricerca («azioni italiane», «usa»): it, us, eu o niente
+    for x in certs:
+        x["area"] = und_area(x)
     # file leggero per la lista del sito: per colonne, con dizionari per i testi ripetuti (vedi list_columns)
     c, d = list_columns(certs)
     dump(LIST, {"version": 2, "updatedAt": updated, "riskAt": meta.get("riskAt"), "count": len(certs),

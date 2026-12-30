@@ -1464,6 +1464,8 @@ function parseQ(q){
   take(/\bbarriera\s*(?:al|a|sotto|sotto il|max|massima|fino al?|<=?|≤)?\s*(\d{1,3}(?:\.\d+)?)\s*%?/g,(m,v)=>num(v)>0&&num(v)<=100&&[`barriera ≤ ${fmt(num(v),0)}%`,c=>(+c.barrierPct||999)<=num(v)]);
   take(/\bbarriera\s*(bassa|profonda)\b/g,()=>["barriera ≤ 50%",c=>(+c.barrierPct||999)<=50]);
   take(/\b(?:distanza|dist\.?|lontan[oi])\s*(?:dalla barriera)?\s*(?:di|almeno|>=?|≥)?\s*(\d{1,2}(?:\.\d+)?)\s*%?/g,(m,v)=>[`distanza ≥ ${fmt(num(v),0)}%`,c=>c.dist!=null&&c.dist>=num(v)]);
+  // «mensile 1%», «al mese 1%» → «1% mensile» (stessa regola dell'ordine abituale)
+  t=t.replace(/\b(al mese|mensil[ei]|ogni mese|al trimestre|trimestral[ei]|ogni trimestre)\s+(?:del |di |da |dal |almeno )?(\d{1,2}(?:\.\d+)?)\s*%/g,"$2% $1");
   /* "1% al mese", "cedola 2% trimestrale": cedola del periodo, portata ad annua; resta la frequenza come parola */
   t=t.replace(/(?:\b(?:cedol[ae]|premi[oi]?|coupon)\s*(?:da|di|del|dal|al|a|almeno|min(?:imo|ima)?)?\s*)?(\d{1,2}(?:\.\d+)?)\s*%\s*(al mese|mensil[ei]|ogni mese|al trimestre|trimestral[ei]|ogni trimestre)\b/g,(m,v,u)=>{const k=/mese|mensil/.test(u)?12:4,x=num(v);
     const a=x*k>30?x:x*k; // "8% mensile" è quasi sempre l'annuo pagato ogni mese
@@ -1483,10 +1485,18 @@ function parseQ(q){
   take(/\b(?:scadenza|scade|scadono|nel|del)?\s*(?:entro il|entro|fino al)\s*(20[2-6]\d)\b/g,(m,y)=>[`scadenza entro il ${y}`,c=>c.matDate&&c.matDate.getFullYear()<=+y]);
   take(/\b(?:scadenza|scade|scadono|nel|del)?\s*(?:dopo il|dopo|dal)\s*(20[2-6]\d)\b/g,(m,y)=>[`scadenza dopo il ${y}`,c=>c.matDate&&c.matDate.getFullYear()>+y]);
   take(/\b(?:scadenza|scade|scadono|nel|del)?\s*(20[2-6]\d)\b/g,(m,y)=>[`scadenza nel ${y}`,QYR(+y)]);
+  // frequenza della cedola come filtro
+  [["1m",/\b(?:cedol[ae]\s+)?(?:mensil[ei]|ogni mese|al mese)\b/g,"mensile"],["3m",/\b(?:cedol[ae]\s+)?(?:trimestral[ei]|ogni trimestre|al trimestre)\b/g,"trimestrale"],
+   ["6m",/\b(?:cedol[ae]\s+)?semestral[ei]\b/g,"semestrale"],["12m",/\b(?:cedol[ae]\s+)?(?:annual[ei]|una volta l'anno)\b/g,"annuale"]]
+    .forEach(([f,re,w])=>take(re,()=>[`cedola ${w}`,c=>c.freq===f]));
+  // area delle azioni sottostanti (calcolata dal robot sui ticker)
+  take(/(?<!poste |telecom |tim |banca |assicurazioni )\b(?:su )?(?:azioni |titoli )?(?:italiane|italiani|italia|piazza affari|borsa italiana)\b/g,()=>["azioni italiane",c=>c.area==="it"]);
+  take(/\b(?:su )?(?:azioni |titoli )?(?:americane|americani|usa|stati uniti|wall street)\b/g,()=>["azioni americane",c=>c.area==="us"]);
+  take(/\b(?:su )?(?:azioni |titoli )?(?:europee|europei|europa|area euro)\b/g,()=>["azioni dell'area euro",c=>c.area==="eu"||c.area==="it"]);
   take(/\bsotto (?:la )?pari\b/g,()=>["prezzo sotto la pari",c=>c.pricePct!=null&&c.pricePct<100]);
   take(/\bsopra (?:la )?pari\b/g,()=>["prezzo sopra la pari",c=>c.pricePct!=null&&c.pricePct>100]);
   take(/\bsenza barriera\b/g,()=>["senza barriera (capitale protetto)",c=>c.prot]);
-  take(/\bcon memoria\b|\beffetto memoria\b/g,()=>["con effetto memoria",c=>!!c.memory]);
+  take(/\bcon memoria\b|\beffetto memoria\b|\bmemoria\b/g,()=>["con effetto memoria",c=>!!c.memory]);
   take(/(?:^|\s)(\d{1,2}(?:\.\d+)?)\s*%/g,(m,v)=>[`cedola ≥ ${fmt(num(v),num(v)%1?1:0)}% annuo`,c=>(c.couponPa??-1)>=num(v)]);
   return {text:t.replace(/\s+/g," ").trim(),conds}
 }
