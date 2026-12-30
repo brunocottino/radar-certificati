@@ -3305,6 +3305,19 @@
   "type": null,
   "yahooName": null
  },
+ "caixabank": {
+  "checkedAt": "2026-12-30",
+  "exchange": "MCE",
+  "industry": "Banks—Regional",
+  "isin": "ES0140609019",
+  "manual": null,
+  "name": "CAIXABANK",
+  "score": 0.818,
+  "sector": "Financial Services",
+  "ticker": "CABK.MC",
+  "type": "EQUITY",
+  "yahooName": "CaixaBank, S.A."
+ },
  "cameco": {
   "checkedAt": "2026-10-15",
   "exchange": "TOR",
