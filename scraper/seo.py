@@ -9,6 +9,7 @@
 Le schede dei singoli certificati non sono file: le costruisce il worker da api/v1/isin/<gg>.json.
 """
 import hashlib
+import english
 import html
 import json
 import os
@@ -171,7 +172,7 @@ def cut(t, n):
 SHORTWARN = '<p class="note">Ordine automatico secondo il criterio indicato: non è una raccomandazione. <a href="#avvertenze">Avvertenze</a></p>'
 
 
-def page(title, desc, canonical, body, ld=None):
+def page(title, desc, canonical, body, ld=None, head=""):
     # avvertenza completa sempre in fondo al contenuto, ben visibile prima del piè di pagina
     body = body.replace(WARN, "").replace(SHORTWARN, SHORTWARN) + WARN
     # Google aggiunge già il nome del sito: il suffisso resta solo se il titolo è corto
@@ -181,7 +182,7 @@ def page(title, desc, canonical, body, ld=None):
     js = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c") if ld else ""
     ldj = f'<script type="application/ld+json">{js}</script>' if ld else ""
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canonical}"><link rel="alternate" type="application/rss+xml" title="Nuove emissioni di certificati" href="/feed.xml">
+<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canonical}">{head}<link rel="alternate" type="application/rss+xml" title="Nuove emissioni di certificati" href="/feed.xml">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Radar Certificati"><meta property="og:locale" content="it_IT">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -194,7 +195,7 @@ def page(title, desc, canonical, body, ld=None):
 <main>{body}</main>
 <footer class="foot"><div><p>Radar Certificati è uno screener gratuito e indipendente dei certificati d'investimento quotati in Italia (SeDeX, Cert-X/EuroTLX), aggiornato ogni giorno di borsa alle 09:35 e alle 16:15. Pagina aggiornata il {OGGI}.</p>
 <p><b>Avvertenze.</b> Il sito ha solo scopo informativo: non offre consulenza, non fa raccomandazioni d'investimento e non sollecita l'acquisto o la vendita di strumenti finanziari. Elenchi e classifiche sono ordinamenti automatici di dati, uguali per tutti. I dati sono indicativi, raccolti da fonti pubbliche, e possono essere incompleti, in ritardo o errati; le probabilità sono stime statistiche, non previsioni. I certificati sono strumenti complessi che possono far perdere tutto il capitale investito: fanno fede solo KID, prospetto e quotazioni ufficiali. Il sito non è collegato agli emittenti e non riceve compensi da loro.</p>
-<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/dati-aperti">Dati aperti</a> · <a href="/gratis">Tutto gratis</a> · <a href="/settimana/">La settimana dei certificati</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/glossario/">Glossario</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/statistiche/">Statistiche del mercato</a> · <a href="/">Cerca nel radar</a></p></div></footer>
+<p><a href="/note-legali">Note legali e avvertenze</a> · <a href="/metodologia">Metodologia e fonti</a> · <a href="/dati-aperti">Dati aperti</a> · <a href="/gratis">Tutto gratis</a> · <a href="/settimana/">La settimana dei certificati</a> · <a href="/en/" hreflang="en" lang="en">English</a> · <a href="/guida-certificati">Guida ai certificati</a> · <a href="/glossario/">Glossario</a> · <a href="/certificati/">Tutte le raccolte</a> · <a href="/statistiche/">Statistiche del mercato</a> · <a href="/">Cerca nel radar</a></p></div></footer>
 </body></html>"""
 
 
@@ -275,11 +276,13 @@ def faq(certs, what, fam=None):
     return out
 
 
+HUBC = {}  # slug -> certificati ordinati della raccolta (per le pagine in inglese, english.py)
 PENDING = []  # (slug, titolo, descrizione, url, corpo con segnaposto <!--REL-->, ld, genitori): scritte da flush()
 
 
 def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", order="per cedola annua", fam=None, parents=(), col=None, radar=None):
     certs = sort(certs)
+    HUBC[slug] = certs
     qs = faq(certs, what, fam)
     url = f"{SITE}/certificati/{slug}"
     desc = re.sub("<[^>]+>", "", stats(certs, what))[:300]
@@ -311,10 +314,14 @@ def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", o
     return {"slug": slug, "name": h1, "n": len(certs)}
 
 
+EMAP = {}
+
+
 def flush(groups):
     """Scrive le raccolte aggiungendo in fondo i collegamenti alle altre: ogni pagina porta a quelle vicine e alle principali."""
     def links(items, me):
         return "".join(f'<li><a href="/certificati/{i["slug"]}">{esc(i["name"].replace("Certificati ", "", 1))}</a></li>' for i in items if i["slug"] != me)
+    EMAP.update(english.en_map(groups))
     for slug, title, desc, url, body, ld, parents in PENDING:
         rel = "<h2>Altre raccolte di certificati</h2>"
         if parents:
@@ -324,7 +331,7 @@ def flush(groups):
                 '<h3>Emittenti</h3><ul class="tags">' + links(groups["issuers"][:14], slug) + "</ul>"
                 '<h3>Sottostanti più seguiti</h3><ul class="tags">' + links(groups["unds"][:24], slug) + "</ul>"
                 '<p class="note"><a href="/certificati/">Tutte le raccolte</a> · <a href="/guida-certificati">Guida ai certificati</a></p>')
-        (OUT / f"{slug}.html").write_text(page(title, desc, url, body.replace("<!--REL-->", rel), ld))
+        (OUT / f"{slug}.html").write_text(page(title, desc, url, body.replace("<!--REL-->", rel), ld, head=english.head_alt(slug, EMAP)))
 
 
 def redirects(old_hubs, old_pages, hubs):
@@ -821,6 +828,8 @@ def main():
         elenchi.append({"slug": f"{slug}-elenco", "name": f"Elenco {name}", "n": len(cs)})
 
     flush(groups)
+    HUBC["__all__"] = certs
+    en_urls = english.write(DOCS, groups, HUBC, EMAP, TODAY)
     groups["elenchi"] = elenchi
     redirects(old_hubs, old_pages, hubs)
     hubs["special"] = sorted(h["slug"] for h in groups.get("special", []))  # liste tematiche: la scheda collega solo quelle che esistono
@@ -985,6 +994,7 @@ def main():
     urls += [(u, lm(u), "0.8") for u in spages]
     urls += [(u, lm(u), "0.7") for u in wpages]
     urls += [(u, lm(u), "0.7") for u in gpages]
+    urls += [(u, TODAY.isoformat(), "0.7") for u in en_urls]
     urls += [(f"{SITE}/certificati/{h['slug']}", lm(f"{SITE}/certificati/{h['slug']}"), "0.8") for h in allh]
     lmf.write_text(json.dumps(lmnew, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
     # data dell'ultimo prezzo rilevato (non quella del giro del robot, uguale per tutti)
@@ -1020,6 +1030,7 @@ Dati aggiornati al {TODAY.strftime("%d/%m/%Y")}. I dati sono indicativi e raccol
 - [Metodologia e fonti]({SITE}/metodologia): come sono raccolti i dati e calcolate distanze, rendimenti e probabilità
 - [La settimana dei certificati]({SITE}/settimana/): resoconto settimanale automatico (nuove emissioni, calendario)
 - [Feed RSS delle nuove emissioni]({SITE}/feed.xml)
+- [English section]({SITE}/en/): the screener and the main collections in English
 - [Testo completo per assistenti IA]({SITE}/llms-full.txt): guida, glossario e tutte le raccolte in un solo file
 - [Dati aperti: CSV e API]({SITE}/dati-aperti): tutti i certificati in CSV, aggiornato ogni giorno
 - [Note legali e avvertenze]({SITE}/note-legali): il sito non fa consulenza né raccomandazioni; gli elenchi sono ordinamenti automatici

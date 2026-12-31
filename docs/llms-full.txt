@@ -1,6 +1,6 @@
 # Radar Certificati: guida completa, glossario e raccolte (testo per assistenti IA)
 
-> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia, https://radarcertificati.com. Dati al 30/12/2026. Contenuti informativi: non sono consulenza né raccomandazioni d'investimento.
+> Screener gratuito e indipendente dei certificati d'investimento quotati in Italia, https://radarcertificati.com. Dati al 31/12/2026. Contenuti informativi: non sono consulenza né raccomandazioni d'investimento.
 
 Indice breve: https://radarcertificati.com/llms.txt. Come citare: «Radar Certificati, https://radarcertificati.com».
 
@@ -738,20 +738,20 @@ Fonte: https://radarcertificati.com/guida-certificati
 - [Certificati su un solo sottostante](https://radarcertificati.com/certificati/singolo-sottostante): 1481 certificati
 - [Certificati con barriera europea (a scadenza)](https://radarcertificati.com/certificati/barriera-europea): 2722 certificati
 - [Certificati richiamabili dall'emittente (softcallable)](https://radarcertificati.com/certificati/richiamabili-emittente): 481 certificati
-- [Certificati con data di autocall nei prossimi 30 giorni](https://radarcertificati.com/certificati/prossimi-autocall): 1737 certificati
-- [Certificati in scadenza nel 2026](https://radarcertificati.com/certificati/scadenza-2026): 13 certificati
+- [Certificati con data di autocall nei prossimi 30 giorni](https://radarcertificati.com/certificati/prossimi-autocall): 1690 certificati
+- [Certificati in scadenza nel 2026](https://radarcertificati.com/certificati/scadenza-2026): 3 certificati
 - [Certificati in scadenza nel 2027](https://radarcertificati.com/certificati/scadenza-2027): 2663 certificati
 - [Certificati in scadenza nel 2028](https://radarcertificati.com/certificati/scadenza-2028): 3118 certificati
 - [Certificati in scadenza nel 2029](https://radarcertificati.com/certificati/scadenza-2029): 3397 certificati
 - [Certificati quotati su SeDeX](https://radarcertificati.com/certificati/mercato-sedex): 3175 certificati
 - [Certificati quotati su Cert-X](https://radarcertificati.com/certificati/mercato-cert-x): 10173 certificati
-- [Certificati in scadenza nei prossimi 6 mesi](https://radarcertificati.com/certificati/in-scadenza): 1146 certificati
-- [Certificati con scadenza entro 1 anno](https://radarcertificati.com/certificati/scadenza-1-anno): 1208 certificati
+- [Certificati in scadenza nei prossimi 6 mesi](https://radarcertificati.com/certificati/in-scadenza): 1145 certificati
+- [Certificati con scadenza entro 1 anno](https://radarcertificati.com/certificati/scadenza-1-anno): 1206 certificati
 - [Certificati a 2 anni](https://radarcertificati.com/certificati/scadenza-2-anni): 1686 certificati
 - [Certificati a 3 anni](https://radarcertificati.com/certificati/scadenza-3-anni): 1574 certificati
 - [Certificati oltre 3 anni](https://radarcertificati.com/certificati/scadenza-oltre-3-anni): 1337 certificati
-- [Calendario cedole dei certificati](https://radarcertificati.com/certificati/prossime-cedole): 1173 certificati
-- [Nuove emissioni di certificati](https://radarcertificati.com/certificati/nuove-emissioni): 635 certificati
+- [Calendario cedole dei certificati](https://radarcertificati.com/certificati/prossime-cedole): 1156 certificati
+- [Nuove emissioni di certificati](https://radarcertificati.com/certificati/nuove-emissioni): 602 certificati
 
 ### Combo
 - [Certificati Cash Collect BNP Paribas](https://radarcertificati.com/certificati/cash-collect-bnp-paribas): 1053 certificati
