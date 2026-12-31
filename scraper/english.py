@@ -236,6 +236,7 @@ def write(docs, groups, hubc, emap, today):
         url, it_url = f"{SITE}/en/certificates/{en_slug}", f"{SITE}/certificati/{it_slug}"
         qs = faq_en(cs, what)
         desc = re.sub("<[^>]+>", "", stats_en(cs, what))
+        desc = (desc if len(desc) <= 130 else desc[:129].rsplit(" ", 1)[0].rstrip(",;") + "…") + " Free, no registration."
         ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": url, "inLanguage": "en", "description": desc,
                "dateModified": today.isoformat(), "isPartOf": {"@type": "WebSite", "name": "Radar Certificati", "url": SITE + "/"},
                "mainEntity": {"@type": "ItemList", "numberOfItems": len(cs), "itemListElement": [
@@ -247,7 +248,7 @@ def write(docs, groups, hubc, emap, today):
                   {"@type": "ListItem", "position": 2, "name": "Collections", "item": SITE + "/en/certificates/"},
                   {"@type": "ListItem", "position": 3, "name": h1, "item": url}]}]
         body = (f'<p class="crumbs"><a href="/en/">Radar Certificati</a> › <a href="/en/certificates/">Collections</a> › {esc(h1)}</p>'
-                f'<h1>{esc(h1)}</h1><p class="sub">Updated {date} · market data twice a day · <a href="/certificati/{it_slug}" hreflang="it" lang="it">versione italiana</a></p>'
+                f'<h1>{esc(h1)}</h1><p class="sub">Updated {date} · market data twice a day · free, no registration · <a href="/certificati/{it_slug}" hreflang="it" lang="it">versione italiana</a></p>'
                 f'<p class="lead">{stats_en(cs, what)}</p>'
                 '<p class="note">Automatic ordering by annual coupon: not a recommendation. <a href="#disclaimer">Disclaimer</a></p>'
                 '<div class="btns"><a class="btn primary" href="/">Filter and compare in the screener (Italian)</a></div>'

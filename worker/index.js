@@ -188,7 +188,7 @@ ${sc.map(([ch, lv, rb, bar]) => `<tr><td>${ch > 0 ? "+" : ""}${num(ch, 1)}%${bar
   if (c.issuer) qa.push([`Chi emette il certificato ${isin}?`, `È emesso da ${c.issuer}${c.market ? ` ed è quotato su ${c.market}` : ""}. Chi lo compra è esposto anche al rischio che l'emittente non sia in grado di pagare.`]);
   const desc = [`${type} di ${c.issuer || "emittente n.d."} su ${undTxt}`, c.couponPa && `cedola ${pct(c.couponPa)} annua`,
     c.barrierPct && `barriera ${pct(c.barrierPct, 1)}`, c.distBarrier != null && c.distBarrier >= 0 && c.distBarrier < 100 && !(c.barrierPct > 100) && `distanza ${pct(c.distBarrier, 1)}`,
-    c.maturity && `scadenza ${day(c.maturity)}`].filter(Boolean).join(", ") + (prob != null ? ". Prezzo, probabilità di tenuta della barriera e storico." : ". Prezzo e storico.");
+    c.maturity && `scadenza ${day(c.maturity)}`].filter(Boolean).join(", ") + (prob != null ? ". Prezzo, probabilità di tenuta della barriera e storico, gratis." : ". Prezzo e storico, gratis.");
   const url = `${SITE}/certificato/${isin}`;
   const ld = [{
     "@context": "https://schema.org", "@type": "FinancialProduct", name: `${type} ${isin}`, identifier: isin, url,

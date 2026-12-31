@@ -285,7 +285,8 @@ def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", o
     HUBC[slug] = certs
     qs = faq(certs, what, fam)
     url = f"{SITE}/certificati/{slug}"
-    desc = re.sub("<[^>]+>", "", stats(certs, what))[:300]
+    desc = re.sub("<[^>]+>", "", stats(certs, what))
+    desc = (desc if len(desc) <= 128 else desc[:127].rsplit(" ", 1)[0].rstrip(",;") + "…") + " Gratis, senza registrazione."
     ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": url, "description": desc, "dateModified": TODAY.isoformat(),
            "inLanguage": "it", "isPartOf": {"@type": "WebSite", "name": "Radar Certificati", "url": SITE + "/"},
            "mainEntity": {"@type": "ItemList", "numberOfItems": len(certs), "itemListElement": [
@@ -299,7 +300,7 @@ def hub(slug, h1, what, certs, intro="", crumb=None, sort=by_coupon, extra="", o
               {"@type": "ListItem", "position": 3, "name": h1, "item": url}]}]
     q = crumb or ""
     body = (f'<p class="crumbs"><a href="/">Radar Certificati</a> › <a href="/certificati/">Raccolte</a> › {esc(h1)}</p>'
-            f'<h1>{esc(h1)}</h1><p class="sub">Aggiornato il {OGGI} · dati di mercato due volte al giorno</p>'
+            f'<h1>{esc(h1)}</h1><p class="sub">Aggiornato il {OGGI} · dati di mercato due volte al giorno · gratis, senza registrazione</p>'
             + (f'<p class="lead">{intro}</p>' if intro else "") + f'<p class="lead">{stats(certs, what)}</p>' + SHORTWARN
             + (f'<div class="btns"><a class="btn primary" href="{esc(radar or "/#q=" + q)}">Filtra e confronta tutti nel radar</a></div>' if q or radar else "")
             + f"<h2>Certificati {esc(what)} {order}</h2>" + table(certs, col) + extra
