@@ -131,6 +131,7 @@ td.pt{font-weight:700}
 .grid-f label{display:grid;grid-template-rows:1fr auto;align-items:end;gap:4px;font-size:.76rem;color:var(--muted);min-width:0}
 .check{display:flex;gap:6px;align-items:center;font-size:.85rem}
 .check input{width:auto}
+#pf label.check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:none;border-radius:0;font-size:.85rem}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
@@ -918,8 +919,16 @@ button.primary{border-radius:999px;font-weight:600}
   .band .search input{min-height:48px;font-size:1rem}
   .top{transition:top .25s ease}
   .brand .row{flex-wrap:nowrap}
-  #status{flex:1 1 0;min-width:0}
+  #status{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* l'intestazione non deve superare lo schermo: la colonna della griglia si adatta, il nome e lo stato si restringono */
+  .band{grid-template-columns:minmax(0,1fr)}
+  .brand,.brand>.row{min-width:0;max-width:100%}
+  .brand .brandmark{min-width:0;flex:none}
+  .band .search{min-width:0;max-width:100%}
 }
+@media (max-width:440px){.aggw{display:none!important}}
+@media (max-width:380px){#status{display:none}#dur button{font-size:.78rem;white-space:nowrap;padding-left:4px;padding-right:4px}}
+@media (max-width:380px){.band .brandmark{font-size:1rem}#status{font-size:.72rem}.brand .hbtns{gap:4px}}
 @media(max-width:819px){#dur{min-height:47px}} /* spazio dei pulsanti durata riservato: niente salto quando arrivano */
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cos'è un certificato d'investimento?", "acceptedAnswer": {"@type": "Answer", "text": "È uno strumento finanziario emesso da una banca, quotato in borsa, che replica in modo particolare l'andamento di uno o più sottostanti (azioni, indici, materie prime). Molti pagano cedole periodiche e proteggono il capitale finché il sottostante resta sopra una barriera."}}, {"@type": "Question", "name": "Cosa vuol dire barriera e distanza dalla barriera?", "acceptedAnswer": {"@type": "Answer", "text": "La barriera è il livello, in percentuale del valore iniziale, sotto il quale la protezione del capitale si perde. La distanza dice quanto può ancora scendere il sottostante peggiore prima di toccarla: più è alta, più margine c'è."}}, {"@type": "Question", "name": "Cosa sono Cash Collect e Phoenix?", "acceptedAnswer": {"@type": "Answer", "text": "Sono certificati che pagano una cedola periodica se il sottostante è sopra una soglia; con l'effetto memoria le cedole non pagate vengono recuperate in seguito. I Phoenix possono anche essere rimborsati in anticipo (autocall)."}}, {"@type": "Question", "name": "Come trovo certificati a 1, 2 o 3 anni?", "acceptedAnswer": {"@type": "Answer", "text": "Nel radar c'è la scelta Durata: ≤ 1 anno, 1–2 anni, 2–3 anni, oltre 3 anni. Si può anche scrivere nella ricerca, per esempio «cedola 8% 2 anni barriera 60»."}}, {"@type": "Question", "name": "Quanto costa usare Radar Certificati?", "acceptedAnswer": {"@type": "Answer", "text": "È gratuito, senza registrazione e senza cookie. I dati sono aggiornati ogni giorno di borsa alle 09:35 e alle 16:15 da fonti pubbliche."}}, {"@type": "Question", "name": "Si può perdere il capitale con i certificati?", "acceptedAnswer": {"@type": "Answer", "text": "Sì. Se a scadenza il sottostante è sotto la barriera il rimborso segue la sua perdita, fino a perdere tutto; c'è inoltre il rischio che l'emittente non paghi. Le informazioni del sito non sono una raccomandazione: fanno fede KID e prospetto."}}]}</script>
@@ -2791,7 +2800,7 @@ function renderAlerts(){
 }
 function renderStatus(){
   const liq=CERTS.filter(c=>c.liq).length,up=META.updatedAt;
-  $("#status").innerHTML=`<span class="full"><b>${CERTS.length.toLocaleString("it-IT")}</b> in archivio · <b>${liq.toLocaleString("it-IT")}</b> con denaro e lettera · </span>${up?`<span class="only-wide">aggiornato </span><span class="only-narrow">agg. </span><b>${relTime(up)}</b>`:""}`;
+  $("#status").innerHTML=`<span class="full"><b>${CERTS.length.toLocaleString("it-IT")}</b> in archivio · <b>${liq.toLocaleString("it-IT")}</b> con denaro e lettera · </span>${up?`<span class="only-wide">aggiornato </span><span class="only-narrow aggw">agg. </span><b title="Ultimo aggiornamento dei dati">${relTime(up)}</b>`:""}`;
   const n=up?tradingDaysSince(up):null;const bn=$("#banner");
   if(n!=null&&n>1){bn.hidden=false;bn.textContent=`Dati non aggiornati: l'ultimo aggiornamento è del ${dtime(up)}, ${n} giorni di borsa fa. Prezzi e distanze potrebbero non essere attuali.`}else bn.hidden=true;
   const g=new Map();
@@ -2976,7 +2985,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>apply
 })();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
 fromHash();setTopH();syncControls();
-if(innerWidth<820)$("#q").placeholder="Cerca ISIN, sottostante, emittente";
+if(innerWidth<820)$("#q").placeholder=innerWidth<380?"Cerca ISIN, sottostante…":"Cerca ISIN, sottostante, emittente";
 let LOADN=0,LOADN_DONE=0;
 /* list.json: nuovo formato per colonne (c: valori, d: dizionari dei testi ripetuti) o vecchio a righe */
 function listRows(j){
